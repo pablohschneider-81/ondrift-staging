@@ -1636,6 +1636,145 @@
   .mx-pend .who { flex: 1; min-width: 0; }
   .mx-pend .who b { display: block; font-size: 0.92rem; font-weight: 700; color: #0F172A; }
   .mx-pend .who span { display: block; font-size: 0.75rem; color: #BE123C; font-weight: 600; }
+  /* ================= Rediseño C: según las capturas de referencia ================= */
+  .hx-eye { display: inline-flex; align-items: center; gap: 8px; font-size: 0.7rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #334155; }
+  .hx-eye i { width: 8px; height: 8px; border-radius: 50%; background: #0284C7; box-shadow: 0 0 0 3px rgba(2,132,199,0.18); }
+  .hx-hero { padding: 16px 16px 18px !important; }
+  .hx-hero .hero-chip { background: #D1FAE5 !important; color: #047857 !important; font-weight: 800 !important; }
+  .hx-ring { width: 210px !important; height: 210px !important; margin: 10px auto 6px !important; }
+  .hx-ring svg { width: 100%; height: 100%; }
+  .hx-in b { font-size: 2.7rem !important; }
+  .hx-in b .u { font-size: 1.2rem; font-weight: 800; color: #0284C7; margin-left: 2px; }
+  .hx-in em { max-width: 150px; line-height: 1.3; margin-top: 6px !important; font-size: 0.74rem !important; color: #334155 !important; }
+  .hx-pill { display: flex; align-items: center; gap: 8px; width: max-content; max-width: 100%; margin: 4px auto 0; padding: 7px 14px; border-radius: 999px;
+    background: rgba(255,255,255,0.85); box-shadow: 0 4px 12px -6px rgba(3,105,161,0.35); font-size: 0.78rem; font-weight: 700; color: #0F172A; }
+  .hx-pill.ok { color: #047857; }
+  .hx-pill .ck { width: 20px; height: 20px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: #10B981; color: #fff; flex: none; }
+  .hx-rule { margin: 16px 6px 0; }
+  .hx-rule .tk { position: relative; height: 16px; }
+  .hx-rule .tk i { position: absolute; bottom: 0; width: 1.5px; height: 7px; background: rgba(15,23,42,0.22); transform: translateX(-50%); }
+  .hx-rule .tk i.lg { height: 11px; }
+  .hx-rule .tk b { position: absolute; bottom: -2px; width: 3px; height: 18px; border-radius: 3px; background: #0284C7; transform: translateX(-50%); box-shadow: 0 0 10px rgba(34,211,238,0.9); }
+  .hx-rule .lb { position: relative; display: flex; justify-content: space-between; margin-top: 4px; font-size: 0.68rem; color: #475569; font-weight: 600; height: 16px; }
+  .hx-rule .lb .hoy { position: absolute; transform: translateX(-50%); color: #0369A1; font-weight: 800; white-space: nowrap; }
+  .hx-div { display: flex; align-items: center; gap: 10px; margin: 18px 0 6px; }
+  .hx-div::before, .hx-div::after { content: ""; flex: 1; height: 1px; background: rgba(15,23,42,0.08); }
+  .hx-div span { font-size: 0.64rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #475569; padding: 3px 10px; border-radius: 999px; background: rgba(255,255,255,0.7); }
+  .hx-acwr { position: relative; width: 150px; height: 150px; margin: 6px auto 0; }
+  .hx-acwr::before { content: ""; position: absolute; inset: 14px; border-radius: 50%; background: radial-gradient(circle at 35% 28%, #fff, rgba(240,249,255,.9) 60%, rgba(224,242,254,.7));
+    box-shadow: inset 0 2px 6px #fff, 0 10px 24px -8px rgba(2,132,199,.35); }
+  .hx-acwr svg { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 0 5px rgba(45,212,191,.45)); }
+  .hx-acwr .in { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .hx-acwr small { font-size: 0.64rem; font-weight: 800; letter-spacing: 0.12em; color: #475569; }
+  .hx-acwr b { font-size: 2.1rem; font-weight: 800; letter-spacing: -0.03em; color: #0F172A; line-height: 1.05; font-variant-numeric: tabular-nums; }
+  .hx-acwr .in span { font-size: 0.78rem; font-weight: 800; color: var(--ac); }
+  .hx-ua { text-align: center; font-size: 0.74rem; color: #475569; margin-top: 6px; font-variant-numeric: tabular-nums; }
+  .hx-hero .hero-cta { display: flex !important; align-items: center; justify-content: center; gap: 10px; margin-top: 16px !important; min-height: 52px; font-size: 1rem !important;
+    background: var(--gel-shine), linear-gradient(135deg, #3B82F6, #1D4ED8) !important; }
+  .hx-hero .hero-done { margin-top: 16px; }
+  .hx-sec { display: flex; justify-content: space-between; align-items: center; margin: 20px 2px 10px; }
+  .hx-sec h3 { font-size: 1.05rem; font-weight: 800; color: #0F172A; letter-spacing: -0.01em; }
+  .hx-sec span { font-size: 0.66rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #0369A1; background: rgba(255,255,255,0.8); padding: 4px 10px; border-radius: 999px; }
+  .hx-series { padding: 8px !important; }
+  .hx-series .blk { position: relative; display: flex; align-items: center; gap: 12px; padding: 12px 10px; border-radius: 16px; }
+  .hx-series .blk + .blk::before { content: ""; position: absolute; left: 27px; top: -10px; height: 18px; border-left: 2px solid rgba(2,132,199,0.25); }
+  .hx-series .blk.main { background: linear-gradient(135deg, rgba(191,219,254,0.85), rgba(165,200,250,0.7)); border: 1px solid rgba(37,99,235,0.25); }
+  .hx-series .ic { flex: none; width: 36px; height: 36px; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: #fff; color: #334155; box-shadow: 0 3px 8px -3px rgba(15,23,42,0.2); }
+  .hx-series .main .ic { background: #1D4ED8; color: #fff; }
+  .hx-series .t { flex: 1; min-width: 0; }
+  .hx-series .t small { display: block; font-size: 0.62rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #475569; }
+  .hx-series .main .t small { color: #1D4ED8; }
+  .hx-series .t b { display: block; font-size: 0.9rem; font-weight: 700; color: #0F172A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hx-series .m { flex: none; font-size: 0.88rem; font-weight: 800; color: #0F172A; font-variant-numeric: tabular-nums; }
+  .hx-series .main .m { color: #1D4ED8; }
+  /* Semana: círculos, hoy relleno */
+  .week-a { display: grid !important; grid-template-columns: repeat(7, 1fr); padding: 14px 8px !important; }
+  .week-a .d { text-align: center; font-size: 0.72rem !important; font-weight: 800 !important; color: #475569 !important; }
+  .week-a .d i { width: 34px !important; height: 34px !important; border-radius: 50% !important; margin: 8px auto 0 !important; display: flex !important; align-items: center; justify-content: center;
+    background: rgba(255,255,255,0.85) !important; color: #94A3B8 !important; font-weight: 800 !important; box-shadow: 0 2px 6px -2px rgba(15,23,42,0.15) !important; border: 0 !important; }
+  .week-a .d i.done { background: #DBEAFE !important; color: #1D4ED8 !important; }
+  .week-a .d i.today { background: var(--gel-shine), linear-gradient(135deg, #3B82F6, #1D4ED8) !important; color: #fff !important; box-shadow: 0 6px 14px -4px rgba(29,78,216,0.6), 0 0 0 3px rgba(255,255,255,0.9) !important; }
+  /* Fichas de hoy */
+  .hx-chips { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 16px 0 14px; }
+  .hx-chip { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 14px; border-radius: 18px; border: 1px solid rgba(255,255,255,0.7); cursor: pointer; text-align: left;
+    background: rgba(255,255,255,0.55); font: inherit; box-shadow: 0 4px 12px -6px rgba(3,105,161,0.3); }
+  .hx-chip .ic { flex: none; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 2px solid #CBD5E1; }
+  .hx-chip.done .ic { background: #10B981; border-color: #10B981; color: #fff; }
+  .hx-chip.todo { background: #fff; border-left: 4px solid #1D4ED8; }
+  .hx-chip.todo .ic { border-color: #1D4ED8; border-right-color: transparent; }
+  .hx-chip { min-width: 0; width: 100%; padding: 8px 10px !important; gap: 8px !important; }
+  .hx-chip b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .hx-chip .v { flex: none; font-size: 0.62rem !important; }
+  .hx-chip b { flex: 1; font-size: 0.72rem; letter-spacing: 0.02em !important; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: #0F172A; }
+  .hx-chip .v { font-size: 0.68rem; font-weight: 800; text-transform: uppercase; color: #047857; }
+  .hx-chip.todo .v { color: #1D4ED8; }
+  /* Secciones tipo "Calidad del sueño" (check-in y recuperación del RPE) */
+  .wx-form { padding: 16px !important; }
+  .wx-head { margin-bottom: 4px; }
+  .wx-q { padding: 14px 0; }
+  .wx-q + .wx-q { border-top: 1px solid rgba(15,23,42,0.07); }
+  .wx-h { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .wx-ic { flex: none; width: 38px; height: 38px; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: rgba(2,132,199,0.10); color: #0369A1; }
+  .wx-ic.bad { background: #FFE4E6; color: #BE123C; }
+  .wx-t { flex: 1; min-width: 0; }
+  .wx-t b { display: block; font-size: 0.78rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: #0F172A; }
+  .wx-t span { display: block; font-size: 0.74rem; color: #475569; margin-top: 1px; }
+  .wx-val { flex: none; font-size: 0.74rem; font-weight: 800; padding: 5px 10px; border-radius: 999px; background: rgba(2,132,199,0.10); color: #0369A1; white-space: nowrap; }
+  .wx-val.ok { background: #D1FAE5; color: #047857; } .wx-val.warn { background: #FEF3C7; color: #B45309; } .wx-val.bad { background: #FFE4E6; color: #BE123C; }
+  .wx-seg { display: flex; gap: 4px; padding: 4px; border-radius: 16px; background: rgba(241,245,249,0.85); }
+  .wx-seg button { flex: 1; min-height: 42px; border: 0; border-radius: 12px; background: transparent; font: 700 0.95rem var(--font); color: #334155; cursor: pointer; transition: background .15s, color .15s, box-shadow .15s; }
+  .wx-seg.words button { font-size: 0.78rem; padding: 0 2px; }
+  .wx-seg button.on { background: var(--gel-shine), linear-gradient(135deg, #3B82F6, #1D4ED8); color: #fff; box-shadow: 0 6px 14px -5px rgba(29,78,216,0.65); }
+  .wx-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+  .wx-tags button { min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(15,23,42,0.08); background: #fff; font: 700 0.82rem var(--font); color: #334155; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+  .wx-tags button.on { background: #DBEAFE; color: #1D4ED8; border-color: rgba(29,78,216,0.3); }
+  .wx-tags button.pain.on { background: #FFE4E6; color: #BE123C; border-color: rgba(190,18,60,0.35); }
+  /* RPE */
+  .rx-card { padding: 16px !important; margin-bottom: 4px; }
+  .rx-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .rx-target { flex: none; font-size: 0.72rem; font-weight: 800; padding: 6px 12px; border-radius: 999px; background: rgba(2,132,199,0.10); color: #0369A1; }
+  .rx-dial { width: 190px !important; height: 190px !important; margin: 14px auto 8px !important; }
+  .rx-dial svg { width: 100%; height: 100%; }
+  .rx-in span { order: -1; font-size: 0.66rem !important; letter-spacing: 0.14em !important; margin: 0 0 2px !important; }
+  .rx-in b { font-size: 3.8rem !important; }
+  .rx-in i { font-style: normal; margin-top: 6px; font-size: 0.76rem; font-weight: 800; color: #1D4ED8; background: #DBEAFE; padding: 4px 12px; border-radius: 999px; }
+  .rx-in em { font-style: normal; margin-top: 6px; font-size: 0.74rem; color: #475569; font-weight: 600; }
+  .rx-desc { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px; text-align: center; font-size: 0.82rem !important; color: #334155;
+    background: rgba(255,255,255,0.75); border-radius: 999px; padding: 8px 14px; margin: 4px auto 0; width: max-content; max-width: 100%; min-height: 0 !important; }
+  .rx-desc .dot { width: 8px; height: 8px; border-radius: 50%; }
+  .rx-desc .dot.ok { background: #10B981; } .rx-desc .dot.warn { background: #F59E0B; }
+  .rx-desc b.ok { color: #047857; } .rx-desc b.warn { color: #B45309; }
+  .rx-qh { display: flex; justify-content: space-between; align-items: baseline; margin: 16px 2px 8px; font-size: 0.74rem; font-weight: 700; color: #334155; }
+  .rx-qh b { color: #1D4ED8; font-weight: 800; }
+  .rx-row { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; }
+  .rx-row button { height: 40px; border-radius: 10px; border: 1px solid rgba(15,23,42,0.06); background: rgba(255,255,255,0.85); font: 700 0.92rem var(--font); color: #0F172A; cursor: pointer; padding: 0; font-variant-numeric: tabular-nums; }
+  .rx-row button.on { background: var(--gel-shine), linear-gradient(135deg, #3B82F6, #1D4ED8); color: #fff; border-color: transparent; box-shadow: 0 6px 14px -4px rgba(29,78,216,0.65); transform: translateY(-1px); }
+  .rx-note { width: 100%; min-height: 84px; resize: vertical; font: 500 0.9rem var(--font) !important; }
+  .rx-send { min-height: 54px; font-size: 1rem !important; background: var(--gel-shine), linear-gradient(135deg, #3B82F6, #1D4ED8) !important; }
+  /* Entrenador: crear sesión */
+  .cs-title { display: flex; align-items: center; gap: 10px; font-size: 1.35rem; font-weight: 800; color: #0F172A; letter-spacing: -0.02em; margin: 4px 2px 14px; }
+  .cs-title::before { content: ""; width: 5px; height: 22px; border-radius: 3px; background: #1D4ED8; }
+  .cs-form { padding: 16px !important; margin-bottom: 12px; }
+  .cs-form .field-label { font-size: 0.66rem !important; font-weight: 800 !important; letter-spacing: 0.08em; text-transform: uppercase; color: #475569 !important; margin-top: 12px; display: block; }
+  .cs-form .field-label:first-child { margin-top: 0; }
+  .cs-form input, .cs-form select { background-color: rgba(255,255,255,0.9) !important; }
+  .cs-seg { background: rgba(241,245,249,0.85) !important; border-radius: 16px !important; padding: 4px !important; gap: 4px !important; }
+  .cs-seg .pack-btn { border: 0 !important; background: transparent !important; box-shadow: none !important; color: #334155 !important; border-radius: 12px !important; }
+  .cs-seg .pack-btn.active { background: var(--gel-shine), linear-gradient(135deg, #60A5FA, #2563EB) !important; color: #fff !important; box-shadow: 0 6px 14px -5px rgba(37,99,235,0.65) !important; }
+  .cs-block { padding: 12px 14px 14px !important; margin-bottom: 10px; }
+  .cs-block.main { box-shadow: 0 0 0 1.5px rgba(56,189,248,0.6), var(--lg-shadow) !important; }
+  .cs-block.main::after { content: ""; position: absolute; left: 16px; right: 16px; top: 0; height: 3px; border-radius: 0 0 3px 3px; background: linear-gradient(90deg, #22D3EE, #2563EB); }
+  .cs-bh { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+  .cs-bl { display: inline-flex; align-items: center; gap: 8px; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #0F172A; cursor: text; }
+  .cs-bl i { width: 8px; height: 8px; border-radius: 50%; background: #10B981; }
+  .cs-block.main .cs-bl i { background: #2563EB; }
+  .cs-m { font-size: 0.76rem !important; font-weight: 800 !important; color: #2563EB !important; margin: 0 !important; }
+  .cs-block.main .cs-m:not(:empty) { background: #DBEAFE; padding: 3px 10px; border-radius: 999px; }
+  .cs-block textarea { font-family: ui-monospace, SFMono-Regular, Menlo, monospace !important; font-size: 0.82rem !important; line-height: 1.55 !important; background: rgba(255,255,255,0.75) !important; }
+  .cs-block textarea { min-height: 52px !important; padding: 10px 12px !important; }
+  .cs-block.empty textarea { min-height: 44px !important; }
+  .cs-form .form-row-2 { margin-top: 2px; }
+  .cs-form .form-row-2 .field-label { margin-top: 14px; }
   @media (prefers-reduced-motion: reduce) { .hx-ring .arc, .rx-dial .arc { transition: none; } }
 </style>
 </head>
@@ -6014,16 +6153,18 @@ function makeGrowTextarea(value, placeholder) {
 function buildCoachSession() {
   const d = document.createElement('div');
   const st = document.createElement('div');
-  st.className = 'section-title'; st.textContent = 'Crear sesión';
+  st.className = 'cs-title'; st.textContent = 'Crear sesión';
   d.appendChild(st);
+  // Rediseño C: los datos de la sesión van juntos en una tarjeta; cada bloque de la serie, en la suya
+  const fc = document.createElement('div'); fc.className = 'card cs-form'; d.appendChild(fc);
 
   // Title
   const l1 = document.createElement('label'); l1.className = 'field-label'; l1.textContent = 'Título';
-  d.appendChild(l1);
+  fc.appendChild(l1);
   const titleIn = document.createElement('input');
   titleIn.type = 'text'; titleIn.maxLength = 100; titleIn.placeholder = 'Ej: Trabajo de velocidad'; titleIn.value = S.sessionTitle;
   titleIn.oninput = e => { S.sessionTitle = e.target.value; };
-  d.appendChild(titleIn);
+  fc.appendChild(titleIn);
 
   // RPE objetivo y duración: desplegables, uno al lado del otro
   const pairField = function(labelText, control) {
@@ -6055,7 +6196,7 @@ function buildCoachSession() {
 
   const row1 = document.createElement('div'); row1.className = 'form-row-2';
   row1.append(pairField('RPE objetivo', rpeIn), pairField('Duración', durIn));
-  d.appendChild(row1);
+  fc.appendChild(row1);
 
   // Phase
   const phaseSelect = document.createElement('select');
@@ -6078,12 +6219,12 @@ function buildCoachSession() {
 
   const row2 = document.createElement('div'); row2.className = 'form-row-2';
   row2.append(pairField('Fase', phaseSelect), pairField('Fecha', dateIn));
-  d.appendChild(row2);
+  fc.appendChild(row2);
 
   // Turno selector
   const lturno = document.createElement('label'); lturno.className = 'field-label'; lturno.textContent = 'Turno';
-  d.appendChild(lturno);
-  const turnoWrap = document.createElement('div'); turnoWrap.className = 'pack-toggle';
+  fc.appendChild(lturno);
+  const turnoWrap = document.createElement('div'); turnoWrap.className = 'pack-toggle cs-seg';
   [['unica','Única'],['am','Mañana'],['pm','Tarde'],['fis','Físico']].forEach(function(pair) {
     const btn = document.createElement('button');
     btn.className = 'pack-btn' + (S.sessionSlot === pair[0] ? ' active' : '');
@@ -6099,12 +6240,12 @@ function buildCoachSession() {
     };
     turnoWrap.appendChild(btn);
   });
-  d.appendChild(turnoWrap);
+  fc.appendChild(turnoWrap);
 
   if (S.sessionPhase === 'Fuerza') {
     // AlphaPattern
     const la = document.createElement('label'); la.className = 'field-label'; la.textContent = 'AlphaPattern Fase';
-    d.appendChild(la);
+    fc.appendChild(la);
     const ag = document.createElement('div'); ag.className = 'alpha-grid';
     ALPHA_PHASES.forEach(ap => {
       const btn = document.createElement('button');
@@ -6113,16 +6254,17 @@ function buildCoachSession() {
       btn.onclick = () => { S.alphaPhase = ap; render(); };
       ag.appendChild(btn);
     });
-    d.appendChild(ag);
+    fc.appendChild(ag);
 
     // Pull Push Lower
     ['Pull','Push','Lower Body'].forEach((sec, idx) => {
       const key = ['pullText','pushText','lowerText'][idx];
-      const lbl = document.createElement('label'); lbl.className = 'field-label'; lbl.textContent = sec;
-      d.appendChild(lbl);
+      const blk = document.createElement('div'); blk.className = 'card cs-block';
+      const lbl = document.createElement('label'); lbl.className = 'cs-bl'; lbl.innerHTML = '<i></i>' + sec;
+      const bh = document.createElement('div'); bh.className = 'cs-bh'; bh.appendChild(lbl); blk.appendChild(bh);
       const ta = makeGrowTextarea(S[key], `Ejercicios ${sec}...`);
       ta.oninput = e => { S[key] = e.target.value; autoGrow(e.target); };
-      d.appendChild(ta);
+      blk.appendChild(ta); d.appendChild(blk);
     });
   } else {
     // Normal sections
@@ -6134,16 +6276,19 @@ function buildCoachSession() {
       {label:'Cool Down', key:'coolDown'}
     ];
     sections.forEach(sec => {
-      const lbl = document.createElement('label'); lbl.className = 'field-label'; lbl.textContent = sec.label;
-      d.appendChild(lbl);
-      const ta = makeGrowTextarea(S[sec.key], '');
-      ta.oninput = e => { S[sec.key] = e.target.value; autoGrow(e.target); updateMeters(d); };
-      ta.dataset.key = sec.key;
-      d.appendChild(ta);
-      const mstat = document.createElement('div'); mstat.className = 'meter-stat'; mstat.dataset.mstat = sec.key;
+      const blk = document.createElement('div'); blk.className = 'card cs-block' + (sec.key === 'mainSet' ? ' main' : '') + (S[sec.key] && S[sec.key].trim() ? '' : ' empty');
+      const lbl = document.createElement('label'); lbl.className = 'cs-bl'; lbl.innerHTML = '<i></i>' + sec.label;
+      const mstat = document.createElement('div'); mstat.className = 'meter-stat cs-m'; mstat.dataset.mstat = sec.key;
       const m = metersLabel(S[sec.key]);
       if (m) mstat.textContent = '→ ' + m;
-      d.appendChild(mstat);
+      const bh = document.createElement('div'); bh.className = 'cs-bh'; bh.append(lbl, mstat); blk.appendChild(bh);
+      const ta = makeGrowTextarea(S[sec.key], sec.key === 'mainSet' ? 'Ej: 8×50 progresivo c/1\'00"' : '');
+      ta.oninput = e => { S[sec.key] = e.target.value; autoGrow(e.target); updateMeters(d); blk.classList.toggle('empty', !e.target.value.trim()); };
+      ta.dataset.key = sec.key;
+      ta.rows = Math.max(2, (S[sec.key] || '').split('\n').length); // bloques compactos: sin filas vacías de sobra
+      lbl.onclick = function() { ta.focus(); };
+      blk.appendChild(ta);
+      d.appendChild(blk);
     });
     // Volume breakdown — el contenedor se crea SIEMPRE (aunque arranque vacío),
     // para que updateMeters() lo pueda ir llenando en vivo sin esperar a un
@@ -6188,7 +6333,7 @@ function buildCoachSession() {
   actions.appendChild(clearBtn);
 
   const pubBtn = document.createElement('button');
-  pubBtn.className = 'btn btn-primary'; pubBtn.textContent = 'Publicar';
+  pubBtn.className = 'btn btn-primary'; pubBtn.textContent = 'Guardar y publicar sesión';
   const publishNow = function() {
     // Defensa en profundidad: nunca dejar salir un RPE/duración fuera de rango
     // hacia Supabase (los CHECK constraints de la tabla exigen RPE 1–10 y
@@ -6227,7 +6372,7 @@ function buildCoachSession() {
       // verificar que TODOS los guardados respondieron ok (no null)
       const allOk = results.every(function(r) { return r !== null && r !== false; });
       if (!allOk) {
-        btn.disabled = false; btn.textContent = 'Publicar';
+        btn.disabled = false; btn.textContent = 'Guardar y publicar sesión';
         showToast('⚠ Error — reintenta', 'error');
         return;
       }
@@ -6248,7 +6393,7 @@ function buildCoachSession() {
         renderAsync();
       });
     }).catch(function() {
-      btn.disabled = false; btn.textContent = 'Publicar';
+      btn.disabled = false; btn.textContent = 'Guardar y publicar sesión';
       showToast('⚠ Error de conexión', 'error');
     });
   };
@@ -6265,7 +6410,7 @@ function buildCoachSession() {
     const targets = sessionPublishTargets();
     btn.disabled = true; btn.textContent = 'Comprobando…';
     sessionPublishConflicts(targets).then(function(conf) {
-      btn.disabled = false; btn.textContent = 'Publicar';
+      btn.disabled = false; btn.textContent = 'Guardar y publicar sesión';
       if (conf === null) { showToast('⚠ No se pudo comprobar si ya hay entrenos. Reintenta', 'error'); return; }
       if (!conf.length) { S._pendingSlotRemovals = []; publishNow.call(btn); return; }
       const slotName = { am: 'Mañana', pm: 'Tarde', fis: 'Físico' };
@@ -8782,30 +8927,39 @@ function buildWellnessCheckin() {
   // ── Formulario (no hecho o editando) ──
   const sel = S.wellSel;
   const head = document.createElement('div');
-  head.innerHTML = '<div style="font-size:1.05rem;font-weight:800">¿Cómo amaneciste?</div>' +
+  head.className = 'wx-head'; head.innerHTML = '<div style="font-size:1.05rem;font-weight:800">¿Cómo amaneciste?</div>' +
     '<div style="font-size:0.72rem;color:#4a6a8a;margin:2px 0 14px">30 segundos · antes de meterte al agua · 5 = mejor</div>';
   card.appendChild(head);
 
+  // Rediseño B: cada pregunta como sección (icono, título, valor elegido y selector segmentado)
+  card.classList.add('wx-form');
+  const WX_ICO = {
+    sleep: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>',
+    soreness: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6.5 6.5l11 11M4 9l5-5M15 20l5-5M3 10l1-1M20 15l1-1M10 3l1 1M14 21l-1-1"/></svg>',
+    fatigue: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg>',
+    stress: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5s1.2 1.5 3.5 1.5 3.5-1.5 3.5-1.5M9 9.5h.01M15 9.5h.01"/></svg>'
+  };
+  const WX_WORD = { 1: 'Muy mal', 2: 'Mal', 3: 'Normal', 4: 'Bien', 5: 'Muy bien' };
+  const WX_TONE = { 1: 'bad', 2: 'bad', 3: 'warn', 4: 'ok', 5: 'ok' };
   WELL_QS.forEach(function(q){
-    const block = document.createElement('div'); block.style.cssText = 'margin-bottom:10px';
-    block.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px">' +
-      '<span style="font-size:0.8rem;font-weight:700">'+q.lbl+'</span>' +
-      '<span style="font-size:0.62rem;color:#7a9ab8;font-weight:600">'+q.lo+' · '+q.hi+'</span></div>';
-    const scale = document.createElement('div'); scale.style.cssText = 'display:flex;gap:6px';
+    const v = sel[q.key];
+    const block = document.createElement('div'); block.className = 'wx-q';
+    block.innerHTML = '<div class="wx-h"><span class="wx-ic">' + (WX_ICO[q.key] || '') + '</span>' +
+      '<div class="wx-t"><b>' + q.lbl + '</b><span>1 ' + q.lo.toLowerCase() + ' · 5 ' + q.hi.toLowerCase() + '</span></div>' +
+      (v ? '<span class="wx-val ' + WX_TONE[v] + '">' + v + ' · ' + WX_WORD[v] + '</span>' : '') + '</div>';
+    const scale = document.createElement('div'); scale.className = 'wx-seg'; scale.setAttribute('role', 'radiogroup'); scale.setAttribute('aria-label', q.lbl);
     for (let i=1;i<=5;i++){
-      const b = document.createElement('div');
-      const on = sel[q.key]===i;
-      // Mismos colores de siempre; el "apagado" es el color al 50% (antes opacity .5) para que la sombra no se desvanezca.
-      const hexC = WELL_SCALE_COLORS[i];
-      const rgbC = [1,3,5].map(function(k){ return parseInt(hexC.substr(k,2),16); }).join(',');
-      b.style.cssText = 'flex:1;height:38px;border:2px solid '+(on?'rgba(0,0,0,0.45)':'transparent')+';border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:0.9rem;color:#fff;text-shadow:0 1px 1px rgba(0,0,0,0.25);cursor:pointer;transition:transform .12s,box-shadow .12s;background:linear-gradient(180deg,rgba(255,255,255,0.30),rgba(255,255,255,0) 55%),'+(on?hexC:'rgba('+rgbC+',0.5)')+';'+(on?'transform:scale(1.06);box-shadow:0 2px 0 rgba(0,0,0,0.28),0 5px 10px rgba(0,0,0,0.2),inset 0 1px 0 rgba(255,255,255,0.5)':'box-shadow:0 2px 0 rgba(0,0,0,0.14),0 3px 6px rgba(0,0,0,0.10),inset 0 1px 0 rgba(255,255,255,0.45)');
+      const b = document.createElement('button'); b.type = 'button';
+      b.className = v === i ? 'on' : '';
+      b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', v === i ? 'true' : 'false');
+      b.setAttribute('aria-label', q.lbl + ' ' + i + ': ' + WX_WORD[i]);
       b.textContent = i;
       b.onclick = (function(key,val){ return function(){ S.wellSel[key]=val; render(); }; })(q.key,i);
       scale.appendChild(b);
     }
     block.appendChild(scale);
+    if (q.key === 'sleep') block.appendChild(buildSleepHoursRow());
     card.appendChild(block);
-    if (q.key === 'sleep') card.appendChild(buildSleepHoursRow());
   });
 
   // Disponibilidad live
@@ -9249,121 +9403,148 @@ function ringSvgB(size, r, sw, frac, gid) {
     '<circle class="arc" cx="' + h + '" cy="' + h + '" r="' + r + '" fill="none" stroke="url(#' + gid + ')" stroke-width="' + sw + '" stroke-linecap="round"' +
     ' stroke-dasharray="' + c.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '" transform="rotate(-90 ' + h + ' ' + h + ')"' + (frac <= 0 ? ' opacity="0"' : '') + '/></svg>';
 }
+// Carga aguda (7 días) y crónica (media semanal de 28 días) en UA, con la misma fórmula que calcACWR
+function acwrPartsB(name) {
+  const hist = DATA.athleteHist[name] || [];
+  const now = new Date();
+  let acute = 0, chronic = 0;
+  hist.forEach(function(h) {
+    const ago = Math.floor((now - dateObj(h.date)) / 86400000);
+    if (ago < 0 || ago >= 28) return;
+    const l = (h.rpe || 0) * (h.duration || 80);
+    if (ago < 7) acute += l;
+    chronic += l;
+  });
+  return chronic > 0 ? { acute: Math.round(acute), chronic: Math.round(chronic / 4) } : null;
+}
+function acwrStateB(name) {
+  const v = calcACWR(name);
+  const cal = (v && typeof v === 'object' && v.calibrating) ? v : null;
+  const r = (v !== null && !cal) ? Math.round(v * 100) / 100 : null;
+  if (cal) return { cal: cal, r: null, title: 'Calibrando', note: cal.days + ' de 14 días con carga', col: '#0284C7', frac: cal.days / 14, pill: 'Registra tu RPE en cada sesión', ok: false };
+  if (r === null) return { r: null, title: 'Sin datos', note: 'Registra tu RPE para ver tu carga', col: '#94A3B8', frac: 0, pill: 'Aún sin carga registrada', ok: false };
+  const frac = Math.min(r / 2, 1);
+  if (r < 0.8) return { r: r, title: 'Carga baja', col: '#0284C7', frac: frac, pill: 'Puedes apretar un poco más', ok: false };
+  if (r <= 1.3) return { r: r, title: 'Zona óptima', col: '#047857', frac: frac, pill: 'Rango óptimo 0.8 – 1.3', ok: true };
+  if (r <= 1.5) return { r: r, title: 'Carga alta', col: '#B45309', frac: frac, pill: 'Prioriza dormir y recuperar', ok: false };
+  return { r: r, title: 'Carga muy alta', col: '#BE123C', frac: frac, pill: 'Cuéntaselo a tu entrenador', ok: false };
+}
+const ICO_B = {
+  check: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  swim: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18c2 0 2-1.5 4-1.5s2 1.5 4 1.5 2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5"/><circle cx="16" cy="7" r="2"/><path d="M4 14l5-4 3 3 3-2"/></svg>',
+  waves: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 8c2 0 2-1.5 4.5-1.5S10 8 12 8s2-1.5 4.5-1.5S19 8 21 8M3 13c2 0 2-1.5 4.5-1.5S10 13 12 13s2-1.5 4.5-1.5S19 13 21 13M3 18c2 0 2-1.5 4.5-1.5S10 18 12 18s2-1.5 4.5-1.5S19 18 21 18"/></svg>',
+  timer: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg>',
+  bolt: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg>',
+  calm: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="5" r="2"/><path d="M12 8v5M7 21l5-8 5 8M5 12h14"/></svg>'
+};
 function buildTodayRingB() {
   const today = todayStr();
   const slots = daySlots(getSession(today));
-  const card = document.createElement('div'); card.className = 'card hero-a';
-  if (!slots.length) {
-    card.innerHTML = '<div class="hero-eyebrow">Hoy</div><div class="hx-ring" style="--glow:.25"><div class="disc"></div>' + ringSvgB(200, 86, 14, 0, 'hxg') +
-      '<div class="hx-in"><b style="font-size:1.6rem">Descanso</b><small>Hoy</small></div></div>' +
-      '<div class="hx-sub">No hay sesión planificada para hoy.</div>';
-    return card;
-  }
+  const card = document.createElement('div'); card.className = 'card hero-a hx-hero';
   const rpeEntry = normRPE(getDayRPE(today)[S.athleteName]);
-  let idx = slots.findIndex(function(s) { return !(rpeEntry && rpeEntry[s.slot]); });
-  if (idx < 0) idx = 0;
-  const s = slots[idx], sess = s.sess || {};
-  const meters = totalMeters(sess);
-  const weekM = weekPlannedMetersB();
-  const frac = meters > 0 && weekM > 0 ? meters / weekM : 0;
-  const eyebrow = 'Sesión de hoy' + (s.label ? ' · ' + s.label : '') + (slots.length > 1 ? ' (' + (idx + 1) + ' de ' + slots.length + ')' : '');
-  let html = '<div class="hero-top"><span class="hero-eyebrow">' + escapeHtml(eyebrow) + '</span>' +
-    (sess.phase ? '<span class="hero-chip">' + escapeHtml(sess.phase) + '</span>' : '') + '</div>';
-  const center = meters > 0
-    ? '<b>' + fmtMilesA(meters) + '</b><small>metros</small>' + (frac > 0 ? '<em>' + Math.round(frac * 100) + '% de tu semana</em>' : '')
-    : '<b style="font-size:1.5rem;max-width:140px">' + escapeHtml(sess.title || sess.phase || 'Sesión') + '</b>' + (sess.duration ? '<small>' + sess.duration + ' min</small>' : '');
-  html += '<div class="hx-ring" style="--glow:' + (0.3 + frac * 0.6).toFixed(2) + '"><div class="disc"></div>' + ringSvgB(200, 86, 14, frac, 'hxg') + '<div class="hx-in">' + center + '</div></div>';
-  if (meters > 0 && sess.title) html += '<div class="hx-title">' + escapeHtml(sess.title) + '</div>';
-  if (meters > 0 && sess.duration) html += '<div class="hx-sub">' + sess.duration + ' min</div>';
-  const blocks = [['Calentamiento', sess.warmUp], ['Pre-set', sess.preSet], ['Principal', sess.mainSet], ['Vuelta a la calma', sess.coolDown]]
-    .filter(function(b) { return parseMeters(b[1]) > 0; });
-  if (blocks.length) {
-    html += '<div class="hero-blocks">' + blocks.map(function(b) {
-      const first = heroBlockSummary(b[1]);
-      return '<div class="hero-blk"><span>' + b[0] + (first ? ' · ' + escapeHtml(first) : '') + '</span><b>' + fmtMilesA(parseMeters(b[1])) + ' m</b></div>';
-    }).join('') + '</div>';
-  }
-  card.innerHTML = html;
-  const done = rpeEntry && rpeEntry[s.slot];
-  if (done) {
-    const ok = document.createElement('div'); ok.className = 'hero-done';
-    ok.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>RPE registrado · ' + done.rpe;
-    card.appendChild(ok);
+  let html = '', s = null, sess = {}, meters = 0, frac = 0;
+  if (!slots.length) {
+    html += '<div class="hero-top"><span class="hx-eye"><i></i>Hoy</span></div>' +
+      '<div class="hx-ring" style="--glow:.25"><div class="disc"></div>' + ringSvgB(200, 86, 14, 0, 'hxg') +
+      '<div class="hx-in"><b style="font-size:1.7rem">Descanso</b><em>No hay sesión planificada</em></div></div>';
   } else {
-    const b = document.createElement('button'); b.className = 'btn btn-primary hero-cta'; b.textContent = 'Registrar RPE';
-    b.onclick = function() { S.ath_tab = 1; S.rpeDate = today; S.rpeSlot = s.slot; render(); };
-    card.appendChild(b);
+    let idx = slots.findIndex(function(x) { return !(rpeEntry && rpeEntry[x.slot]); });
+    if (idx < 0) idx = 0;
+    s = slots[idx]; sess = s.sess || {};
+    meters = totalMeters(sess);
+    const weekM = weekPlannedMetersB();
+    frac = meters > 0 && weekM > 0 ? meters / weekM : 0;
+    const eyebrow = 'Sesión de hoy' + (s.label ? ' · ' + s.label : '') + (slots.length > 1 ? ' (' + (idx + 1) + '/' + slots.length + ')' : '');
+    html += '<div class="hero-top"><span class="hx-eye"><i></i>' + escapeHtml(eyebrow) + '</span>' +
+      (sess.phase ? '<span class="hero-chip">' + escapeHtml(sess.phase) + '</span>' : '') + '</div>';
+    const sub = [sess.title ? escapeHtml(sess.title) : '', sess.duration ? sess.duration + ' min planificados' : ''].filter(Boolean).join(' · ');
+    const center = meters > 0
+      ? '<b>' + fmtMilesA(meters) + '<span class="u">m</span></b><em>' + sub + '</em>'
+      : '<b style="font-size:1.5rem;max-width:150px">' + escapeHtml(sess.title || sess.phase || 'Sesión') + '</b>' + (sess.duration ? '<em>' + sess.duration + ' min planificados</em>' : '');
+    html += '<div class="hx-ring" style="--glow:' + (0.35 + frac * 0.6).toFixed(2) + '"><div class="disc"></div>' + ringSvgB(200, 86, 14, meters > 0 ? Math.max(frac, 0.04) : 0, 'hxg') + '<div class="hx-in">' + center + '</div></div>';
+    if (meters > 0 && frac > 0) {
+      html += '<div class="hx-pill"><span class="ck">' + ICO_B.check + '</span>' + Math.round(frac * 100) + '% de tu volumen semanal</div>';
+      // Regla: de 0 al volumen de la sesión más larga de la semana, con la de hoy marcada
+      const t = todayStr(), dow = (dateObj(t).getDay() + 6) % 7;
+      let maxM = meters;
+      for (let i = 0; i < 7; i++) daySlots(getSession(dateOffsetA(t, i - dow))).forEach(function(sl) { if (sl.sess && sl.sess.phase !== 'Fuerza') maxM = Math.max(maxM, totalMeters(sl.sess)); });
+      const top = Math.max(1000, Math.ceil(maxM / 1000) * 1000);
+      const pos = Math.min(100, meters / top * 100);
+      let ticks = ''; for (let i = 0; i <= 12; i++) ticks += '<i style="left:' + (i / 12 * 100).toFixed(2) + '%"' + (i % 3 === 0 ? ' class="lg"' : '') + '></i>';
+      html += '<div class="hx-rule"><div class="tk">' + ticks + '<b style="left:' + pos.toFixed(1) + '%"></b></div>' +
+        '<div class="lb"><span>0 m</span><span class="hoy" style="left:' + pos.toFixed(1) + '%">' + fmtMilesA(meters) + ' m hoy</span><span>' + fmtMilesA(top) + ' m</span></div></div>';
+    }
   }
+  // ACWR dentro de la misma tarjeta, en lenguaje del atleta
+  const a = acwrStateB(S.athleteName);
+  const parts = acwrPartsB(S.athleteName);
+  html += '<div class="hx-div"><span>Tu carga · ACWR</span></div>';
+  html += '<div class="hx-acwr" style="--ac:' + a.col + '"><svg viewBox="0 0 150 150" aria-hidden="true"><defs><linearGradient id="acg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#5EEAD4"/><stop offset="1" stop-color="' + a.col + '"/></linearGradient></defs>' +
+    '<circle cx="75" cy="75" r="62" fill="none" stroke="rgba(224,242,254,.9)" stroke-width="11"/>' +
+    '<circle cx="75" cy="75" r="62" fill="none" stroke="url(#acg)" stroke-width="11" stroke-linecap="round" stroke-dasharray="389.6" stroke-dashoffset="' + (389.6 * (1 - a.frac)).toFixed(1) + '" transform="rotate(-90 75 75)"' + (a.frac <= 0 ? ' opacity="0"' : '') + '/></svg>' +
+    '<div class="in"><small>ACWR</small><b>' + (a.r != null ? a.r.toFixed(2) : (a.cal ? a.cal.days + '/14' : '—')) + '</b><span>' + a.title + '</span></div></div>';
+  html += '<div class="hx-pill' + (a.ok ? ' ok' : '') + '" style="margin-top:10px">' + (a.ok ? '<span class="ck ok">' + ICO_B.check + '</span>' : '') + a.pill + '</div>';
+  if (parts && !a.cal) html += '<div class="hx-ua">Aguda: ' + fmtMilesA(parts.acute) + ' UA · Crónica: ' + fmtMilesA(parts.chronic) + ' UA</div>';
+  else if (a.note) html += '<div class="hx-ua">' + a.note + '</div>';
+  card.innerHTML = html;
+  if (s) {
+    const done = rpeEntry && rpeEntry[s.slot];
+    if (done) {
+      const ok = document.createElement('div'); ok.className = 'hero-done';
+      ok.innerHTML = ICO_B.check + ' RPE registrado · ' + done.rpe;
+      card.appendChild(ok);
+    } else {
+      const b = document.createElement('button'); b.className = 'btn btn-primary hero-cta'; b.innerHTML = ICO_B.swim + '<span>Registrar RPE</span>';
+      b.onclick = function() { S.ath_tab = 1; S.rpeDate = today; S.rpeSlot = s.slot; render(); };
+      card.appendChild(b);
+    }
+  }
+  card.title = 'ACWR: tu carga de los últimos 7 días frente a tu media de las últimas 4 semanas';
   return card;
 }
-function buildLoadRowB() {
-  const v = calcACWR(S.athleteName);
-  const cal = (v && typeof v === 'object' && v.calibrating) ? v : null;
-  const r = (v !== null && !cal) ? Math.round(v * 100) / 100 : null;
-  let title, txt, col, frac = 0, mid;
-  if (cal) { title = 'Calibrando tu carga'; txt = cal.days + ' de 14 días con carga en las últimas 4 semanas. Registra tu RPE en cada sesión.'; col = '#0284C7'; frac = cal.days / 14; mid = cal.days + '/14'; }
-  else if (r === null) { title = 'Aún sin datos de carga'; txt = 'Registra tu RPE después de cada sesión para ver cómo vas.'; col = '#94A3B8'; mid = '—'; }
-  else {
-    frac = Math.min(r / 2, 1); mid = r.toFixed(2);
-    if (r < 0.8) { title = 'Carga baja'; txt = 'Vas por debajo de lo habitual. Puedes apretar un poco más esta semana.'; col = '#0284C7'; }
-    else if (r <= 1.3) { title = 'Carga equilibrada'; txt = 'Entrenas en tu zona. Mantén la intensidad.'; col = '#047857'; }
-    else if (r <= 1.5) { title = 'Carga alta'; txt = 'Has subido rápido. Prioriza dormir y recuperar.'; col = '#B45309'; }
-    else { title = 'Carga muy alta'; txt = 'Riesgo de sobrecarga. Cuéntaselo a tu entrenador.'; col = '#BE123C'; }
-  }
-  const card = document.createElement('div'); card.className = 'card hx-load'; card.style.marginBottom = '14px';
-  const c = 2 * Math.PI * 21;
-  card.innerHTML = '<div class="mini"><svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="21" fill="none" stroke="rgba(15,23,42,.08)" stroke-width="6"/>' +
-    '<circle cx="26" cy="26" r="21" fill="none" stroke="' + col + '" stroke-width="6" stroke-linecap="round" stroke-dasharray="' + c.toFixed(1) + '" stroke-dashoffset="' + (c * (1 - frac)).toFixed(1) + '" transform="rotate(-90 26 26)"' + (frac <= 0 ? ' opacity="0"' : '') + '/></svg>' +
-    '<span>' + mid + '</span></div>' +
-    '<div class="t"><b style="color:' + col + '">' + title + '</b><span>' + txt + '</span></div>';
-  card.title = 'Relación entre tu carga de esta semana y la de las últimas 4 (ACWR)';
-  return card;
-}
-function buildHoyListB() {
+// "Desglose de serie": bloques de la sesión de hoy en línea de tiempo, el principal resaltado
+function buildSeriesB() {
+  const today = todayStr();
+  const slots = daySlots(getSession(today));
+  if (!slots.length) return null;
+  const rpeEntry = normRPE(getDayRPE(today)[S.athleteName]);
+  let idx = slots.findIndex(function(x) { return !(rpeEntry && rpeEntry[x.slot]); }); if (idx < 0) idx = 0;
+  const sess = slots[idx].sess || {};
+  const blocks = [['Calentamiento', sess.warmUp, 'waves'], ['Pre-set', sess.preSet, 'bolt'], ['Principal', sess.mainSet, 'timer'], ['Principal (fondo)', sess.mainSetFondo, 'timer'], ['Vuelta a la calma', sess.coolDown, 'calm']]
+    .filter(function(b) { return b[1] && String(b[1]).trim(); });
+  if (!blocks.length) return null;
   const wrap = document.createElement('div');
+  wrap.innerHTML = '<div class="hx-sec"><h3>Desglose de serie</h3><span>' + blocks.length + (blocks.length === 1 ? ' bloque' : ' bloques') + '</span></div>';
+  const card = document.createElement('div'); card.className = 'card hx-series';
+  card.innerHTML = blocks.map(function(b, i) {
+    const m = parseMeters(b[1]);
+    const first = heroBlockSummary(b[1]) || String(b[1]).split('\n')[0];
+    const main = b[0].indexOf('Principal') === 0;
+    return '<div class="blk' + (main ? ' main' : '') + '"><div class="ic">' + ICO_B[b[2]] + '</div>' +
+      '<div class="t"><small>' + (i + 1) + '. ' + b[0] + '</small><b>' + escapeHtml(first) + '</b></div>' +
+      (m > 0 ? '<div class="m">' + fmtMilesA(m) + ' m</div>' : '') + '</div>';
+  }).join('');
+  wrap.appendChild(card);
+  return wrap;
+}
+// Estado de hoy en fichas: check-in y un RPE por turno
+function buildHoyListB() {
   const today = todayStr();
   const w = todayWellness(S.athleteName);
   const rpeEntry = normRPE(getDayRPE(today)[S.athleteName]);
   const slots = daySlots(getSession(today));
-  const check = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-  const plus = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
-  const items = [];
-  if (w) {
-    const sum = wellComposite(w);
-    items.push({ lb: 'Check-in', sub: (sum != null ? sum + '/20 · ' + wellCompLabel(sum) : 'Hecho'), done: true, go: 'Editar',
-      on: function() { S.wellSel = { sleep:w.sleep, soreness:w.soreness, fatigue:w.fatigue, stress:w.stress }; S.wellSleepBand = (w.sleep_band != null ? w.sleep_band : null); S.wellNote = w.note || ''; S.wellEditing = true; render(); } });
-  } else {
-    items.push({ lb: 'Check-in', sub: '¿Cómo llegas hoy? · 20 segundos', done: false, go: 'Hacer',
-      on: function() { const el = document.getElementById('hx-checkin'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } });
-  }
+  const grid = document.createElement('div'); grid.className = 'hx-chips';
+  const add = function(lb, val, done, on) {
+    const c = document.createElement('button'); c.type = 'button'; c.className = 'hx-chip' + (done ? ' done' : ' todo');
+    c.innerHTML = '<span class="ic">' + (done ? ICO_B.check : '') + '</span><b>' + lb + '</b><span class="v">' + val + '</span>';
+    c.onclick = on; grid.appendChild(c);
+  };
+  add('Check-in', w ? 'Listo' : 'Falta', !!w, function() { const el = document.getElementById('hx-checkin'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
   slots.forEach(function(s) {
     const e = rpeEntry && rpeEntry[s.slot];
-    const t = s.sess && s.sess.targetRPE;
-    items.push({ lb: 'RPE' + (slots.length > 1 ? ' · ' + (SLOT_LABEL[s.slot] || s.slot) : ''),
-      sub: e ? 'Registrado: ' + e.rpe + (t ? ' · plan ' + t : '') : (s.sess && s.sess.title ? escapeHtml(s.sess.title) : 'Después de entrenar'),
-      done: !!e, go: e ? '' : 'Registrar',
-      on: function() { S.ath_tab = 1; S.rpeDate = today; S.rpeSlot = s.slot; render(); } });
+    add('RPE ' + (SLOT_SHORT[s.slot] || s.slot), e ? 'RPE ' + e.rpe : 'Falta', !!e, function() { S.ath_tab = 1; S.rpeDate = today; S.rpeSlot = s.slot; render(); });
   });
-  const nDone = items.filter(function(i) { return i.done; }).length;
-  const h = document.createElement('div'); h.className = 'section-title'; h.style.cssText = 'display:flex;justify-content:space-between;align-items:baseline';
-  h.innerHTML = '<span>Hoy</span><span style="letter-spacing:0;text-transform:none;font-weight:700">' + nDone + ' de ' + items.length + ' hechas</span>';
-  wrap.appendChild(h);
-  const card = document.createElement('div'); card.className = 'card hx-todo'; card.style.marginBottom = '14px';
-  items.forEach(function(it) {
-    const row = document.createElement('div'); row.className = 'row'; row.setAttribute('role', 'button'); row.tabIndex = 0;
-    row.innerHTML = '<span class="ic ' + (it.done ? 'done' : 'todo') + '">' + (it.done ? check : plus) + '</span>' +
-      '<div class="t"><b>' + it.lb + '</b><span>' + it.sub + '</span></div>' + (it.go ? '<span class="go">' + it.go + '</span>' : '');
-    row.onclick = it.on;
-    row.onkeydown = function(ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); it.on(); } };
-    card.appendChild(row);
-  });
-  if (w && !S.wellEditing) {
-    const extra = document.createElement('div'); extra.style.cssText = 'padding:0 10px 8px 58px';
-    extra.innerHTML = sleepWeekHtml(S.athleteName);
-    card.insertBefore(extra, card.children[1] || null);
-  }
-  wrap.appendChild(card);
-  return wrap;
+  return grid;
 }
 
 function buildAthleteInicio() {
@@ -9415,10 +9596,10 @@ function buildAthleteInicio() {
   const tmCard = buildTeamMessageCard(); if (tmCard) d.appendChild(tmCard);
   // Rediseño B: anillo de metros de hoy, carga en lenguaje del atleta y lista "Hoy" (check-in + RPE, sin duplicar)
   d.appendChild(buildTodayRingB());
-  d.appendChild(buildLoadRowB());
-  d.appendChild(buildHoyListB());
-  if (!todayWellness(S.athleteName) || S.wellEditing) { const wc = buildWellnessCheckin(); wc.id = 'hx-checkin'; d.appendChild(wc); }
+  const serB = buildSeriesB(); if (serB) d.appendChild(serB);
   d.appendChild(buildWeekStripA());
+  d.appendChild(buildHoyListB());
+  const wc = buildWellnessCheckin(); wc.id = 'hx-checkin'; d.appendChild(wc);
   d.appendChild(buildAthleteProgress());
 
   // ── Encuesta post-competición pendiente ──
@@ -9643,7 +9824,7 @@ function buildAthleteRPE() {
     btn.className = 'pack-btn' + (S.rpeDate === pair[0] ? ' active' : '');
     btn.style.boxShadow = tabShadow;
     btn.textContent = pair[1];
-    btn.onclick = function() { S.rpeDate = pair[0]; S.rpeSlot = null; S.rpeSelected = null; S.fatigueSelected = null; S.rpeNote = ''; render(); };
+    btn.onclick = function() { S.rpeDate = pair[0]; S.rpeSlot = null; S.rpeSelected = null; S.fatigueSelected = null; S.rpeNote = ''; S.rpePain = []; render(); };
     dateTabs.appendChild(btn);
   });
   d.appendChild(dateTabs);
@@ -9682,7 +9863,7 @@ function buildAthleteRPE() {
   } else {
     sessionCard.innerHTML = '<div class="card-sub" style="text-align:center">Sin sesión ' + (rpeDate === today ? 'para hoy' : 'para ayer') + '</div>';
   }
-  d.appendChild(sessionCard);
+  // Rediseño B: en el formulario el resumen va dentro de la tarjeta del RPE; la tarjeta solo se usa en la confirmación
 
   // Slot tabs for double days
   if (double) {
@@ -9693,7 +9874,7 @@ function buildAthleteRPE() {
       btn.className = 'pack-btn' + (S.rpeSlot === pair[0] ? ' active' : '');
       btn.style.boxShadow = tabShadow;
       btn.innerHTML = pair[1] + (done ? ' ✓' : '');
-      btn.onclick = function() { S.rpeSlot = pair[0]; S.rpeSelected = null; S.fatigueSelected = null; S.rpeNote = ''; render(); };
+      btn.onclick = function() { S.rpeSlot = pair[0]; S.rpeSelected = null; S.fatigueSelected = null; S.rpeNote = ''; S.rpePain = []; render(); };
       slotTabs.appendChild(btn);
     });
     d.appendChild(slotTabs);
@@ -9708,7 +9889,7 @@ function buildAthleteRPE() {
       : '';
     const cs = document.createElement('div'); cs.className = 'confirm-screen';
     cs.innerHTML = '<div class="confirm-emoji"><svg viewBox="0 0 64 64" width="76" height="76" fill="none"><circle cx="32" cy="32" r="30" fill="#0f9d58" opacity=".14"/><circle cx="32" cy="32" r="22" fill="#0f9d58"/><path d="M22.5 32.5l6.5 6.5 12.5-13" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="confirm-rpe" style="color:' + rpeColor(slotEntry.rpe) + '">' + slotEntry.rpe + '</div><div class="confirm-label">RPE registrado · <span style="color:' + fat.color + '">' + fat.label + '</span></div><div style="margin-top:20px;font-size:0.8rem;color:var(--text2)">Ya registraste tu RPE' + (double ? ' de este turno' : (rpeDate === today ? ' hoy' : ' de ayer')) + '</div>' + pendingNote;
-    d.appendChild(cs);
+    d.appendChild(sessionCard); d.appendChild(cs);
     // Tras guardar, loadData ya trae el registro y se llega aquí (no a la pantalla de rpeSubmitted)
     const afterE = buildRpeAfterA(rpeDate, S.rpeSlot, slotEntry.rpe, S.rpeSubmitted); if (afterE) d.appendChild(afterE);
     S.rpeSubmitted = false;
@@ -9719,89 +9900,126 @@ function buildAthleteRPE() {
     const fat = FATIGUE.find(function(f){return f.v===S.fatigueSelected;}) || FATIGUE[0];
     const cs = document.createElement('div'); cs.className = 'confirm-screen';
     cs.innerHTML = '<div class="confirm-emoji"><svg viewBox="0 0 64 64" width="76" height="76" fill="none"><circle cx="32" cy="32" r="30" fill="#0f9d58" opacity=".14"/><circle cx="32" cy="32" r="22" fill="#0f9d58"/><path d="M22.5 32.5l6.5 6.5 12.5-13" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="confirm-rpe" style="color:' + rpeColor(S.rpeSelected) + '">' + S.rpeSelected + '</div><div class="confirm-label">Registrado · <span style="color:' + fat.color + '">' + fat.label + '</span></div>';
-    d.appendChild(cs);
+    d.appendChild(sessionCard); d.appendChild(cs);
     const afterS = buildRpeAfterA(rpeDate, S.rpeSlot, S.rpeSelected, true); if (afterS) d.appendChild(afterS);
     S.rpeSubmitted = false;
     return d;
   }
 
-  // RPE selector — Rediseño B: rueda con halo alrededor del número elegido y comparación con el plan
+  // RPE — Rediseño C: tarjeta única con la sesión, la rueda, la desviación frente al plan y el ajuste rápido 1–10
   const RX_SCALE = [['Muy, muy fácil','Podrías hablar sin parar.'],['Muy fácil','Hablas con total soltura.'],['Fácil','Hablas con frases largas.'],
     ['Moderado','Notas el esfuerzo, pero cómodo.'],['Algo duro','Solo frases cortas.'],['Duro','Intenso pero sostenible.'],
     ['Muy duro','Respiración fuerte, hablar cuesta.'],['Muy, muy duro','Te cuesta mantener el ritmo.'],['Casi máximo','No podrías seguir mucho más.'],['Máximo','Lo más duro que has hecho.']];
-  const RX_RAMP = ['#F0F9FF','#E0F2FE','#BAE6FD','#7DD3FC','#38BDF8','#0EA5E9','#0284C7','#0369A1','#075985','#0C4A6E'];
   const rxSel = S.rpeSelected;
-  const rpeCard = document.createElement('div'); rpeCard.className = 'card'; rpeCard.style.cssText = 'padding:18px 16px 16px;margin-bottom:14px';
-  const st1 = document.createElement('div'); st1.className = 'card-title'; st1.style.fontSize = '1.1rem'; st1.textContent = '¿Qué tan dura fue?';
-  rpeCard.appendChild(st1);
+  const curSlot = slots.find(function(x) { return x.slot === S.rpeSlot; }) || slots[0] || null;
+  const rxTarget = sessTargetRPE(rpeDate, S.rpeSlot);
+  const rpeCard = document.createElement('div'); rpeCard.className = 'card rx-card';
+  let head;
+  if (curSlot) {
+    const m = totalMeters(curSlot.sess);
+    const what = [m > 0 ? 'Piscina ' + fmtMilesA(m) + ' m' : '', curSlot.sess.title || curSlot.sess.phase || ''].filter(Boolean).join(' · ');
+    head = '<div class="rx-top"><span class="hx-eye"><i></i>' + escapeHtml(what) + '</span>' +
+      (rxTarget != null ? '<span class="rx-target" title="RPE objetivo que planificó tu entrenador">Plan RPE ' + rxTarget + '</span>' : '') + '</div>';
+  } else {
+    head = '<div class="rx-top"><span class="hx-eye"><i></i>Sin sesión ' + (rpeDate === today ? 'hoy' : 'ayer') + '</span></div>';
+  }
+  rpeCard.innerHTML = head;
   const dial = document.createElement('div'); dial.className = 'rx-dial'; dial.setAttribute('aria-live', 'polite');
   dial.style.setProperty('--glow', (0.25 + (rxSel || 0) * 0.06).toFixed(2));
-  dial.innerHTML = '<div class="disc"></div>' + ringSvgB(170, 74, 12, rxSel ? rxSel / 10 : 0, 'rxg') +
-    '<div class="rx-in"><b class="' + (rxSel ? '' : 'empty') + '">' + (rxSel || '–') + '</b><span>RPE</span></div>';
+  dial.innerHTML = '<div class="disc"></div>' + ringSvgB(190, 82, 13, rxSel ? rxSel / 10 : 0, 'rxg') +
+    '<div class="rx-in"><span>RPE</span><b class="' + (rxSel ? '' : 'empty') + '">' + (rxSel || '–') + '</b>' +
+    (rxSel ? '<i>' + RX_SCALE[rxSel - 1][0] + '</i>' : '<em>Elige del 1 al 10</em>') + '</div>';
   rpeCard.appendChild(dial);
-  const nm = document.createElement('div'); nm.className = 'rx-name'; nm.textContent = rxSel ? RX_SCALE[rxSel - 1][0] : '';
-  const ds = document.createElement('div'); ds.className = 'rx-desc'; ds.textContent = rxSel ? RX_SCALE[rxSel - 1][1] : 'Toca un número del 1 al 10. Piensa en toda la sesión.';
-  rpeCard.appendChild(nm); rpeCard.appendChild(ds);
-  const rpeGrid = document.createElement('div'); rpeGrid.className = 'rx-grid';
+  const ds = document.createElement('div'); ds.className = 'rx-desc';
+  if (rxSel && rxTarget != null) {
+    const dlt = rxSel - rxTarget;
+    ds.innerHTML = '<span class="dot ' + (Math.abs(dlt) <= 1 ? 'ok' : 'warn') + '"></span>' + RX_SCALE[rxSel - 1][1] + ' <b class="' + (Math.abs(dlt) <= 1 ? 'ok' : 'warn') + '">' +
+      (dlt === 0 ? 'Justo el plan' : (dlt > 0 ? '+' : '') + dlt + ' vs plan') + '</b>';
+  } else {
+    ds.textContent = rxSel ? RX_SCALE[rxSel - 1][1] : 'Piensa en toda la sesión, no solo en la última serie.';
+  }
+  rpeCard.appendChild(ds);
+  const qh = document.createElement('div'); qh.className = 'rx-qh';
+  qh.innerHTML = '<span>Ajuste rápido (1 a 10)</span>' + (rxSel ? '<b>Nivel ' + rxSel + '/10</b>' : '');
+  rpeCard.appendChild(qh);
+  const rpeGrid = document.createElement('div'); rpeGrid.className = 'rx-row'; rpeGrid.setAttribute('role', 'radiogroup'); rpeGrid.setAttribute('aria-label', 'RPE');
   for (let v = 1; v <= 10; v++) {
-    const btn = document.createElement('button'); btn.type = 'button'; btn.className = (rxSel === v ? 'on' : '');
-    btn.textContent = v; btn.style.background = RX_RAMP[v - 1]; btn.style.color = v >= 6 ? '#fff' : '#0C4A6E';
-    btn.setAttribute('aria-label', 'RPE ' + v + ': ' + RX_SCALE[v - 1][0]); btn.setAttribute('aria-pressed', rxSel === v ? 'true' : 'false');
+    const btn = document.createElement('button'); btn.type = 'button'; btn.className = rxSel === v ? 'on' : '';
+    btn.textContent = v; btn.setAttribute('role', 'radio'); btn.setAttribute('aria-checked', rxSel === v ? 'true' : 'false');
+    btn.setAttribute('aria-label', 'RPE ' + v + ': ' + RX_SCALE[v - 1][0]);
     btn.onclick = () => { S.rpeSelected = v; render(); };
     rpeGrid.appendChild(btn);
   }
   rpeCard.appendChild(rpeGrid);
-  const rxTarget = sessTargetRPE(rpeDate, S.rpeSlot);
-  if (rxSel && rxTarget != null) {
-    const dlt = rxSel - rxTarget, cmp = document.createElement('div');
-    cmp.className = 'rx-compare ' + (Math.abs(dlt) <= 1 ? 'ok' : 'warn');
-    cmp.textContent = dlt === 0 ? 'Justo lo que planificó tu entrenador' : (Math.abs(dlt) <= 1 ? 'Muy cerca del plan (' + (dlt > 0 ? '+' : '') + dlt + ')' : (dlt > 0 ? '+' : '') + dlt + ' respecto al plan de tu entrenador (RPE ' + rxTarget + ')');
-    rpeCard.appendChild(cmp);
-  }
   rpeCard.appendChild(buildRpeHelpA());
   d.appendChild(rpeCard);
 
-  // Fatigue
-  const st2 = document.createElement('div'); st2.className = 'section-title'; st2.style.marginTop='20px'; st2.textContent = '¿Cómo estás?';
-  d.appendChild(st2);
-  const fatGrid = document.createElement('div'); fatGrid.className = 'fatigue-grid';
+  // Recuperación: estado tras la sesión, molestias y comentario, en secciones como el check-in
+  const recT = document.createElement('div'); recT.className = 'hx-sec'; recT.innerHTML = '<h3>Recuperación y comentario</h3><span>3 apartados</span>';
+  d.appendChild(recT);
+  const rec = document.createElement('div'); rec.className = 'card wx-form rx-rec';
+  const fatSel = FATIGUE.find(function(f) { return f.v === S.fatigueSelected; });
+  const fatTone = { 1: 'ok', 2: 'ok', 3: 'warn', 4: 'warn', 5: 'bad' };
+  const q1 = document.createElement('div'); q1.className = 'wx-q';
+  q1.innerHTML = '<div class="wx-h"><span class="wx-ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg></span>' +
+    '<div class="wx-t"><b>¿Cómo terminas?</b><span>Tu estado al salir del agua · obligatorio</span></div>' +
+    (fatSel ? '<span class="wx-val ' + fatTone[fatSel.v] + '">' + fatSel.label + '</span>' : '') + '</div>';
+  const fatGrid = document.createElement('div'); fatGrid.className = 'wx-seg words'; fatGrid.setAttribute('role', 'radiogroup');
   FATIGUE.forEach(f => {
-    const sel = S.fatigueSelected===f.v;
-    const btn = document.createElement('button'); btn.className = 'fatigue-btn';
-    btn.textContent = f.label; btn.style.cssText = 'height:42px;padding:0 6px;font-size:0.88rem;font-weight:' + (sel ? '800' : '700') + ';' + keycap(f.color, sel);
+    const btn = document.createElement('button'); btn.type = 'button'; btn.className = S.fatigueSelected === f.v ? 'on' : '';
+    btn.textContent = f.label; btn.setAttribute('role', 'radio'); btn.setAttribute('aria-checked', S.fatigueSelected === f.v ? 'true' : 'false');
     btn.onclick = () => { S.fatigueSelected = f.v; render(); };
     fatGrid.appendChild(btn);
   });
-  d.appendChild(fatGrid);
+  q1.appendChild(fatGrid); rec.appendChild(q1);
 
-  // Note
-  // Rediseño B: la nota es opcional y va plegada (se abre sola si ya hay texto)
-  const noteDet = document.createElement('details'); noteDet.className = 'card rx-more'; noteDet.style.cssText = 'margin-top:16px;padding:4px 16px';
-  if (S.rpeNote) noteDet.open = true;
-  const noteSum = document.createElement('summary'); noteSum.innerHTML = 'Añadir comentario <span>Opcional</span>';
-  noteDet.appendChild(noteSum);
-  const noteIn = document.createElement('input'); noteIn.type='text'; noteIn.maxLength=300; noteIn.placeholder='¿Algo que destacar?'; noteIn.value=S.rpeNote;
-  noteIn.style.marginBottom = '12px';
+  if (!Array.isArray(S.rpePain)) S.rpePain = [];
+  const PAIN = ['Hombro', 'Codo', 'Espalda', 'Lumbar', 'Rodilla', 'Tobillo'];
+  const q2 = document.createElement('div'); q2.className = 'wx-q';
+  q2.innerHTML = '<div class="wx-h"><span class="wx-ic bad"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="6" r="3"/><path d="M12 9v6M8 21l4-6 4 6M6 12h12"/></svg></span>' +
+    '<div class="wx-t"><b>Molestias</b><span>Se añaden a tu comentario para el entrenador</span></div></div>';
+  const tags = document.createElement('div'); tags.className = 'wx-tags';
+  const none = document.createElement('button'); none.type = 'button'; none.className = S.rpePain.length ? '' : 'on'; none.textContent = 'Sin molestias';
+  none.onclick = () => { S.rpePain = []; render(); };
+  tags.appendChild(none);
+  PAIN.forEach(function(z) {
+    const on = S.rpePain.indexOf(z) > -1;
+    const t = document.createElement('button'); t.type = 'button'; t.className = 'pain' + (on ? ' on' : ''); t.setAttribute('aria-pressed', on ? 'true' : 'false');
+    t.innerHTML = (on ? '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : '') + z;
+    t.onclick = () => { S.rpePain = on ? S.rpePain.filter(function(x) { return x !== z; }) : S.rpePain.concat([z]); render(); };
+    tags.appendChild(t);
+  });
+  q2.appendChild(tags); rec.appendChild(q2);
+
+  const q3 = document.createElement('div'); q3.className = 'wx-q';
+  q3.innerHTML = '<div class="wx-h"><span class="wx-ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg></span>' +
+    '<div class="wx-t"><b>Comentario al entrenador</b><span>Opcional · sensaciones, técnica, ritmos</span></div></div>';
+  const noteIn = document.createElement('textarea'); noteIn.maxLength = 280; noteIn.rows = 3; noteIn.className = 'rx-note';
+  noteIn.placeholder = 'Ej: buenas sensaciones en el subacuático, pero me costó mantener el ritmo en los últimos 50.'; noteIn.value = S.rpeNote;
   noteIn.oninput = e => { S.rpeNote = e.target.value; };
-  noteDet.appendChild(noteIn);
-  d.appendChild(noteDet);
+  q3.appendChild(noteIn); rec.appendChild(q3);
+  d.appendChild(rec);
 
   // Submit
   const submitBtn = document.createElement('button'); submitBtn.className='btn btn-primary'; submitBtn.style.marginTop='20px';
-  submitBtn.textContent = (S.rpeSelected ? 'Enviar RPE ' + S.rpeSelected : 'Registrar RPE') + (double ? (S.rpeSlot === 'am' ? ' (Mañana)' : (S.rpeSlot === 'fis' ? ' (Físico)' : ' (Tarde)')) : '');
+  submitBtn.classList.add('rx-send');
+  submitBtn.textContent = (S.rpeSelected ? 'Guardar y enviar RPE ' + S.rpeSelected : 'Guardar y enviar RPE') + (double ? (S.rpeSlot === 'am' ? ' (Mañana)' : (S.rpeSlot === 'fis' ? ' (Físico)' : ' (Tarde)')) : '');
   submitBtn.onclick = () => {
     if (!S.rpeSelected || !S.fatigueSelected) {
       alert('Selecciona RPE y estado de fatiga'); return;
     }
     const slotKey = S.rpeSlot;
+    // Las molestias marcadas viajan en la nota: el monitor del entrenador ya detecta "molestia" en el texto
+    const painTxt = (S.rpePain && S.rpePain.length) ? 'Molestia: ' + S.rpePain.join(', ').toLowerCase() : '';
+    const noteOut = [painTxt, (S.rpeNote || '').trim()].filter(Boolean).join(' · ').slice(0, 300);
     const btnLabel = submitBtn.textContent;
     submitBtn.disabled = true; submitBtn.textContent = 'Guardando…';
-    dbSaveRPE(rpeDate, slotKey, S.athleteName, S.rpeSelected, S.fatigueSelected, S.rpeNote).then(function(res) {
+    dbSaveRPE(rpeDate, slotKey, S.athleteName, S.rpeSelected, S.fatigueSelected, noteOut).then(function(res) {
       if (!res) {
         if (SB_STATUS === 'offline') {
           // Sin red: no se pierde. Se guarda en el dispositivo y se reenvía solo al reconectar.
-          queueRPE(rpeDate, slotKey, S.athleteName, S.rpeSelected, S.fatigueSelected, S.rpeNote);
-          S.rpeSubmitted = true;
+          queueRPE(rpeDate, slotKey, S.athleteName, S.rpeSelected, S.fatigueSelected, noteOut);
+          S.rpeSubmitted = true; S.rpePain = [];
           render();
           return;
         }
@@ -9812,12 +10030,12 @@ function buildAthleteRPE() {
         setTimeout(function(){ submitBtn.textContent = btnLabel; submitBtn.style.background = ''; }, 2800);
         return;
       }
-      S.rpeSubmitted = true;
+      S.rpeSubmitted = true; S.rpePain = [];
       renderAsync();
     }).catch(function() {
       // fetch tiró excepción (típico de estar realmente offline): mismo tratamiento que arriba
-      queueRPE(rpeDate, slotKey, S.athleteName, S.rpeSelected, S.fatigueSelected, S.rpeNote);
-      S.rpeSubmitted = true;
+      queueRPE(rpeDate, slotKey, S.athleteName, S.rpeSelected, S.fatigueSelected, noteOut);
+      S.rpeSubmitted = true; S.rpePain = [];
       render();
     });
   };
