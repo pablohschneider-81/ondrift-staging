@@ -1814,8 +1814,9 @@
   /* Botones secundarios: blancos y limpios */
   .btn-secondary { background: rgba(255,255,255,0.9) !important; color: #0369A1 !important; font-weight: 800 !important; }
   /* Campo + botón en la misma fila (p. ej. Añadir atleta): el campo cede ancho y el botón no se sale */
-  div:has(> input + button) > input { flex: 1 1 auto; width: auto !important; min-width: 0; }
-  div:has(> input + button) > button { flex: none; }
+  div:has(> input + button):not(.login-card) > input { flex: 1 1 auto; width: auto !important; min-width: 0; }
+  .login-card input { width: 100% !important; display: block; box-sizing: border-box; font-size: 16px !important; min-height: 52px; }
+  div:has(> input + button):not(.login-card) > button { flex: none; }
   /* Calendario */
   .cal-grid { padding: 10px !important; }
   .cal-day.today { background: var(--gel-shine), linear-gradient(135deg, #60A5FA, #2563EB) !important; color: #fff !important; }
