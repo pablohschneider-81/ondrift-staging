@@ -1585,6 +1585,57 @@
   .rx-more summary { list-style: none; cursor: pointer; min-height: 52px; display: flex; align-items: center; gap: 10px; font-weight: 800; color: #0F172A; }
   .rx-more summary::-webkit-details-marker { display: none; }
   .rx-more summary span { font-weight: 500; font-size: 0.8rem; color: #475569; }
+  /* ---------- Entrenador: monitor de carga ---------- */
+  .mx-session { padding: 14px 16px !important; margin-bottom: 12px; }
+  .mx-session .t + .t { margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(15,23,42,0.06); }
+  .mx-session b { display: block; font-size: 1rem; font-weight: 800; color: #0F172A; }
+  .mx-session span { display: block; font-size: 0.8rem; color: #334155; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .mx-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+  .mx-kpis .kpi { padding: 12px 10px; border-radius: 20px; background: var(--lg-fill); backdrop-filter: var(--lg-blur); -webkit-backdrop-filter: var(--lg-blur);
+    border: 1px solid rgba(255,255,255,0.6); box-shadow: var(--lg-shadow); min-width: 0; }
+  .mx-kpis small { display: block; font-size: 0.62rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #475569; }
+  .mx-kpis b { display: block; font-size: 1.6rem; font-weight: 800; letter-spacing: -0.03em; color: #0F172A; margin-top: 4px; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .mx-kpis b i { font-style: normal; font-size: 0.85rem; font-weight: 700; color: #475569; }
+  .mx-kpis span { display: block; font-size: 0.72rem; font-weight: 700; color: #475569; margin-top: 2px; }
+  .mx-attn { display: flex; align-items: center; gap: 12px; padding: 13px 16px; border-radius: 20px; margin-bottom: 12px; background: #FFE4E6; color: #BE123C; border: 1px solid rgba(190,18,60,0.25); }
+  .mx-attn.warn { background: #FEF3C7; color: #B45309; border-color: rgba(180,83,9,0.25); }
+  .mx-attn.ok { background: #D1FAE5; color: #047857; border-color: rgba(4,120,87,0.25); }
+  .mx-attn svg { flex: none; }
+  .mx-attn b { display: block; font-size: 0.95rem; font-weight: 800; }
+  .mx-attn span { display: block; font-size: 0.8rem; font-weight: 600; opacity: 0.9; }
+  .mx-group { font-size: 0.8rem; color: #B45309; background: rgba(254,243,199,0.8); border-radius: 14px; padding: 9px 12px; margin: -4px 0 12px; }
+  .mx-filters { display: flex; gap: 6px; padding: 4px; border-radius: 999px; background: rgba(255,255,255,0.35); border: 1px solid rgba(255,255,255,0.6); margin-bottom: 12px; }
+  .mx-filters button { flex: 1; min-height: 40px; border-radius: 999px; border: 0; background: transparent; font: 700 0.85rem var(--font); color: #334155; display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; }
+  .mx-filters button .n { font-size: 0.7rem; font-weight: 800; padding: 1px 7px; border-radius: 999px; background: rgba(15,23,42,0.08); }
+  .mx-filters button.on { background: var(--gel-shine), var(--gel); color: #fff; box-shadow: 0 6px 16px -6px rgba(14,165,233,0.8); }
+  .mx-filters button.on .n { background: rgba(255,255,255,0.3); }
+  .mx-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; }
+  .mx-empty { padding: 14px 16px !important; font-size: 0.88rem; font-weight: 700; color: #047857; }
+  .mx-row { padding: 14px 14px 12px !important; border-left: 5px solid #94A3B8 !important; }
+  .mx-row.bad { border-left-color: #BE123C !important; } .mx-row.warn { border-left-color: #B45309 !important; } .mx-row.ok { border-left-color: #047857 !important; }
+  .mx-row .top { display: flex; align-items: center; gap: 12px; }
+  .mx-row .rpe { flex: none; width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 800; font-size: 1.05rem;
+    background: radial-gradient(circle at 35% 30%, #334155, #0F172A 70%); box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 6px 14px -4px rgba(15,23,42,.5); font-variant-numeric: tabular-nums; }
+  .mx-row.none .rpe { background: rgba(15,23,42,0.08); color: #475569; box-shadow: none; }
+  .mx-row .who { flex: 1; min-width: 0; }
+  .mx-row .who b { display: block; font-size: 0.95rem; font-weight: 800; color: #0F172A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mx-row .who span { display: block; font-size: 0.75rem; color: #475569; }
+  .mx-row .tag { flex: none; font-size: 0.72rem; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: rgba(15,23,42,0.06); color: #334155; }
+  .mx-row.bad .tag { background: #FFE4E6; color: #BE123C; } .mx-row.warn .tag { background: #FEF3C7; color: #B45309; } .mx-row.ok .tag { background: #D1FAE5; color: #047857; }
+  .mx-row .facts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .mx-row .fact { font-size: 0.74rem; font-weight: 700; padding: 4px 9px; border-radius: 10px; background: rgba(255,255,255,0.6); color: #334155; font-variant-numeric: tabular-nums; }
+  .mx-row .fact.bad { background: #FFE4E6; color: #BE123C; } .mx-row .fact.warn { background: #FEF3C7; color: #B45309; }
+  .mx-row .quote { margin-top: 8px; font-size: 0.82rem; font-style: italic; color: #334155; line-height: 1.4; }
+  .mx-row .acts { display: flex; gap: 8px; margin-top: 10px; }
+  .mx-row .acts button, .mx-pend button { min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.7); font: 800 0.82rem var(--font); cursor: pointer; background: rgba(255,255,255,0.7); color: #0369A1; }
+  .mx-row .acts button.pri { background: var(--gel-shine), var(--gel); color: #fff; box-shadow: 0 6px 14px -5px rgba(14,165,233,0.75); }
+  .mx-pend { padding: 6px 10px !important; }
+  .mx-pend .p { display: flex; align-items: center; gap: 12px; min-height: 58px; }
+  .mx-pend .p + .p { border-top: 1px solid rgba(15,23,42,0.06); }
+  .mx-pend .av { flex: none; width: 38px; height: 38px; border-radius: 50%; background: rgba(2,132,199,0.12); color: #0369A1; font-weight: 800; font-size: 0.8rem; display: flex; align-items: center; justify-content: center; }
+  .mx-pend .who { flex: 1; min-width: 0; }
+  .mx-pend .who b { display: block; font-size: 0.92rem; font-weight: 700; color: #0F172A; }
+  .mx-pend .who span { display: block; font-size: 0.75rem; color: #BE123C; font-weight: 600; }
   @media (prefers-reduced-motion: reduce) { .hx-ring .arc, .rx-dial .arc { transition: none; } }
 </style>
 </head>
@@ -6990,6 +7041,159 @@ function buildWellnessDetailA(s) {
   return frag;
 }
 
+// ── Rediseño glass B (staging): monitor de carga del entrenador ──
+// Lo urgente arriba: respuestas, RPE medio frente al plan, ACWR medio, quién necesita atención y quién falta.
+// Las alertas usan los mismos criterios "evidentes" de wellnessStatusA (no se inventan señales nuevas).
+function buildMonitorHoyB(acwrData) {
+  const wrap = document.createElement('div');
+  const athletes = getAthletes();
+  const today = todayStr();
+  const slots = daySlots(getSession(today));
+  const rpeToday = getDayRPE(today);
+  const wellToday = getDayWellness(today);
+  const byName = {}; (acwrData || []).forEach(function(x) { byName[x.name] = x; });
+  const fmt1 = function(n) { return (Math.round(n * 10) / 10).toFixed(1).replace(/\.0$/, ''); };
+  const target = slots.length ? sessTargetRPE(today, slots[0].slot) : null;
+
+  const rows = athletes.map(function(name) {
+    const st = wellnessStatusA(name, byName[name]);
+    const subs = rpeSubmissions(rpeToday[name]);
+    const top = subs.length ? subs.reduce(function(a, b) { return (b.data.rpe || 0) > (a.data.rpe || 0) ? b : a; }) : null;
+    const rpe = top ? top.data.rpe : null;
+    const t = top ? sessTargetRPE(today, top.slot) : null;
+    const over = (rpe != null && t != null) ? rpe - t : null;
+    const ax = byName[name];
+    const zone = ax && ax.info ? ax.info.label : null;
+    const acwrNum = ax ? (typeof ax.raw === 'number' ? ax.raw : (ax.raw && ax.raw.value)) : null;
+    const w = wellToday[name] || st.todayW;
+    const missing = [];
+    if (!w) missing.push('Check-in');
+    slots.forEach(function(s) { const e = normRPE(rpeToday[name]); if (!(e && e[s.slot])) missing.push('RPE ' + (SLOT_SHORT[s.slot] || s.slot)); });
+    let sev = 0, tag = rpe != null ? 'En rango' : 'Sin RPE';
+    if (st.painNote) { sev = 2; tag = 'Dolor'; }
+    else if (st.adjust) { sev = 2; tag = 'Ajustar hoy'; }
+    else if (zone === 'Riesgo') { sev = 2; tag = 'Sobrecarga'; }
+    else if (st.exhausted) { sev = 1; tag = 'Fatiga'; }
+    else if (st.talk) { sev = 1; tag = 'Bienestar bajo'; }
+    else if (over != null && over >= 2) { sev = 1; tag = '+' + over + ' sobre plan'; }
+    const facts = [];
+    if (acwrNum != null) facts.push({ t: 'ACWR ' + Number(acwrNum).toFixed(2) + (ax.info.calibrating ? '*' : ''), c: zone === 'Riesgo' ? 'bad' : zone === 'Atención' ? 'warn' : '' });
+    if (st.comp != null) facts.push({ t: 'Bienestar ' + st.comp + '/20', c: st.lowToday ? 'warn' : '' });
+    if (top && top.data.fatigue != null) { const f = FATIGUE.find(function(x) { return x.v === top.data.fatigue; }); if (f) facts.push({ t: f.label, c: top.data.fatigue >= 4 ? 'warn' : '' }); }
+    if (st.rpeOver) facts.push({ t: 'RPE +2 sobre objetivo ' + st.overCount + ' de 3 días', c: 'bad' });
+    if (over != null && over !== 0 && !(sev === 1 && tag.indexOf('sobre plan') > -1)) facts.push({ t: (over > 0 ? '+' : '') + over + ' vs plan', c: over >= 2 ? 'warn' : '' });
+    const quote = (top && top.data.note && top.data.note.trim()) || (st.painNote && st.painNote.note) || (st.distressNote && st.distressNote.note) || '';
+    return { name: name, st: st, rpe: rpe, sev: sev, tag: tag, facts: facts, quote: quote, missing: missing, acwrNum: acwrNum, zone: zone };
+  });
+
+  const attn = rows.filter(function(r) { return r.sev > 0; }).sort(function(a, b) { return b.sev - a.sev || (b.rpe || 0) - (a.rpe || 0); });
+  const pend = rows.filter(function(r) { return r.missing.length > 0; });
+  const responded = rows.filter(function(r) { return r.rpe != null; });
+  const withCheckin = rows.filter(function(r) { return r.st.comp != null; }).length;
+
+  // Sesión de hoy
+  const sc = document.createElement('div'); sc.className = 'card mx-session';
+  if (slots.length) {
+    sc.innerHTML = slots.map(function(s) {
+      const m = totalMeters(s.sess);
+      const meta = [s.sess.targetRPE ? 'Plan RPE ' + s.sess.targetRPE : '', m > 0 ? fmtMilesA(m) + ' m por atleta' : '', s.sess.duration ? s.sess.duration + ' min' : ''].filter(Boolean).join(' · ');
+      return '<div class="t"><b>' + (s.label ? s.label + ' · ' : '') + escapeHtml(s.sess.title || s.sess.phase || 'Sesión') + '</b><span>' + meta + '</span></div>';
+    }).join('');
+  } else {
+    sc.innerHTML = '<div class="t"><b>Sin sesión planificada hoy</b><span>' + athletes.length + ' atletas en el equipo</span></div>';
+  }
+  wrap.appendChild(sc);
+
+  // KPIs
+  const avg = responded.length ? responded.reduce(function(a, r) { return a + r.rpe; }, 0) / responded.length : null;
+  const nums = (acwrData || []).filter(function(x) { return x.info && !x.info.calibrating && typeof x.raw === 'number'; }).map(function(x) { return x.raw; });
+  const acwrAvg = nums.length ? nums.reduce(function(a, b) { return a + b; }, 0) / nums.length : null;
+  const acwrInfo = acwrAvg != null ? acwrLabel(acwrAvg) : null;
+  const acwrInk = { 'Riesgo': '#BE123C', 'Atención': '#B45309', 'Óptimo': '#047857', 'Subcarga': '#0284C7' };
+  const dAvg = (avg != null && target != null) ? avg - target : null;
+  const k = document.createElement('div'); k.className = 'mx-kpis';
+  const kpi1 = slots.length
+    ? '<div class="kpi"><small>Respuestas</small><b>' + responded.length + '<i>/' + athletes.length + '</i></b><span>' + (athletes.length - responded.length ? (athletes.length - responded.length) + ' pendientes' : 'Todos') + '</span></div>'
+    : '<div class="kpi"><small>Check-in</small><b>' + withCheckin + '<i>/' + athletes.length + '</i></b><span>hoy</span></div>';
+  k.innerHTML = kpi1 +
+    '<div class="kpi"><small>RPE medio</small><b>' + (avg != null ? fmt1(avg) : '—') + '</b><span' + (dAvg != null && Math.abs(dAvg) > 1 ? ' style="color:#B45309"' : '') + '>' +
+      (dAvg != null ? (dAvg > 0 ? '+' : '') + fmt1(dAvg) + ' vs plan' : (target != null ? 'Plan ' + target : 'Sin plan')) + '</span></div>' +
+    '<div class="kpi"><small>ACWR medio</small><b>' + (acwrAvg != null ? acwrAvg.toFixed(2) : '—') + '</b><span style="color:' + (acwrInfo ? acwrInk[acwrInfo.label] : '#475569') + '">' +
+      (acwrInfo ? (acwrInfo.label === 'Óptimo' ? 'En rango' : acwrInfo.label) : 'Sin datos') + '</span></div>';
+  wrap.appendChild(k);
+
+  // Aviso: lo urgente en una frase (y aviso de grupo si mucha gente marca cansancio)
+  const nTired = rows.filter(function(r) { return r.st.tired; }).length;
+  const withData = rows.filter(function(r) { return r.st.comp != null || r.st.last; }).length;
+  const groupTired = withData > 0 && nTired >= 3 && nTired / withData >= 0.4;
+  const a = document.createElement('div');
+  if (attn.length) {
+    const nBad = attn.filter(function(r) { return r.sev === 2; }).length, nWarn = attn.length - nBad;
+    a.className = 'mx-attn' + (nBad ? '' : ' warn');
+    a.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17h.01"/></svg>' +
+      '<div><b>' + attn.length + (attn.length === 1 ? ' atleta necesita' : ' atletas necesitan') + ' atención</b><span>' +
+      [nBad ? nBad + ' para ajustar o revisar hoy' : '', nWarn ? nWarn + ' para hablar' : ''].filter(Boolean).join(' · ') + '</span></div>';
+  } else {
+    a.className = 'mx-attn ok';
+    a.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' +
+      '<div><b>Nadie necesita atención hoy</b><span>Todo el equipo está en su línea</span></div>';
+  }
+  wrap.appendChild(a);
+  if (groupTired) {
+    const g = document.createElement('div'); g.className = 'mx-group';
+    g.innerHTML = '<b>Semana exigente:</b> ' + nTired + ' de ' + withData + ' marcan cansancio 2 de los últimos 3 días. Es la carga del grupo, no casos aislados.';
+    wrap.appendChild(g);
+  }
+
+  // Filtros
+  if (!S.monFilter) S.monFilter = attn.length ? 'attn' : (pend.length ? 'pend' : 'all');
+  const f = document.createElement('div'); f.className = 'mx-filters'; f.setAttribute('role', 'tablist');
+  [['attn', 'Atención', attn.length], ['pend', 'Pendientes', pend.length], ['all', 'Todos', rows.length]].forEach(function(o) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = S.monFilter === o[0] ? 'on' : '';
+    b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', S.monFilter === o[0] ? 'true' : 'false');
+    b.innerHTML = o[1] + '<span class="n">' + o[2] + '</span>';
+    b.onclick = function() { S.monFilter = o[0]; render(); };
+    f.appendChild(b);
+  });
+  wrap.appendChild(f);
+
+  const write = function(name) { S.commentAthlete = name; S.commentDate = null; render(); };
+  const list = document.createElement('div'); list.className = 'mx-list';
+  if (S.monFilter === 'pend') {
+    if (!pend.length) list.innerHTML = '<div class="card mx-empty">Todo el equipo completó check-in y RPE de hoy.</div>';
+    else {
+      const c = document.createElement('div'); c.className = 'card mx-pend';
+      pend.forEach(function(r) {
+        const p = document.createElement('div'); p.className = 'p';
+        const ini = r.name.split(' ').map(function(w) { return w[0]; }).slice(0, 2).join('');
+        p.innerHTML = '<div class="av">' + escapeHtml(ini) + '</div><div class="who"><b>' + escapeHtml(r.name) + '</b><span>Falta: ' + r.missing.join(' · ') + '</span></div>';
+        const btn = document.createElement('button'); btn.type = 'button'; btn.textContent = 'Escribirle'; btn.onclick = function() { write(r.name); };
+        p.appendChild(btn); c.appendChild(p);
+      });
+      list.appendChild(c);
+    }
+  } else {
+    const src = S.monFilter === 'attn' ? attn : rows.slice().sort(function(x, y) { return y.sev - x.sev || (y.rpe || 0) - (x.rpe || 0) || x.name.localeCompare(y.name); });
+    if (!src.length) list.innerHTML = '<div class="card mx-empty">Nadie necesita atención hoy.</div>';
+    src.forEach(function(r) {
+      const art = document.createElement('div'); art.className = 'card mx-row ' + (r.sev === 2 ? 'bad' : r.sev === 1 ? 'warn' : r.rpe != null ? 'ok' : 'none');
+      art.innerHTML = '<div class="top"><div class="rpe">' + (r.rpe != null ? r.rpe : '–') + '</div>' +
+        '<div class="who"><b>' + escapeHtml(r.name) + '</b><span>' + (r.rpe != null ? 'RPE de hoy' : (r.missing.length ? 'Falta: ' + r.missing.join(' · ') : 'Sin sesión hoy')) + '</span></div>' +
+        '<span class="tag">' + escapeHtml(r.tag) + '</span></div>' +
+        (r.facts.length ? '<div class="facts">' + r.facts.map(function(x) { return '<span class="fact' + (x.c ? ' ' + x.c : '') + '">' + escapeHtml(x.t) + '</span>'; }).join('') + '</div>' : '') +
+        (r.quote ? '<p class="quote">“' + escapeHtml(r.quote) + '”</p>' : '');
+      if (r.sev > 0) {
+        const acts = document.createElement('div'); acts.className = 'acts';
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'pri'; b.textContent = 'Escribirle'; b.onclick = function() { write(r.name); };
+        acts.appendChild(b); art.appendChild(acts);
+      }
+      list.appendChild(art);
+    });
+  }
+  wrap.appendChild(list);
+  return wrap;
+}
+
 function buildCoachSquad() {
   const d = document.createElement('div');
   const st = document.createElement('div'); st.className = 'section-title'; st.textContent = 'Escuadra';
@@ -7043,7 +7247,7 @@ function buildCoachSquad() {
     pend.style.cssText = 'font-size:0.75rem;font-weight:700;color:#c0392b;margin:-6px 0 12px;cursor:pointer';
     pend.textContent = '' + pendingCount + ' pendiente' + (pendingCount !== 1 ? 's' : '') + ' de check-in o RPE hoy · ver abajo ↓';
     pend.onclick = function() { adhWrap.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
-    d.appendChild(pend);
+    // Rediseño B: los pendientes se ven en el filtro "Pendientes" del monitor
   }
 
   if (pendingCount === 0) {
@@ -7078,8 +7282,8 @@ function buildCoachSquad() {
     return vb - va;
   });
 
-  d.appendChild(buildWellnessBlockA(acwrData));
-  d.appendChild(buildSquadSummaryA(acwrData));
+  // Rediseño B: monitor de hoy (sesión, KPIs, atención, filtros) en lugar de bienestar + resumen
+  d.appendChild(buildMonitorHoyB(acwrData));
 
   const at = document.createElement('div'); at.className = 'section-title'; at.textContent = 'Carga · ACWR por atleta';
   d.appendChild(at);
@@ -7089,8 +7293,7 @@ function buildCoachSquad() {
     empty.innerHTML = '<div class="card-sub">Sin datos suficientes todavía.</div>';
     d.appendChild(empty);
     const chartsE = buildSquadCharts(); if (chartsE) d.appendChild(chartsE);
-    d.appendChild(adhWrap);
-    return d;
+      return d;
   }
 
   const enRiesgo = acwrData.filter(function(x){ return x.info.label === 'Riesgo'; });
@@ -7182,7 +7385,6 @@ function buildCoachSquad() {
   d.appendChild(cards);
 
   const charts = buildSquadCharts(); if (charts) d.appendChild(charts);
-  d.appendChild(adhWrap);
 
   return d;
 }
