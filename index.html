@@ -1775,6 +1775,49 @@
   .cs-block.empty textarea { min-height: 44px !important; }
   .cs-form .form-row-2 { margin-top: 2px; }
   .cs-form .form-row-2 .field-label { margin-top: 14px; }
+  /* ================= Rediseño D: la línea limpia de "Crear sesión" en todas las pantallas ================= */
+  /* Título de pantalla: grande, con barra azul */
+  .content > .section-title:first-child, .content > div > .section-title:first-child, .content > div > .acwr-title-row:first-child .section-title {
+    display: flex !important; align-items: center; gap: 10px; font-size: 1.35rem !important; font-weight: 800 !important; letter-spacing: -0.02em !important;
+    text-transform: none !important; color: #0F172A !important; margin: 4px 2px 14px !important; }
+  .content > .section-title:first-child::before, .content > div > .section-title:first-child::before {
+    content: ""; flex: none; width: 5px; height: 22px; border-radius: 3px; background: #1D4ED8; }
+  /* Encabezados de sección: frase normal, oscuros */
+  .section-title { font-size: 1.05rem !important; font-weight: 800 !important; letter-spacing: -0.01em !important; text-transform: none !important; color: #0F172A !important; margin: 18px 2px 10px; }
+  /* Etiquetas de campo: mayúsculas pequeñas grises */
+  .field-label, label.field-label { font-size: 0.66rem !important; font-weight: 800 !important; letter-spacing: 0.08em !important; text-transform: uppercase !important; color: #475569 !important; }
+  input[type=text], input[type=number], input[type=date], input[type=email], input[type=password], input[type=search], select, textarea { background-color: rgba(255,255,255,0.9) !important; color: #0F172A !important; }
+  /* Selectores: canal gris claro y opción activa en azul (como Turno) */
+  .pack-toggle, .seg-a, .login-sheet .seg-a { background: rgba(241,245,249,0.85) !important; border: 1px solid rgba(255,255,255,0.7) !important; border-radius: 16px !important; padding: 4px !important; gap: 4px !important; box-shadow: none !important; }
+  .pack-toggle .pack-btn, .seg-a button { border: 0 !important; background: transparent !important; box-shadow: none !important; color: #334155 !important; border-radius: 12px !important; font-weight: 700 !important; text-shadow: none !important; }
+  .pack-toggle .pack-btn.active, .seg-a button.on { background: var(--gel-shine), linear-gradient(135deg, #60A5FA, #2563EB) !important; color: #fff !important; box-shadow: 0 6px 14px -5px rgba(37,99,235,0.65) !important; }
+  /* Tarjetas: títulos y subtítulos con más contraste */
+  .card-title { color: #0F172A !important; font-weight: 800 !important; }
+  .card-sub { color: #475569 !important; }
+  .tag { background: #D1FAE5 !important; color: #047857 !important; border: 0 !important; font-weight: 800 !important; border-radius: 999px !important; }
+  /* Días (Sesión del deportista, historial): cabecera limpia y bloques como en Crear sesión */
+  .day-card { margin-bottom: 10px !important; }
+  .day-card-header { padding: 14px 16px !important; }
+  .day-name { font-weight: 800 !important; color: #0F172A !important; font-size: 1rem !important; }
+  .day-phase { color: #475569 !important; font-size: 0.78rem !important; }
+  .day-card.today-card { box-shadow: 0 0 0 1.5px rgba(56,189,248,0.6), var(--lg-shadow) !important; }
+  .day-card-body { padding: 4px 12px 14px !important; }
+  .session-section { margin-top: 10px !important; padding: 10px 12px; border-radius: 16px; background: rgba(255,255,255,0.72); border: 1px solid rgba(255,255,255,0.8); }
+  .session-section.main { box-shadow: 0 0 0 1.5px rgba(56,189,248,0.55); background: rgba(255,255,255,0.85); }
+  .section-lbl { display: flex !important; align-items: center; gap: 8px; font-size: 0.7rem !important; font-weight: 800 !important; letter-spacing: 0.08em !important; color: #0F172A !important; margin-bottom: 6px !important; }
+  .section-lbl::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: #10B981; }
+  .session-section.main .section-lbl::before { background: #2563EB; }
+  .section-lbl .sx-m { margin-left: auto; font-size: 0.74rem; font-weight: 800; letter-spacing: 0; text-transform: none; color: #2563EB; }
+  .session-section.main .sx-m { background: #DBEAFE; padding: 2px 9px; border-radius: 999px; }
+  .session-lines { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.82rem; line-height: 1.55; color: #0F172A; }
+  /* Botones secundarios: blancos y limpios */
+  .btn-secondary { background: rgba(255,255,255,0.9) !important; color: #0369A1 !important; font-weight: 800 !important; }
+  /* Campo + botón en la misma fila (p. ej. Añadir atleta): el campo cede ancho y el botón no se sale */
+  div:has(> input + button) > input { flex: 1 1 auto; width: auto !important; min-width: 0; }
+  div:has(> input + button) > button { flex: none; }
+  /* Calendario */
+  .cal-grid { padding: 10px !important; }
+  .cal-day.today { background: var(--gel-shine), linear-gradient(135deg, #60A5FA, #2563EB) !important; color: #fff !important; }
   @media (prefers-reduced-motion: reduce) { .hx-ring .arc, .rx-dial .arc { transition: none; } }
 </style>
 </head>
@@ -8132,12 +8175,11 @@ function buildCoachTeam() {
 
   if (!S.teamView) S.teamView = 'nadadores';
   const toggle = document.createElement('div');
-  toggle.style.cssText = 'display:flex;gap:8px;margin-bottom:16px';
+  toggle.className = 'pack-toggle'; toggle.style.marginBottom = '14px'; // Rediseño D: selector segmentado
   const mkToggleBtn = function(label, key) {
     const b = document.createElement('button');
     b.textContent = label;
-    const active = S.teamView === key;
-    b.style.cssText = 'flex:1;padding:10px;border-radius:10px;font-size:0.82rem;font-weight:700;cursor:pointer;border:1px solid ' + (active ? 'transparent' : 'var(--border)') + ';background:' + (active ? 'var(--accent)' : 'var(--surface)') + ';color:' + (active ? '#fff' : 'var(--text2)') + (active ? ';box-shadow:0 6px 16px -6px rgba(10,132,255,0.7)' : '');
+    b.className = 'pack-btn' + (S.teamView === key ? ' active' : '');
     b.onclick = function() { S.teamView = key; render(); };
     return b;
   };
@@ -8451,12 +8493,11 @@ function buildCoachHistorial() {
   if (!S.histView) S.histView = 'entrenos'; // por defecto siempre Entrenos
 
   const toggle = document.createElement('div');
-  toggle.style.cssText = 'display:flex;gap:8px;margin-bottom:16px';
+  toggle.className = 'pack-toggle'; toggle.style.marginBottom = '6px'; // Rediseño D: mismo selector segmentado que Turno
   const mkToggleBtn = function(label, key) {
     const b = document.createElement('button');
     b.textContent = label;
-    const active = S.histView === key;
-    b.style.cssText = 'flex:1;padding:10px;border-radius:10px;font-size:0.82rem;font-weight:700;cursor:pointer;border:1px solid ' + (active ? 'transparent' : 'var(--border)') + ';background:' + (active ? 'var(--accent)' : 'var(--surface)') + ';color:' + (active ? '#fff' : 'var(--text2)') + (active ? ';box-shadow:0 6px 16px -6px rgba(10,132,255,0.7)' : '');
+    b.className = 'pack-btn' + (S.histView === key ? ' active' : '');
     b.onclick = function() { S.histView = key; render(); };
     return b;
   };
@@ -8662,7 +8703,7 @@ function buildCoachHistorial() {
           }
           [['Pull', sess2.pullText], ['Push', sess2.pushText], ['Lower Body', sess2.lowerText]].forEach(function(pair) {
             if (!pair[1]) return;
-            const sec = document.createElement('div'); sec.className = 'session-section';
+            const sec = document.createElement('div'); sec.className = 'session-section' + (/^Main/.test(pair[0]) ? ' main' : '');
             sec.innerHTML = '<div class="section-lbl">' + pair[0] + '</div><div class="session-lines">' + renderTextWithNotes(pair[1]) + '</div>';
             body.appendChild(sec);
           });
@@ -8672,8 +8713,8 @@ function buildCoachHistorial() {
             if (!pair[1]) return;
             const m = parseMeters(pair[1]);
             if (m) tm += m;
-            const sec = document.createElement('div'); sec.className = 'session-section';
-            sec.innerHTML = '<div class="section-lbl">' + pair[0] + (m ? ' <span style=\"color:var(--accent2);font-weight:normal\">(' + m + ' m)</span>' : '') + '</div><div class="session-lines">' + renderTextWithNotes(pair[1]) + '</div>';
+            const sec = document.createElement('div'); sec.className = 'session-section' + (/^Main/.test(pair[0]) ? ' main' : '');
+            sec.innerHTML = '<div class="section-lbl">' + pair[0] + (m ? '<span class=\"sx-m\">' + m + ' m</span>' : '') + '</div><div class="session-lines">' + renderTextWithNotes(pair[1]) + '</div>';
             body.appendChild(sec);
           });
           if (tm > 0) {
@@ -10122,7 +10163,7 @@ function buildAthleteSession() {
           if (sess.alphaPhase) { const ap = document.createElement('div'); ap.innerHTML = '<span class="tag" style="margin-bottom:8px">' + escapeHtml(sess.alphaPhase) + '</span>'; body.appendChild(ap); }
           [['Pull', sess.pullText],['Push', sess.pushText],['Lower Body', sess.lowerText]].forEach(function(pair) {
             if (!pair[1]) return;
-            const ss = document.createElement('div'); ss.className = 'session-section';
+            const ss = document.createElement('div'); ss.className = 'session-section' + (/^Main/.test(pair[0]) ? ' main' : '');
             ss.innerHTML = '<div class="section-lbl">' + pair[0] + '</div><div class="session-lines">' + renderTextWithNotes(pair[1]) + '</div>';
             body.appendChild(ss);
           });
@@ -10130,8 +10171,8 @@ function buildAthleteSession() {
           [['Warm Up', sess.warmUp],['Pre Set', sess.preSet],['Main Set (Grupo)', sess.mainSet],['Main Set (Fondo)', sess.mainSetFondo],['Cool Down', sess.coolDown]].forEach(function(pair) {
             if (!pair[1]) return;
             const m = metersLabel(pair[1]);
-            const ss = document.createElement('div'); ss.className = 'session-section';
-            ss.innerHTML = '<div class="section-lbl">' + pair[0] + (m ? ' <span style=\"color:var(--accent2);font-weight:normal\">(' + m + ')</span>' : '') + '</div><div class="session-lines">' + renderTextWithNotes(pair[1]) + '</div>';
+            const ss = document.createElement('div'); ss.className = 'session-section' + (/^Main/.test(pair[0]) ? ' main' : '');
+            ss.innerHTML = '<div class="section-lbl">' + pair[0] + (m ? '<span class=\"sx-m\">' + m + '</span>' : '') + '</div><div class="session-lines">' + renderTextWithNotes(pair[1]) + '</div>';
             body.appendChild(ss);
           });
           const volB = buildVolumeBlock(sess, slots.length > 1 ? slotObj.slot.toUpperCase() + ' ' : '');
