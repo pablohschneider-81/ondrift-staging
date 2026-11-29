@@ -3632,6 +3632,11 @@ async function renderAsync() {
 function todayStr() {
   const d = new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 }
+// Días de calendario entre una fecha (AAAA-MM-DD) y hoy: hoy = 0, ayer = 1…
+// No depende de la hora: antes, hasta las 12:00 el día de hoy salía como -1.
+function daysAgoCal(ds) {
+  return Math.round((dateObj(todayStr()) - dateObj(ds)) / 86400000);
+}
 function yesterdayStr() {
   const d = new Date(); d.setDate(d.getDate() - 1);
   return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -3899,8 +3904,7 @@ function calcACWR(athleteName) {
     //    Un día con doble sesión suma am+pm (carga diaria real).
     const loadByDay = {};
     hist.forEach(function(h) {
-      const d = dateObj(h.date);
-      const daysAgo = Math.floor((today - d) / 86400000);
+      const daysAgo = daysAgoCal(h.date);
       if (daysAgo < 0 || daysAgo >= 28) return;
       const srpe = h.rpe * (h.duration || 80);
       loadByDay[h.date] = (loadByDay[h.date] || 0) + srpe;
@@ -3909,7 +3913,7 @@ function calcACWR(athleteName) {
     //    Crónica = media semanal = suma de 28 días / 4.
     let acute = 0, chronic = 0;
     Object.keys(loadByDay).forEach(function(date) {
-      const daysAgo = Math.floor((today - dateObj(date)) / 86400000);
+      const daysAgo = daysAgoCal(date);
       if (daysAgo < 7) acute += loadByDay[date];
       chronic += loadByDay[date];
     });
@@ -3932,7 +3936,7 @@ function acwrHasEstimated(athleteName) {
   const hist = DATA.athleteHist[athleteName] || [];
   const today = new Date();
   return hist.some(function(h) {
-    const daysAgo = Math.floor((today - dateObj(h.date)) / 86400000);
+    const daysAgo = daysAgoCal(h.date);
     return daysAgo >= 0 && daysAgo < 28 && h.durationEstimated;
   });
 }
@@ -3952,8 +3956,7 @@ function calcMonotonyStrain(athleteName) {
   const today = new Date();
   const loadByDay = {};
   hist.forEach(function(h) {
-    const d = dateObj(h.date);
-    const daysAgo = Math.floor((today - d) / 86400000);
+    const daysAgo = daysAgoCal(h.date);
     if (daysAgo < 0 || daysAgo >= 7) return;
     const srpe = h.rpe * (h.duration || 80);
     loadByDay[h.date] = (loadByDay[h.date] || 0) + srpe;
@@ -9632,7 +9635,7 @@ function acwrPartsB(name) {
   const now = new Date();
   let acute = 0, chronic = 0;
   hist.forEach(function(h) {
-    const ago = Math.floor((now - dateObj(h.date)) / 86400000);
+    const ago = daysAgoCal(h.date);
     if (ago < 0 || ago >= 28) return;
     const l = (h.rpe || 0) * (h.duration || 80);
     if (ago < 7) acute += l;
@@ -9646,7 +9649,7 @@ function acwrStateB(name) {
   const r = (v !== null && !cal) ? Math.round(v * 100) / 100 : null;
   if (cal) return { cal: cal, r: null, title: 'Calibrando', note: cal.days + ' de 14 días con carga', col: '#0284C7', frac: cal.days / 14, pill: 'Registra tu RPE en cada sesión', ok: false };
   // Con 1–2 RPE ya hay carga pero aún no ratio: es calibración, no «sin datos»
-  if (r === null && v === null) { const dd = {}; (DATA.athleteHist[name] || []).forEach(function(h) { const ago = Math.round((dateObj(todayStr()) - dateObj(h.date)) / 86400000); if (ago >= 0 && ago < 28 && h.rpe) dd[h.date] = 1; }); const n = Object.keys(dd).length;
+  if (r === null && v === null) { const dd = {}; (DATA.athleteHist[name] || []).forEach(function(h) { const ago = daysAgoCal(h.date); if (ago >= 0 && ago < 28 && h.rpe) dd[h.date] = 1; }); const n = Object.keys(dd).length;
     if (n > 0) return { cal: { days: n }, r: null, title: 'Calibrando', note: n + ' de 14 días con carga', col: '#0369A1', frac: n / 14, pill: 'Registra tu RPE en cada sesión', ok: false }; }
   if (r === null) return { r: null, title: 'Sin datos', note: 'Registra tu RPE para ver tu carga', col: '#475569', frac: 0, pill: 'Aún sin carga registrada', ok: false };
   const frac = Math.min(r / 2, 1);
@@ -9949,8 +9952,8 @@ function buildAthleteInicio() {
   grid.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px';
 
   // Datos
-  const load7 = hist.filter(h => Math.ceil((today-dateObj(h.date))/86400000)<=6 && Math.ceil((today-dateObj(h.date))/86400000)>=0).reduce((s,h)=>s+h.rpe*(h.duration||80),0);
-  const load7prev = hist.filter(h => { const d=Math.ceil((today-dateObj(h.date))/86400000); return d>=7&&d<=13; }).reduce((s,h)=>s+h.rpe*(h.duration||80),0);
+  const load7 = hist.filter(h => daysAgoCal(h.date)<=6 && daysAgoCal(h.date)>=0).reduce((s,h)=>s+h.rpe*(h.duration||80),0);
+  const load7prev = hist.filter(h => { const d=daysAgoCal(h.date); return d>=7&&d<=13; }).reduce((s,h)=>s+h.rpe*(h.duration||80),0);
   const loadDelta = load7prev>0 ? Math.round((load7-load7prev)/load7prev*100) : null;
 
   const mondayOff = today.getDay()===0?-6:1-today.getDay();
@@ -10753,7 +10756,7 @@ function buildRPEChart(last14) {
 // Helper: ACWR bar chart SVG (últimas 8 semanas)
 function buildACWRChart(hist) {
   // Calcular ACWR semanal rolling (últimas 8 semanas desde hoy)
-  const today = new Date();
+  const today = dateObj(todayStr());
   const weeks = [];
   for (let w = 7; w >= 0; w--) {
     const weekEnd = new Date(today); weekEnd.setDate(today.getDate() - w * 7);
