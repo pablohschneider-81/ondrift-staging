@@ -3804,6 +3804,14 @@ function rpeColor(v) {
   if (v <= 8) return '#d2691e';
   return '#c0392b';
 }
+// Círculo de RPE legible: fondo suave del color del RPE y número en ese mismo color muy oscuro
+// (con el color lleno, ni el blanco ni el negro llegan a 4.5:1 en todos los tonos).
+function rpeCircleStyle(v) {
+  const c = rpeColor(v).replace('#', '');
+  const r = parseInt(c.substr(0, 2), 16), g = parseInt(c.substr(2, 2), 16), b = parseInt(c.substr(4, 2), 16);
+  const dk = function(x) { return Math.round(x * 0.5); };
+  return 'background:rgba(' + r + ',' + g + ',' + b + ',0.2);color:rgb(' + dk(r) + ',' + dk(g) + ',' + dk(b) + ');box-shadow:inset 0 0 0 1.5px rgba(' + r + ',' + g + ',' + b + ',0.55)';
+}
 function contrastText(hex) {
   const c = hex.replace('#','');
   const r = parseInt(c.substr(0,2),16), g = parseInt(c.substr(2,2),16), b = parseInt(c.substr(4,2),16);
@@ -6735,7 +6743,7 @@ function buildCoachRPE() {
     if (entry) {
       const subs = rpeSubmissions(entry);
       const circles = subs.map(function(sub) {
-        return '<span class="rpe-circle" style="background:' + rpeColor(sub.data.rpe) + '" title="' + (SLOT_SHORT[sub.slot] || sub.slot) + '">' + sub.data.rpe + '</span>';
+        return '<span class="rpe-circle" style="' + rpeCircleStyle(sub.data.rpe) + '" title="' + (SLOT_SHORT[sub.slot] || sub.slot) + '">' + sub.data.rpe + '</span>';
       }).join('');
       const lastSub = subs[subs.length - 1].data;
       const fat = FATIGUE.find(function(f) { return f.v === lastSub.fatigue; }) || FATIGUE[0];
@@ -6860,7 +6868,7 @@ function buildCoachRPE() {
             const subs = rpeSubmissions(entry);
             const slotMap2 = normDay(s.data) || {};
             const circles = subs.map(function(sub) {
-              return '<div class=\"rpe-circle\" style=\"background:' + rpeColor(sub.data.rpe) + ';width:26px;height:26px;font-size:0.75rem;display:inline-flex;margin-right:3px\">' + sub.data.rpe + '</div>';
+              return '<div class=\"rpe-circle\" style=\"' + rpeCircleStyle(sub.data.rpe) + ';width:26px;height:26px;font-size:0.75rem;display:inline-flex;margin-right:3px\">' + sub.data.rpe + '</div>';
             }).join('');
             const lastE = subs[subs.length-1].data;
             const fat = FATIGUE.find(function(f) { return f.v === lastE.fatigue; }) || FATIGUE[0];
@@ -9984,7 +9992,7 @@ function buildAthleteInicio() {
 
   grid.appendChild(gc('Sesiones', '<div style="font-size:1.75rem;font-weight:800;color:#1a2a3a;line-height:1">'+wkSess+'<span style="font-size:0.72rem;color:#475569;margin-left:3px">esta sem.</span></div>', 'rgba(200,146,10,0.6)'));
 
-  const dotsHtml = last5.length>0 ? last5.map(h=>'<div style="width:28px;height:28px;border-radius:50%;background:'+rpeColor(h.rpe)+';display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:800;color:#fff;box-shadow:0 2px 6px rgba(0,0,0,0.15)">'+h.rpe+'</div>').join('') : '<span style="color:#475569;font-size:0.82rem">Sin datos</span>';
+  const dotsHtml = last5.length>0 ? last5.map(h=>'<div style="width:28px;height:28px;border-radius:50%;'+rpeCircleStyle(h.rpe)+';display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:800">'+h.rpe+'</div>').join('') : '<span style="color:#475569;font-size:0.82rem">Sin datos</span>';
   const avgHtml = avg5!==null?'<div style="font-size:0.68rem;color:#475569;margin-top:6px;font-weight:600">Media: <strong style="color:#1a2a3a">'+avg5+'</strong></div>':'';
   grid.appendChild(gc('RPE últimas 5', '<div style="display:flex;gap:4px;margin-top:6px">'+dotsHtml+'</div>'+avgHtml, 'rgba(192,98,26,0.6)'));
 
