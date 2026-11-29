@@ -1600,7 +1600,7 @@
   .mx-kpis span { display: block; font-size: 0.72rem; font-weight: 700; color: #475569; margin-top: 2px; }
   .mx-attn { display: flex; align-items: center; gap: 12px; padding: 13px 16px; border-radius: 20px; margin-bottom: 12px; background: #FFE4E6; color: #BE123C; border: 1px solid rgba(190,18,60,0.25); }
   .mx-attn.warn { background: #FEF3C7; color: #B45309; border-color: rgba(180,83,9,0.25); }
-  .mx-attn.ok { background: #D1FAE5; color: #047857; border-color: rgba(4,120,87,0.25); }
+  .mx-attn.ok { background: #D1FAE5; color: #065F46; border-color: rgba(4,120,87,0.25); }
   .mx-attn svg { flex: none; }
   .mx-attn b { display: block; font-size: 0.95rem; font-weight: 800; }
   .mx-attn span { display: block; font-size: 0.8rem; font-weight: 600; opacity: 0.9; }
@@ -1609,7 +1609,7 @@
   .mx-filters button { flex: 1; min-height: 40px; border-radius: 999px; border: 0; background: transparent; font: 700 0.85rem var(--font); color: #334155; display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; }
   .mx-filters button .n { font-size: 0.7rem; font-weight: 800; padding: 1px 7px; border-radius: 999px; background: rgba(15,23,42,0.08); }
   .mx-filters button.on { background: var(--gel-shine), var(--gel); color: #fff; box-shadow: 0 6px 16px -6px rgba(14,165,233,0.8); }
-  .mx-filters button.on .n { background: rgba(255,255,255,0.3); }
+  .mx-filters button.on .n { background: rgba(15,23,42,0.28); }
   .mx-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; }
   .mx-empty { padding: 14px 16px !important; font-size: 0.88rem; font-weight: 700; color: #047857; }
   .mx-row { padding: 14px 14px 12px !important; border-left: 5px solid #94A3B8 !important; }
@@ -1645,7 +1645,7 @@
   .hx-ring { width: 210px !important; height: 210px !important; margin: 10px auto 6px !important; }
   .hx-ring svg { width: 100%; height: 100%; }
   .hx-in b { font-size: 2.7rem !important; }
-  .hx-in b .u { font-size: 1.2rem; font-weight: 800; color: #0284C7; margin-left: 2px; }
+  .hx-in b .u { font-size: 1.2rem; font-weight: 800; color: #0369A1; margin-left: 2px; }
   .hx-in em { max-width: 150px; line-height: 1.3; margin-top: 6px !important; font-size: 0.74rem !important; color: #334155 !important; }
   .hx-pill { display: flex; align-items: center; gap: 8px; width: max-content; max-width: 100%; margin: 4px auto 0; padding: 7px 14px; border-radius: 999px;
     background: rgba(255,255,255,0.85); box-shadow: 0 4px 12px -6px rgba(3,105,161,0.35); font-size: 0.78rem; font-weight: 700; color: #0F172A; }
@@ -1692,7 +1692,7 @@
   .week-a { display: grid !important; grid-template-columns: repeat(7, 1fr); padding: 14px 8px !important; }
   .week-a .d { text-align: center; font-size: 0.72rem !important; font-weight: 800 !important; color: #475569 !important; }
   .week-a .d i { width: 34px !important; height: 34px !important; border-radius: 50% !important; margin: 8px auto 0 !important; display: flex !important; align-items: center; justify-content: center;
-    background: rgba(255,255,255,0.85) !important; color: #94A3B8 !important; font-weight: 800 !important; box-shadow: 0 2px 6px -2px rgba(15,23,42,0.15) !important; border: 0 !important; }
+    background: rgba(255,255,255,0.85) !important; color: #475569 !important; font-weight: 800 !important; box-shadow: 0 2px 6px -2px rgba(15,23,42,0.15) !important; border: 0 !important; }
   .week-a .d i.done { background: #DBEAFE !important; color: #1D4ED8 !important; }
   .week-a .d i.today { background: var(--gel-shine), linear-gradient(135deg, #3B82F6, #1D4ED8) !important; color: #fff !important; box-shadow: 0 6px 14px -4px rgba(29,78,216,0.6), 0 0 0 3px rgba(255,255,255,0.9) !important; }
   /* Fichas de hoy */
@@ -1726,6 +1726,10 @@
   .wx-seg button { flex: 1; min-height: 42px; border: 0; border-radius: 12px; background: transparent; font: 700 0.95rem var(--font); color: #334155; cursor: pointer; transition: background .15s, color .15s, box-shadow .15s; }
   .wx-seg.words button { font-size: 0.78rem; padding: 0 2px; }
   .wx-seg button.on { background: var(--gel-shine), linear-gradient(135deg, #3B82F6, #1D4ED8); color: #fff; box-shadow: 0 6px 14px -5px rgba(29,78,216,0.65); }
+  /* Bienestar 1–5 con color, como el RPE: 1 rojo (mal) → 5 verde (bien) */
+  .wx-seg.tone { background: transparent; padding: 0; gap: 6px; margin-bottom: 10px; }
+  .wx-seg.tone button { border: 1.5px solid rgba(var(--rgb),0.38); background: linear-gradient(180deg, rgba(255,255,255,0.55), rgba(255,255,255,0) 70%), rgba(var(--rgb),0.16); color: var(--c); -webkit-text-fill-color: var(--c); font-weight: 800; }
+  .wx-seg.tone button.on { background: linear-gradient(180deg, rgba(255,255,255,0.22), rgba(255,255,255,0) 60%), var(--c); color: #fff; -webkit-text-fill-color: #fff; border-color: transparent; transform: scale(1.05); box-shadow: 0 8px 18px rgba(var(--rgb),0.38); }
   .wx-tags { display: flex; flex-wrap: wrap; gap: 8px; }
   .wx-tags button { min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(15,23,42,0.08); background: #fff; font: 700 0.82rem var(--font); color: #334155; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
   .wx-tags button.on { background: #DBEAFE; color: #1D4ED8; border-color: rgba(29,78,216,0.3); }
@@ -1838,41 +1842,41 @@
   .rz-head .pack-toggle.rz-day { flex: none; width: auto; margin: 0 !important; padding: 4px !important; border-radius: 999px !important; background: rgba(255,255,255,0.55) !important; border: 1px solid rgba(255,255,255,0.8); }
   .rz-head .pack-toggle.rz-day .pack-btn { min-width: 64px; height: 38px; padding: 0 14px !important; border-radius: 999px !important; font-size: 0.86rem !important; box-shadow: none !important; }
   .rz-sh { display: flex; justify-content: space-between; align-items: baseline; margin: 4px 2px 8px; }
-  .rz-sh span { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #64748B; }
-  .rz-sh b { font-size: 0.8rem; font-weight: 800; color: #0284C7; }
+  .rz-sh span { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #475569; }
+  .rz-sh b { font-size: 0.8rem; font-weight: 800; color: #0369A1; }
   .rz-slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
   .rz-slots.one { grid-template-columns: minmax(0, 1fr); }
   .rz-slot { text-align: left; padding: 10px 11px; min-height: 76px; border-radius: 16px; border: 1.5px solid rgba(255,255,255,0.85); background: rgba(255,255,255,0.62); box-shadow: 0 6px 20px rgba(2,132,199,0.07); font-family: inherit; color: #0F172A; display: flex; flex-direction: column; gap: 2px; min-width: 0; cursor: pointer; }
-  .rz-slot .k { display: flex; justify-content: space-between; align-items: center; color: #64748B; }
+  .rz-slot .k { display: flex; justify-content: space-between; align-items: center; color: #475569; }
   .rz-slot .k span { font-size: 0.66rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
   .rz-slot b { font-size: 0.88rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .rz-slot small { font-size: 0.7rem; color: #64748B; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rz-slot small { font-size: 0.7rem; color: #475569; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .rz-slot.done .k svg { color: #10B981; }
   .rz-slot.on { background: rgba(255,255,255,0.96); border-color: #38BDF8; box-shadow: 0 0 0 3px rgba(56,189,248,0.18), 0 10px 26px rgba(2,132,199,0.14); }
-  .rz-slot.on .k span, .rz-slot.on small { color: #0284C7; }
+  .rz-slot.on .k span, .rz-slot.on small { color: #0369A1; }
   .rz-slot .dot { width: 9px; height: 9px; border-radius: 50%; background: #2563EB; box-shadow: 0 0 0 3px rgba(37,99,235,0.18); }
 
   .card.rz-sess { padding: 16px !important; margin-bottom: 12px; border-top: 3px solid #0EA5E9 !important; }
-  .rz-sess .eye { display: flex; align-items: center; gap: 6px; font-size: 0.74rem; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; color: #0284C7; }
+  .rz-sess .eye { display: flex; align-items: center; gap: 6px; font-size: 0.74rem; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; color: #0369A1; }
   .rz-sess h3 { margin: 6px 0 2px; font-size: 1.12rem; font-weight: 800; color: #0F172A; letter-spacing: -0.015em; }
   .rz-sess p { margin: 0; font-size: 0.8rem; color: #475569; }
   .rz-sess .obj { display: flex; gap: 10px; align-items: center; margin-top: 12px; padding: 10px 12px; border-radius: 14px; background: rgba(240,249,255,0.9); border: 1px solid rgba(186,230,253,0.9); font-size: 0.8rem; color: #334155; }
-  .rz-sess .obj small { display: block; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; color: #0284C7; }
+  .rz-sess .obj small { display: block; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; color: #0369A1; }
   .rz-sess .obj b { color: #0369A1; }
   .rz-sess .oi { width: 34px; height: 34px; flex: none; border-radius: 10px; display: grid; place-items: center; color: #fff; background: linear-gradient(135deg, #2563EB, #0284C7); box-shadow: 0 4px 10px rgba(2,132,199,0.3); }
 
   .rz-ch { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
-  .rz-ch .lbl { display: block; font-size: 0.7rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #64748B; }
+  .rz-ch .lbl { display: block; font-size: 0.7rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #475569; }
   .rz-ch h4 { margin: 2px 0 0; font-size: 1rem; font-weight: 800; color: #0F172A; }
-  .rz-ch .opt { font-size: 0.72rem; font-weight: 700; color: #94A3B8; }
-  .rz-link { display: inline-flex; align-items: center; gap: 4px; background: none; border: 0; padding: 4px 0; font: inherit; font-size: 0.8rem; font-weight: 700; color: #0284C7; cursor: pointer; white-space: nowrap; }
+  .rz-ch .opt { font-size: 0.72rem; font-weight: 700; color: #475569; }
+  .rz-link { display: inline-flex; align-items: center; gap: 4px; background: none; border: 0; padding: 4px 0; font: inherit; font-size: 0.8rem; font-weight: 700; color: #0369A1; cursor: pointer; white-space: nowrap; }
   .card.rz-borg, .card.rz-well, .card.rz-obs { padding: 16px !important; margin-bottom: 12px; }
   .rz-gauge { text-align: center; padding: 16px 12px 14px; border-radius: 18px; background: radial-gradient(120% 90% at 50% 0%, rgba(var(--rgb),0.12), rgba(var(--rgb),0.03) 70%); border: 1px solid rgba(var(--rgb),0.12); transition: background .25s; }
   .rz-gauge .ring { position: relative; width: 110px; height: 110px; margin: 0 auto; }
   .rz-gauge .ring circle { transition: stroke-dasharray .35s ease, stroke .25s; }
   .rz-gauge .n { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
   .rz-gauge .n b { font-size: 2.2rem; font-weight: 800; line-height: 1; color: #0F172A; font-variant-numeric: tabular-nums; }
-  .rz-gauge .n span { font-size: 0.62rem; font-weight: 800; letter-spacing: 0.1em; color: #64748B; margin-top: 2px; }
+  .rz-gauge .n span { font-size: 0.62rem; font-weight: 800; letter-spacing: 0.1em; color: #475569; margin-top: 2px; }
   .rz-gauge .pill { display: inline-block; margin-top: 10px; padding: 5px 16px; border-radius: 999px; background: var(--c); color: #fff; font-size: 0.82rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; box-shadow: 0 6px 14px rgba(var(--rgb),0.35); }
   .rz-gauge p { margin: 8px auto 0; max-width: 260px; font-size: 0.8rem; color: #475569; line-height: 1.4; }
   .rz-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
@@ -1888,7 +1892,7 @@
   .rz-borg details:not([open]) { display: none; }
 
   .rz-sub { display: flex; justify-content: space-between; align-items: center; margin: 4px 0 8px; font-size: 0.86rem; font-weight: 700; color: #334155; }
-  .rz-sub em, .rz-sub.pain em { font-style: normal; font-size: 0.7rem; font-weight: 600; color: #94A3B8; }
+  .rz-sub em, .rz-sub.pain em { font-style: normal; font-size: 0.7rem; font-weight: 600; color: #475569; }
   .rz-sub.pain { margin-top: 14px; }
   .rz-sub.pain span { display: inline-flex; align-items: center; gap: 6px; color: #BE123C; }
   .rz-sub.pain span { color: #0F172A; } .rz-sub.pain svg { color: #E11D48; }
@@ -1899,10 +1903,10 @@
   .rz-row { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; background: rgba(255,255,255,0.7); border: 1px solid rgba(255,255,255,0.9); width: 100%; text-align: left; font: inherit; color: inherit; }
   button.rz-row.go { margin-top: 12px; cursor: pointer; border: 1px dashed rgba(2,132,199,0.35); }
   .rz-row .ic { width: 34px; height: 34px; flex: none; border-radius: 10px; display: grid; place-items: center; }
-  .rz-row .ic.blue { background: #E0F2FE; color: #0284C7; } .rz-row .ic.amber { background: #FEF3C7; color: #D97706; }
-  .rz-row .t { flex: 1; min-width: 0; } .rz-row .t b { display: block; font-size: 0.86rem; color: #0F172A; } .rz-row .t small { font-size: 0.72rem; color: #64748B; }
+  .rz-row .ic.blue { background: #E0F2FE; color: #0369A1; } .rz-row .ic.amber { background: #FEF3C7; color: #D97706; }
+  .rz-row .t { flex: 1; min-width: 0; } .rz-row .t b { display: block; font-size: 0.86rem; color: #0F172A; } .rz-row .t small { font-size: 0.72rem; color: #475569; }
   .rz-row .v { flex: none; padding: 5px 10px; border-radius: 999px; background: #fff; font-size: 0.78rem; font-weight: 800; color: #0F172A; box-shadow: 0 2px 6px rgba(15,23,42,0.06); }
-  button.rz-row.go .v { color: #0284C7; }
+  button.rz-row.go .v { color: #0369A1; }
   .rz-tags, .rz-quick { display: flex; flex-wrap: wrap; gap: 6px; }
   .rz-tags button, .rz-quick button { min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid rgba(148,163,184,0.35); background: rgba(255,255,255,0.85); font: inherit; font-size: 0.8rem; font-weight: 600; color: #334155; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
   .rz-tags button.on:not(.pain) { background: #F1F5F9; border-color: #CBD5E1; font-weight: 800; }
@@ -1915,8 +1919,8 @@
   .btn.rz-send { margin-top: 4px; }
   .actions-row:has(.cs-pub) { display: flex; flex-direction: column-reverse; gap: 8px; }
   .actions-row:has(.cs-pub) .btn { width: 100%; flex: none; }
-  .actions-row:has(.cs-pub) .btn-secondary { min-height: 44px; background: transparent !important; box-shadow: none !important; border: 0 !important; color: #64748B !important; font-weight: 700 !important; }
-  .rz-foot { text-align: center; margin: 8px 0 4px; font-size: 0.74rem; color: #64748B; }
+  .actions-row:has(.cs-pub) .btn-secondary { min-height: 44px; background: transparent !important; box-shadow: none !important; border: 0 !important; color: #475569 !important; font-weight: 700 !important; }
+  .rz-foot { text-align: center; margin: 8px 0 4px; font-size: 0.74rem; color: #475569; }
 
   /* Crear sesión según boceto */
   .card.cs-block.main { border: 1.5px solid #7DD3FC !important; border-top: 4px solid #0EA5E9 !important; box-shadow: 0 0 0 3px rgba(56,189,248,0.12), 0 12px 28px rgba(2,132,199,0.12) !important; }
@@ -1929,11 +1933,11 @@
   .card.cs-block.main.fondo .cs-m { color: #B45309 !important; }
   .card.cs-block.main.fondo .cs-m:not(:empty) { background: #FEF3C7; }
   .card.cs-block.main.fondo textarea { color: #B45309 !important; }
-  .cs-m { color: #0284C7 !important; font-weight: 800 !important; }
+  .cs-m { color: #0369A1 !important; font-weight: 800 !important; }
   .card.cs-sum { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; padding: 14px 16px !important; margin: 4px 0 12px; }
-  .cs-sum .lbl { display: block; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #64748B; }
+  .cs-sum .lbl { display: block; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #475569; }
   .cs-sum .big { font-size: 1.9rem; font-weight: 800; color: #0F172A; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; line-height: 1.1; }
-  .cs-sum .big small { font-size: 0.95rem; font-weight: 700; color: #0284C7; margin-left: 4px; letter-spacing: 0; }
+  .cs-sum .big small { font-size: 0.95rem; font-weight: 700; color: #0369A1; margin-left: 4px; letter-spacing: 0; }
   .cs-sum .r { text-align: right; }
   .cs-sum .r div { display: flex; align-items: center; gap: 6px; justify-content: flex-end; margin-top: 4px; font-size: 0.84rem; font-weight: 700; color: #334155; }
   .cs-sum .chip { padding: 3px 10px; border-radius: 999px; background: #FEF3C7; color: #B45309; border: 1px solid #FDE68A; font-size: 0.8rem; font-weight: 800; }
@@ -1991,6 +1995,17 @@
   .od-login-glow{position:absolute;width:140px;height:140px;border-radius:50%;background:radial-gradient(circle,rgba(79,156,242,.24) 0%,rgba(79,156,242,.09) 42%,transparent 72%)}
   .od-login-icon{position:relative;width:88px;height:88px}
   @media (prefers-reduced-motion: reduce){.od-luz-img,.od-luz-sheen::before,.od-luz-glint::before{animation:none!important}}
+
+  /* ================= Contraste (WCAG AA): texto blanco solo sobre tonos que lo aguantan ================= */
+  :root { --gel: linear-gradient(135deg, #0E7490 0%, #0369A1 55%, #1E40AF 100%); --gel-shine: radial-gradient(120% 90% at 28% 0%, rgba(255,255,255,0.30) 0%, rgba(255,255,255,0) 48%); }
+  .pack-toggle .pack-btn.active, .seg-a button.on, .cs-seg .pack-btn.active, .cal-day.today { background: var(--gel-shine), linear-gradient(135deg, #2563EB, #1E40AF) !important; }
+  .btn.rz-send, .btn.cs-pub { background: linear-gradient(135deg, #1D4ED8 0%, #0369A1 100%) !important; }
+  .hdr-avatar.athlete { background: linear-gradient(135deg, #0369A1, #0E7490); }
+  .hdr-avatar.coach { color: #1F2937; }
+  .field-label, label.field-label { color: #334155 !important; }
+  .cs-sum .big small { color: #0369A1; }
+  .hx-series .main .m { color: #1E40AF; }
+  .wx-seg.tone button { background: linear-gradient(180deg, rgba(255,255,255,0.6), rgba(255,255,255,0.1) 70%), rgba(var(--rgb),0.10); }
 </style>
 <script>
 // Logo de cristal sobre luz (imagen con su fondo, bordes difuminados)
@@ -3473,7 +3488,7 @@ function wellComposite(w) {
   return v.reduce(function(a,b){ return a+b; }, 0); // 4..20
 }
 function wellCompColor(sum) {
-  if (sum == null) return '#7a9ab8';
+  if (sum == null) return '#475569';
   if (sum >= 16) return '#1e8449';
   if (sum >= 11) return '#d4860f';
   return '#c0392b';
@@ -3688,7 +3703,7 @@ function buildCsSumE() {
   var grupo = vb ? vb.grupo : 0;
   var c = document.createElement('div'); c.className = 'card cs-sum';
   c.innerHTML = '<div><span class="lbl">Volumen planificado</span><div class="big">' + (grupo > 0 ? fmtMilesA(grupo) : '0') + '<small>metros</small></div>' +
-    (vb && vb.hasFondo ? '<div style="font-size:0.76rem;color:#64748B;font-weight:600">Fondo: ' + fmtMilesA(vb.fondo) + ' m</div>' : '') + '</div>' +
+    (vb && vb.hasFondo ? '<div style="font-size:0.76rem;color:#475569;font-weight:600">Fondo: ' + fmtMilesA(vb.fondo) + ' m</div>' : '') + '</div>' +
     '<div class="r"><span class="lbl">Intensidad</span><div><span class="chip">RPE ' + rpe + '/10</span>' + escapeHtml(RPE_NAMES_E[rpe - 1]) + '</div></div>';
   return c;
 }
@@ -8567,12 +8582,12 @@ function buildCoachAttendance() {
     const hdr = document.createElement('div');
     hdr.style.cssText = 'display:flex;justify-content:space-between;align-items:center;margin-bottom:10px';
     hdr.innerHTML = '<div style="font-weight:700;font-size:0.9rem;color:#1a2a3a">' + (slot === 'am' ? 'Mañana' : 'Tarde') + ' — ' + escapeHtml(s.title || 'Sin título') + '</div>' +
-      '<div style="font-size:0.72rem;color:#7a9ab8">' + roster.length + ' convocados</div>';
+      '<div style="font-size:0.72rem;color:#475569">' + roster.length + ' convocados</div>';
     panel.appendChild(hdr);
 
     if (roster.length === 0) {
       const emptyMsg = document.createElement('div');
-      emptyMsg.style.cssText = 'font-size:0.78rem;color:#7a9ab8;padding:8px 2px';
+      emptyMsg.style.cssText = 'font-size:0.78rem;color:#475569;padding:8px 2px';
       emptyMsg.textContent = 'Nadie convocado en este turno según su asignación de mañanas.';
       panel.appendChild(emptyMsg);
       d.appendChild(panel);
@@ -8597,7 +8612,7 @@ function buildCoachAttendance() {
         const active = status === opt[0];
         btn.textContent = opt[1];
         btn.style.cssText = 'border:none;font-size:0.68rem;font-weight:700;padding:5px 9px;border-radius:8px;cursor:pointer;' +
-          (active ? 'background:' + opt[3] + ';color:' + opt[2] : 'background:rgba(100,140,180,0.08);color:#7a9ab8');
+          (active ? 'background:' + opt[3] + ';color:' + opt[2] : 'background:rgba(100,140,180,0.08);color:#475569');
         btn.onclick = function() {
           S.attDraft[slot][a.id] = opt[0];
           render();
@@ -8978,11 +8993,11 @@ function sleepWeekHtml(name) {
     const ok = rows.filter(function (h) { return h.sleep_band >= t.band; }).length;
     txt = 'Sueño esta semana: <strong>' + ok + ' de ' + rows.length + '</strong> noches con ' + t.h + ' h o más';
   }
-  return '<div style="font-size:0.66rem;color:#5a7a9a;margin-top:3px;line-height:1.35">' + txt + '</div>';
+  return '<div style="font-size:0.66rem;color:#475569;margin-top:3px;line-height:1.35">' + txt + '</div>';
 }
 function buildSleepHoursRow() {
   const row = document.createElement('div'); row.style.cssText = 'margin:-4px 0 12px';
-  row.innerHTML = '<div style="font-size:0.66rem;color:#5a7a9a;font-weight:600;margin-bottom:4px">¿Cuántas horas has dormido? (opcional)</div>';
+  row.innerHTML = '<div style="font-size:0.66rem;color:#475569;font-weight:600;margin-bottom:4px">¿Cuántas horas has dormido? (opcional)</div>';
   const chips = document.createElement('div'); chips.style.cssText = 'display:flex;gap:6px';
   SLEEP_BANDS.forEach(function (b) {
     const on = S.wellSleepBand === b.v;
@@ -9003,7 +9018,7 @@ function chartCardA(title, svg, foot) {
   const card = document.createElement('div'); card.className = 'card';
   card.style.cssText = 'padding:12px 8px;background:rgba(255,255,255,0.65);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,0.82);box-shadow:0 2px 16px rgba(100,140,180,0.15),inset 0 1px 0 rgba(255,255,255,0.9)';
   card.innerHTML = '<svg viewBox="0 0 320 130" width="100%" height="130">' + svg + '</svg>' +
-    '<div style="font-size:0.72rem;color:#4a6a8a;line-height:1.45;padding:6px 10px 2px">' + foot + '</div>';
+    '<div style="font-size:0.72rem;color:#475569;line-height:1.45;padding:6px 10px 2px">' + foot + '</div>';
   wrap.appendChild(card);
   return wrap;
 }
@@ -9075,7 +9090,7 @@ function buildRpeHelpA() {
 }
 function buildRpeAfterA(date, slotKey, rpe, thanks) {
   const wrap = document.createElement('div');
-  wrap.style.cssText = 'text-align:center;font-size:0.8rem;color:#4a6a8a;line-height:1.5;margin-top:12px';
+  wrap.style.cssText = 'text-align:center;font-size:0.8rem;color:#475569;line-height:1.5;margin-top:12px';
   const t = sessTargetRPE(date, slotKey);
   let html = '';
   if (t != null && rpe != null) {
@@ -9113,16 +9128,16 @@ function buildWellnessCheckin() {
       '<div style="display:flex;align-items:center;gap:14px">' +
         '<div style="width:52px;height:52px;border-radius:50%;flex-shrink:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:'+col+'18;border:2px solid '+col+'">' +
           '<div style="font-size:1.15rem;font-weight:900;line-height:1;color:'+col+'">'+sum+'</div>' +
-          '<div style="font-size:0.45rem;font-weight:700;color:#4a6a8a;letter-spacing:0.5px">/20</div>' +
+          '<div style="font-size:0.45rem;font-weight:700;color:#475569;letter-spacing:0.5px">/20</div>' +
         '</div>' +
         '<div style="flex:1;min-width:0">' +
           '<div style="font-size:0.62rem;font-weight:800;letter-spacing:1.5px;color:#1e8449;text-transform:uppercase">✓ Check-in de hoy</div>' +
           '<div style="font-size:0.9rem;font-weight:700;color:'+col+';margin-top:2px">'+wellCompLabel(sum)+'</div>' +
-          '<div style="font-size:0.66rem;color:#7a9ab8;margin-top:3px;line-height:1.35">'+baseTxt+'</div>' + sleepWeekHtml(S.athleteName) +
+          '<div style="font-size:0.66rem;color:#475569;margin-top:3px;line-height:1.35">'+baseTxt+'</div>' + sleepWeekHtml(S.athleteName) +
         '</div>' +
       '</div>';
     const edit = document.createElement('button');
-    edit.style.cssText = 'margin-top:12px;width:100%;padding:9px;border-radius:10px;border:1px solid rgba(100,150,190,0.3);background:rgba(255,255,255,0.5);color:#4a6a8a;font-weight:700;font-size:0.8rem;cursor:pointer';
+    edit.style.cssText = 'margin-top:12px;width:100%;padding:9px;border-radius:10px;border:1px solid rgba(100,150,190,0.3);background:rgba(255,255,255,0.5);color:#475569;font-weight:700;font-size:0.8rem;cursor:pointer';
     edit.textContent = 'Editar check-in';
     edit.onclick = function(){ S.wellSel = { sleep:w.sleep, soreness:w.soreness, fatigue:w.fatigue, stress:w.stress }; S.wellSleepBand = (w.sleep_band != null ? w.sleep_band : null); S.wellNote = w.note || ''; S.wellEditing = true; render(); };
     card.appendChild(edit);
@@ -9133,7 +9148,7 @@ function buildWellnessCheckin() {
   const sel = S.wellSel;
   const head = document.createElement('div');
   head.className = 'wx-head'; head.innerHTML = '<div style="font-size:1.05rem;font-weight:800">¿Cómo amaneciste?</div>' +
-    '<div style="font-size:0.72rem;color:#4a6a8a;margin:2px 0 14px">30 segundos · antes de meterte al agua · 5 = mejor</div>';
+    '<div style="font-size:0.72rem;color:#475569;margin:2px 0 14px">30 segundos · antes de meterte al agua · 5 = mejor</div>';
   card.appendChild(head);
 
   // Rediseño B: cada pregunta como sección (icono, título, valor elegido y selector segmentado)
@@ -9146,19 +9161,22 @@ function buildWellnessCheckin() {
   };
   const WX_WORD = { 1: 'Muy mal', 2: 'Mal', 3: 'Normal', 4: 'Bien', 5: 'Muy bien' };
   const WX_TONE = { 1: 'bad', 2: 'bad', 3: 'warn', 4: 'ok', 5: 'ok' };
+  const WX_COL = { 1: '#9F1239', 2: '#9A3412', 3: '#92400E', 4: '#166534', 5: '#065F46' };
+  const WX_RGB = { 1: '159,18,57', 2: '154,52,18', 3: '146,64,14', 4: '22,101,52', 5: '6,95,70' };
   WELL_QS.forEach(function(q){
     const v = sel[q.key];
     const block = document.createElement('div'); block.className = 'wx-q';
     block.innerHTML = '<div class="wx-h"><span class="wx-ic">' + (WX_ICO[q.key] || '') + '</span>' +
       '<div class="wx-t"><b>' + q.lbl + '</b><span>1 ' + q.lo.toLowerCase() + ' · 5 ' + q.hi.toLowerCase() + '</span></div>' +
       (v ? '<span class="wx-val ' + WX_TONE[v] + '">' + v + ' · ' + WX_WORD[v] + '</span>' : '') + '</div>';
-    const scale = document.createElement('div'); scale.className = 'wx-seg'; scale.setAttribute('role', 'radiogroup'); scale.setAttribute('aria-label', q.lbl);
+    const scale = document.createElement('div'); scale.className = 'wx-seg tone'; scale.setAttribute('role', 'radiogroup'); scale.setAttribute('aria-label', q.lbl);
     for (let i=1;i<=5;i++){
       const b = document.createElement('button'); b.type = 'button';
       b.className = v === i ? 'on' : '';
       b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', v === i ? 'true' : 'false');
       b.setAttribute('aria-label', q.lbl + ' ' + i + ': ' + WX_WORD[i]);
       b.textContent = i;
+      b.style.setProperty('--c', WX_COL[i]); b.style.setProperty('--rgb', WX_RGB[i]);
       b.onclick = (function(key,val){ return function(){ S.wellSel[key]=val; render(); }; })(q.key,i);
       scale.appendChild(b);
     }
@@ -9174,10 +9192,10 @@ function buildWellnessCheckin() {
   ready.style.cssText = 'display:flex;align-items:center;gap:12px;margin-top:4px;padding-top:14px;border-top:1px solid rgba(255,255,255,0.8)';
   ready.innerHTML =
     '<div style="width:48px;height:48px;border-radius:50%;flex-shrink:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:'+col+'18;border:2px solid '+(sum==null?'#9ab':col)+'">' +
-      '<div style="font-size:1.05rem;font-weight:900;line-height:1;color:'+(sum==null?'#7a9ab8':col)+'">'+(sum==null?'–':sum)+'</div>' +
-      '<div style="font-size:0.45rem;font-weight:700;color:#4a6a8a">/20</div>' +
+      '<div style="font-size:1.05rem;font-weight:900;line-height:1;color:'+(sum==null?'#475569':col)+'">'+(sum==null?'–':sum)+'</div>' +
+      '<div style="font-size:0.45rem;font-weight:700;color:#475569">/20</div>' +
     '</div>' +
-    '<div style="flex:1"><div style="font-size:0.62rem;font-weight:700;color:#4a6a8a;text-transform:uppercase;letter-spacing:0.5px">Disponibilidad</div>' +
+    '<div style="flex:1"><div style="font-size:0.62rem;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:0.5px">Disponibilidad</div>' +
       '<div style="font-size:0.88rem;font-weight:700;margin-top:2px;color:'+(sum==null?'#4a6a8a':col)+'">'+(sum==null?'Completa los 4':wellCompLabel(sum))+'</div></div>';
   card.appendChild(ready);
 
@@ -9206,7 +9224,7 @@ function buildWellnessCheckin() {
 
   if (S.wellEditing && w) {
     const cancel = document.createElement('button');
-    cancel.style.cssText = 'width:100%;margin-top:8px;border:none;background:transparent;color:#7a9ab8;font-weight:700;font-size:0.78rem;cursor:pointer;padding:4px';
+    cancel.style.cssText = 'width:100%;margin-top:8px;border:none;background:transparent;color:#475569;font-weight:700;font-size:0.78rem;cursor:pointer;padding:4px';
     cancel.textContent = 'Cancelar';
     cancel.onclick = function(){ S.wellEditing=false; S.wellSel={sleep:null,soreness:null,fatigue:null,stress:null}; S.wellSleepBand=null; render(); };
     card.appendChild(cancel);
@@ -9344,7 +9362,7 @@ function buildSquadSummaryA(acwrData) {
   wrap.appendChild(t1);
   const list = document.createElement('div'); list.className = 'card watch-a';
   if (!watch.length) {
-    list.innerHTML = '<div class="li"><span class="n" style="color:var(--green)">Todo el equipo está en zona óptima</span></div>';
+    list.innerHTML = '<div class="li"><span class="n" style="color:#065F46">Todo el equipo está en zona óptima</span></div>';
   } else {
     list.innerHTML = watch.map(function(x) {
       const c = zoneColorA(x.info.label);
@@ -9627,7 +9645,7 @@ function acwrStateB(name) {
   const cal = (v && typeof v === 'object' && v.calibrating) ? v : null;
   const r = (v !== null && !cal) ? Math.round(v * 100) / 100 : null;
   if (cal) return { cal: cal, r: null, title: 'Calibrando', note: cal.days + ' de 14 días con carga', col: '#0284C7', frac: cal.days / 14, pill: 'Registra tu RPE en cada sesión', ok: false };
-  if (r === null) return { r: null, title: 'Sin datos', note: 'Registra tu RPE para ver tu carga', col: '#94A3B8', frac: 0, pill: 'Aún sin carga registrada', ok: false };
+  if (r === null) return { r: null, title: 'Sin datos', note: 'Registra tu RPE para ver tu carga', col: '#475569', frac: 0, pill: 'Aún sin carga registrada', ok: false };
   const frac = Math.min(r / 2, 1);
   if (r < 0.8) return { r: r, title: 'Carga baja', col: '#0284C7', frac: frac, pill: 'Puedes apretar un poco más', ok: false };
   if (r <= 1.3) return { r: r, title: 'Zona óptima', col: '#047857', frac: frac, pill: 'Rango óptimo 0.8 – 1.3', ok: true };
@@ -9776,7 +9794,7 @@ function buildAthleteInicio() {
       const protoLbl = (LACTATE_PROTOCOLS[lt.protocol] || {}).label || lt.protocol;
       const card = document.createElement('div'); card.className = 'card';
       card.style.cssText = 'padding:14px 16px;margin-bottom:14px';
-      card.innerHTML = '<div style="font-size:0.68rem;color:#4a6a8a;letter-spacing:1px;font-weight:700;text-transform:uppercase">último test de lactato — ' + formatDateLabel(lt.date) + '</div>' +
+      card.innerHTML = '<div style="font-size:0.68rem;color:#475569;letter-spacing:1px;font-weight:700;text-transform:uppercase">último test de lactato — ' + formatDateLabel(lt.date) + '</div>' +
         '<div style="font-size:1.3rem;font-weight:800;color:#1a4a7a;margin-top:4px">' + escapeHtml(lt.threshold_pace100) + ' /100m</div>' +
         '<div style="font-size:0.72rem;color:var(--text2)">' + escapeHtml(protoLbl) + '</div>';
       d.appendChild(card);
@@ -9791,9 +9809,9 @@ function buildAthleteInicio() {
   hdr.style.cssText = 'display:flex;align-items:center;justify-content:space-between;margin-bottom:20px';
   hdr.innerHTML =
     '<div>' +
-      '<div style="font-size:0.65rem;color:#4a6a8a;letter-spacing:2px;font-weight:700;text-transform:uppercase">Bienvenido</div>' +
+      '<div style="font-size:0.65rem;color:#475569;letter-spacing:2px;font-weight:700;text-transform:uppercase">Bienvenido</div>' +
       '<div style="font-size:1.25rem;font-weight:800;color:#1a2a3a;margin-top:2px">' + S.athleteName + '</div>' +
-      '<div style="font-size:0.7rem;color:#7a9ab8;margin-top:2px">' + DAYS_ES[today.getDay()] + ', ' + today.getDate() + ' de ' + MONTHS_ES[today.getMonth()] + ' ' + today.getFullYear() + '</div>' +
+      '<div style="font-size:0.7rem;color:#475569;margin-top:2px">' + DAYS_ES[today.getDay()] + ', ' + today.getDate() + ' de ' + MONTHS_ES[today.getMonth()] + ' ' + today.getFullYear() + '</div>' +
     '</div>' +
     '<div style="width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,rgba(41,128,185,0.8),rgba(52,152,219,0.6));border:1.5px solid rgba(255,255,255,0.8);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:0.9rem;color:#fff;box-shadow:0 2px 12px rgba(41,128,185,0.4)">' + initials + '</div>';
   // Diseño A: el saludo y el avatar ya están en la cabecera global
@@ -9858,11 +9876,11 @@ function buildAthleteInicio() {
       const complete = myCount >= maxEv, hasAny = myCount > 0;
       if (complete || hasAny) {
         banner.style.cssText = 'background:rgba(30,132,73,0.1);border:1px solid rgba(30,132,73,0.4);border-radius:14px;padding:14px 16px;margin-bottom:12px';
-        banner.innerHTML = '<div style="font-size:0.68rem;font-weight:800;letter-spacing:2px;color:#1e8449;text-transform:uppercase;margin-bottom:6px">' + (complete?'✓ INSCRIPCIÓN COMPLETA':'INSCRIPCIÓN EN CURSO') + '</div><div style="font-weight:700;font-size:0.95rem;color:#1a2a3a">' + escapeHtml(c.name) + '</div><div style="font-size:0.8rem;color:#4a6a8a;margin-top:4px">' + myCount + ' de ' + maxEv + ' pruebas' + (daysToClose!==null&&daysToClose>=0?' · Cierra en '+daysToClose+' día'+(daysToClose!==1?'s':''):'') + '</div>';
+        banner.innerHTML = '<div style="font-size:0.68rem;font-weight:800;letter-spacing:2px;color:#1e8449;text-transform:uppercase;margin-bottom:6px">' + (complete?'✓ INSCRIPCIÓN COMPLETA':'INSCRIPCIÓN EN CURSO') + '</div><div style="font-weight:700;font-size:0.95rem;color:#1a2a3a">' + escapeHtml(c.name) + '</div><div style="font-size:0.8rem;color:#475569;margin-top:4px">' + myCount + ' de ' + maxEv + ' pruebas' + (daysToClose!==null&&daysToClose>=0?' · Cierra en '+daysToClose+' día'+(daysToClose!==1?'s':''):'') + '</div>';
         if (!complete) { const gb=document.createElement('button'); gb.style.cssText='margin-top:10px;width:100%;padding:10px;border-radius:10px;border:1px solid rgba(30,132,73,0.5);background:rgba(30,132,73,0.12);color:#1e8449;font-weight:700;font-size:0.88rem;cursor:pointer'; gb.textContent='Completar inscripción →'; gb.onclick=function(){S.ath_tab=4;S.inscCompId=c.id;render();}; banner.appendChild(gb); }
       } else {
         banner.style.cssText = 'background:rgba(192,57,43,0.08);border:1px solid rgba(192,57,43,0.35);border-radius:14px;padding:14px 16px;margin-bottom:12px';
-        banner.innerHTML = '<div style="font-size:0.68rem;font-weight:800;letter-spacing:2px;color:#c0392b;text-transform:uppercase;margin-bottom:6px">INSCRIPCIÓN ABIERTA</div><div style="font-weight:700;font-size:0.95rem;color:#1a2a3a">' + escapeHtml(c.name) + '</div><div style="font-size:0.8rem;color:#4a6a8a;margin-top:4px">' + (daysToClose!==null&&daysToClose>=0?'Cierra en '+daysToClose+' día'+(daysToClose!==1?'s':'')+' · ':'') + 'Máx. ' + maxEv + ' pruebas</div>';
+        banner.innerHTML = '<div style="font-size:0.68rem;font-weight:800;letter-spacing:2px;color:#c0392b;text-transform:uppercase;margin-bottom:6px">INSCRIPCIÓN ABIERTA</div><div style="font-weight:700;font-size:0.95rem;color:#1a2a3a">' + escapeHtml(c.name) + '</div><div style="font-size:0.8rem;color:#475569;margin-top:4px">' + (daysToClose!==null&&daysToClose>=0?'Cierra en '+daysToClose+' día'+(daysToClose!==1?'s':'')+' · ':'') + 'Máx. ' + maxEv + ' pruebas</div>';
         const gb=document.createElement('button'); gb.style.cssText='margin-top:10px;width:100%;padding:11px;border-radius:10px;border:none;background:linear-gradient(135deg,#c0392b,#e74c3c);color:#fff;font-weight:800;font-size:0.92rem;cursor:pointer'; gb.textContent='Inscribirme →'; gb.onclick=function(){S.ath_tab=4;S.inscCompId=c.id;render();}; banner.appendChild(gb);
       }
     } else {
@@ -9875,7 +9893,7 @@ function buildAthleteInicio() {
 
   // ── FUNCIONES DE ZONA ──
   function zoneColor(r) {
-    if (r===null) return '#7a9ab8';
+    if (r===null) return '#475569';
     if (r<0.8)  return '#2980b9';
     if (r<=1.3) return '#1e8449';
     if (r<=1.5) return '#c0621a';
@@ -9910,11 +9928,11 @@ function buildAthleteInicio() {
     dbGetAttendanceSummary().then(function(map) { DATA.attendanceSum = map; render(); });
   } else {
     const att = DATA.attendanceSum[S.athleteName] || {};
-    const attColOf = function(p) { return p == null ? '#7a9ab8' : p >= 85 ? '#1e8449' : p >= 70 ? '#c0621a' : '#c0392b'; };
+    const attColOf = function(p) { return p == null ? '#475569' : p >= 85 ? '#1e8449' : p >= 70 ? '#c0621a' : '#c0392b'; };
     const attBlock = function(lbl, p, n, extra) {
-      return '<div style="flex:1;' + (extra || '') + '"><div style="font-size:0.62rem;font-weight:800;letter-spacing:1.5px;color:#4a6a8a;text-transform:uppercase;margin-bottom:4px">' + lbl + '</div>' +
+      return '<div style="flex:1;' + (extra || '') + '"><div style="font-size:0.62rem;font-weight:800;letter-spacing:1.5px;color:#475569;text-transform:uppercase;margin-bottom:4px">' + lbl + '</div>' +
         '<div style="font-size:1.6rem;font-weight:900;color:' + attColOf(p) + '">' + (p == null ? '—' : Math.round(p) + '%') + '</div>' +
-        '<div style="font-size:0.62rem;color:#7a9ab8;font-weight:600;margin-top:1px">' + (n ? n + (n === 1 ? ' sesión' : ' sesiones') : 'sin sesiones') + '</div></div>';
+        '<div style="font-size:0.62rem;color:#475569;font-weight:600;margin-top:1px">' + (n ? n + (n === 1 ? ' sesión' : ' sesiones') : 'sin sesiones') + '</div></div>';
     };
     const attCard = document.createElement('div');
     attCard.style.cssText = 'display:flex;gap:16px;background:rgba(255,255,255,0.55);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,0.8);border-radius:14px;padding:14px 16px;margin-bottom:14px;box-shadow:0 2px 12px rgba(100,140,180,0.12)';
@@ -9952,20 +9970,20 @@ function buildAthleteInicio() {
     const c = document.createElement('div');
     c.style.cssText = 'position:relative;overflow:hidden;padding:14px 15px;background:rgba(255,255,255,0.55);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,0.82);border-top:1px solid rgba(255,255,255,0.92);border-radius:16px;box-shadow:0 4px 20px rgba(100,140,180,0.14),inset 0 1px 0 rgba(255,255,255,0.9)';
     c.innerHTML = '<div style="position:absolute;top:0;left:20px;right:20px;height:2px;background:linear-gradient(90deg,transparent,'+glowCol+',transparent);border-radius:2px"></div>' +
-      '<div style="font-size:0.6rem;letter-spacing:1.5px;color:#4a6a8a;font-weight:700;text-transform:uppercase;margin-bottom:7px">' + lbl + '</div>' + body;
+      '<div style="font-size:0.6rem;letter-spacing:1.5px;color:#475569;font-weight:700;text-transform:uppercase;margin-bottom:7px">' + lbl + '</div>' + body;
     return c;
   }
 
   const deltaHtml = loadDelta!==null ? '<div style="font-size:0.68rem;margin-top:5px;font-weight:700;color:'+(loadDelta>15?'#c0392b':loadDelta>0?'#c0621a':'#1e8449')+'">'+(loadDelta>0?'↑':'↓')+' '+Math.abs(loadDelta)+'% vs sem. ant.</div>' : '';
-  grid.appendChild(gc('Carga 7d', '<div style="font-size:1.75rem;font-weight:800;color:#1a2a3a;line-height:1">'+Math.round(load7)+'<span style="font-size:0.72rem;color:#4a6a8a;margin-left:3px">UA</span></div>'+deltaHtml, 'rgba(41,128,185,0.6)'));
+  grid.appendChild(gc('Carga 7d', '<div style="font-size:1.75rem;font-weight:800;color:#1a2a3a;line-height:1">'+Math.round(load7)+'<span style="font-size:0.72rem;color:#475569;margin-left:3px">UA</span></div>'+deltaHtml, 'rgba(41,128,185,0.6)'));
 
-  const mDisp = weekM>=1000?(weekM/1000).toFixed(1)+'<span style="font-size:0.72rem;color:#4a6a8a;margin-left:3px">km</span>':weekM+'<span style="font-size:0.72rem;color:#4a6a8a;margin-left:3px">m</span>';
+  const mDisp = weekM>=1000?(weekM/1000).toFixed(1)+'<span style="font-size:0.72rem;color:#475569;margin-left:3px">km</span>':weekM+'<span style="font-size:0.72rem;color:#475569;margin-left:3px">m</span>';
   grid.appendChild(gc('Metros sem.', '<div style="font-size:1.75rem;font-weight:800;color:#1a2a3a;line-height:1">'+mDisp+'</div>', 'rgba(30,132,73,0.6)'));
 
-  grid.appendChild(gc('Sesiones', '<div style="font-size:1.75rem;font-weight:800;color:#1a2a3a;line-height:1">'+wkSess+'<span style="font-size:0.72rem;color:#4a6a8a;margin-left:3px">esta sem.</span></div>', 'rgba(200,146,10,0.6)'));
+  grid.appendChild(gc('Sesiones', '<div style="font-size:1.75rem;font-weight:800;color:#1a2a3a;line-height:1">'+wkSess+'<span style="font-size:0.72rem;color:#475569;margin-left:3px">esta sem.</span></div>', 'rgba(200,146,10,0.6)'));
 
-  const dotsHtml = last5.length>0 ? last5.map(h=>'<div style="width:28px;height:28px;border-radius:50%;background:'+rpeColor(h.rpe)+';display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:800;color:#fff;box-shadow:0 2px 6px rgba(0,0,0,0.15)">'+h.rpe+'</div>').join('') : '<span style="color:#4a6a8a;font-size:0.82rem">Sin datos</span>';
-  const avgHtml = avg5!==null?'<div style="font-size:0.68rem;color:#4a6a8a;margin-top:6px;font-weight:600">Media: <strong style="color:#1a2a3a">'+avg5+'</strong></div>':'';
+  const dotsHtml = last5.length>0 ? last5.map(h=>'<div style="width:28px;height:28px;border-radius:50%;background:'+rpeColor(h.rpe)+';display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:800;color:#fff;box-shadow:0 2px 6px rgba(0,0,0,0.15)">'+h.rpe+'</div>').join('') : '<span style="color:#475569;font-size:0.82rem">Sin datos</span>';
+  const avgHtml = avg5!==null?'<div style="font-size:0.68rem;color:#475569;margin-top:6px;font-weight:600">Media: <strong style="color:#1a2a3a">'+avg5+'</strong></div>':'';
   grid.appendChild(gc('RPE últimas 5', '<div style="display:flex;gap:4px;margin-top:6px">'+dotsHtml+'</div>'+avgHtml, 'rgba(192,98,26,0.6)'));
 
   d.appendChild(grid);
