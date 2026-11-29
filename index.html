@@ -8167,7 +8167,7 @@ function buildCalendar() {
     COMP_TYPES.forEach(t => { const o = document.createElement('option'); o.value=t; o.textContent=t; typeSelect.appendChild(o); });
     form.appendChild(typeSelect);
 
-    const addBtn = document.createElement('button'); addBtn.className = 'btn btn-danger'; addBtn.style.marginTop='14px'; addBtn.textContent = 'Añadir competición';
+    const addBtn = document.createElement('button'); addBtn.className = 'btn btn-primary'; addBtn.style.marginTop='14px'; addBtn.textContent = 'Añadir competición';
     addBtn.onclick = function() {
       const nameEl = document.getElementById('comp-name');
       const startEl = document.getElementById('comp-start');
