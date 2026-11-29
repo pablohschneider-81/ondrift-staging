@@ -2522,9 +2522,10 @@ async function dbSaveSession(date, slot, sessObj) {
 function sessionPublishTargets() {
   const baseDate = S.sessionDate || todayStr();
   const out = [];
+  // «Repetir»: el mismo día de la semana en las semanas siguientes (no días seguidos)
   for (let i = 0; i < (S.packDays || 1); i++) {
     const d2 = new Date(baseDate + 'T12:00:00');
-    d2.setDate(d2.getDate() + i);
+    d2.setDate(d2.getDate() + i * 7);
     const ds = d2.getFullYear() + '-' + String(d2.getMonth() + 1).padStart(2, '0') + '-' + String(d2.getDate()).padStart(2, '0');
     out.push({ date: ds, slot: S.sessionSlot === 'unica' ? 'am' : S.sessionSlot });
   }
@@ -6403,7 +6404,7 @@ function buildCoachSession() {
   // Date
   const dateIn = document.createElement('input');
   dateIn.type = 'date'; dateIn.value = S.sessionDate;
-  dateIn.oninput = e => { S.sessionDate = e.target.value; };
+  dateIn.oninput = e => { S.sessionDate = e.target.value; if (S._updatePackNote) S._updatePackNote(); };
 
   const row2 = document.createElement('div'); row2.className = 'form-row-2';
   row2.append(pairField('Fase', phaseSelect), pairField('Fecha', dateIn));
@@ -6487,24 +6488,38 @@ function buildCoachSession() {
     d.appendChild(volWrap);
   }
 
-  // Pack días
-  const lpack = document.createElement('label'); lpack.className = 'field-label'; lpack.textContent = 'Paquete de días';
+  // Repetir la sesión el mismo día de la semana siguiente(s). Antes era «Paquete de días»
+  // (días seguidos idénticos), que no encaja con cómo se planifica una semana.
+  const lpack = document.createElement('label'); lpack.className = 'field-label'; lpack.textContent = 'Repetir';
   d.appendChild(lpack);
   const packWrap = document.createElement('div'); packWrap.className = 'pack-toggle';
-  [1,2,3,4].forEach(n => {
+  const packNote = document.createElement('div');
+  packNote.style.cssText = 'font-size:0.78rem;color:var(--text2);line-height:1.45;margin:8px 2px 14px';
+  const fmtRep = function(ds) { const x = new Date(ds + 'T12:00:00'); return x.toLocaleDateString('es-ES', { weekday: 'short' }).replace('.', '') + ' ' + x.getDate() + ' ' + x.toLocaleDateString('es-ES', { month: 'short' }).replace('.', ''); };
+  const updatePackNote = function() {
+    const t = sessionPublishTargets();
+    if (t.length < 2) { packNote.textContent = ''; packNote.style.display = 'none'; return; }
+    packNote.style.display = '';
+    const ds = t.map(function(x) { return fmtRep(x.date); });
+    packNote.textContent = 'Se publica el ' + ds.slice(0, -1).join(', ') + ' y ' + ds[ds.length - 1]
+      + '. Luego puedes ajustar cada semana con el l\u00e1piz.';
+  };
+  [[1, 'Solo este d\u00eda'], [2, '+1 semana'], [3, '+2 semanas'], [4, '+3 semanas']].forEach(function(o) {
+    const n = o[0];
     const btn = document.createElement('button');
     btn.className = 'pack-btn' + (S.packDays === n ? ' active' : '');
-    btn.textContent = n === 1 ? 'Solo hoy' : n + ' días';
-    btn.onclick = () => { S.packDays = n; };
-    packWrap.appendChild(btn);
-    btn.onclick = () => {
+    btn.textContent = o[1];
+    btn.onclick = function() {
       S.packDays = n;
-      packWrap.querySelectorAll('.pack-btn').forEach((b,i) => {
-        b.classList.toggle('active', i === [1,2,3,4].indexOf(n));
-      });
+      packWrap.querySelectorAll('.pack-btn').forEach(function(b, i) { b.classList.toggle('active', i === n - 1); });
+      updatePackNote();
     };
+    packWrap.appendChild(btn);
   });
   d.appendChild(packWrap);
+  d.appendChild(packNote);
+  S._updatePackNote = updatePackNote;
+  updatePackNote();
 
   // Actions
   const actions = document.createElement('div'); actions.className = 'actions-row';
@@ -6547,7 +6562,7 @@ function buildCoachSession() {
     const publishPromises = [];
     for (let i = 0; i < S.packDays; i++) {
       const d2 = new Date(baseDate + 'T12:00:00');
-      d2.setDate(d2.getDate() + i);
+      d2.setDate(d2.getDate() + i * 7);   // mismo día de la semana, semanas siguientes
       const ds = d2.getFullYear()+'-'+String(d2.getMonth()+1).padStart(2,'0')+'-'+String(d2.getDate()).padStart(2,'0');
       const slots = S.sessionSlot === 'unica' ? ['am'] : [S.sessionSlot];
       slots.forEach(function(sl) {
@@ -6771,7 +6786,8 @@ function buildCoachRPE() {
   const histSt = document.createElement('div'); histSt.className = 'section-title'; histSt.style.marginTop = '24px'; histSt.textContent = 'Historial RPE';
   d.appendChild(histSt);
 
-  const allSessions = getAllSessions().filter(s => s.date !== today);
+  // Solo días ya pasados: las sesiones publicadas por adelantado (Repetir) aún no pueden tener RPE
+  const allSessions = getAllSessions().filter(s => s.date < today);
   if (allSessions.length === 0) {
     const empty = document.createElement('div'); empty.className = 'empty-state'; empty.textContent = 'No hay sesiones anteriores';
     d.appendChild(empty);
@@ -8678,7 +8694,10 @@ function buildCoachHistorial() {
     if (!_loadedMonths[ym]) { prevB.textContent = '…'; dbLoadSessionMonth(ym).then(render); } else render();
   };
   const nowYM = new Date().getFullYear() + '-' + String(new Date().getMonth()+1).padStart(2,'0');
-  nextB.disabled = (S.histMonth >= nowYM);
+  // Se puede avanzar hasta el último mes con sesiones publicadas (p. ej. una sesión repetida a diciembre)
+  const lastSess = (getAllSessions() || []).reduce(function(mx, s) { return s.date > mx ? s.date : mx; }, '');
+  const maxYM = lastSess.slice(0, 7) > nowYM ? lastSess.slice(0, 7) : nowYM;
+  nextB.disabled = (S.histMonth >= maxYM);
   if (nextB.disabled) nextB.style.opacity = '0.3';
   nextB.onclick = function() {
     shiftMonth(1);
@@ -10539,19 +10558,24 @@ function buildResultForm(comp) {
   }
 
   wrap.innerHTML = '<div style="font-size:0.78rem;font-weight:700;color:var(--gold);margin-bottom:10px">' + escapeHtml(comp.name) + ' — ' + escapeHtml(comp.type) + '</div>'
-    + field('Prueba (ej. 100m Crol)', '<input id="rf-prueba" type="text" maxlength="40" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text)" placeholder="100m Crol">')
-    + field('Tiempo', '<input id="rf-tiempo" type="text" maxlength="20" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text)" placeholder="1:02.45">')
+    + field('Prueba (ej. 100m Crol)', '<input id="rf-prueba" type="text" maxlength="40" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text)" placeholder="100m Crol" value="' + escapeHtml(f.prueba || '') + '">')
+    + field('Tiempo', '<input id="rf-tiempo" type="text" maxlength="20" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text)" placeholder="1:02.45" value="' + escapeHtml(f.tiempo || '') + '">')
     + field('¿Cómo calificarías tu rendimiento? (1-10)', '<input id="rf-rend" type="number" min="1" max="10" value="' + f.rendimiento_pct + '" style="width:70px;padding:8px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text)">')
     + field('¿Llegaste con energía suficiente?', '<div id="rf-energia">' + selectRow('energia', [{v:'si',label:'Sí'},{v:'parcial',label:'Parcial'},{v:'no',label:'No'}], f.energia) + '</div>')
     + field('¿Ejecutaste el plan de carrera?', '<div id="rf-ejecucion">' + selectRow('ejecucion_plan', [{v:'si',label:'Sí'},{v:'parcial',label:'Parcial'},{v:'no',label:'No'}], f.ejecucion_plan) + '</div>')
     + field('Nervios previos (1 tranquilo - 5 muy nervioso)', '<input id="rf-nervios" type="number" min="1" max="5" value="' + f.nervios + '" style="width:70px;padding:8px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text)">')
     + field('Comparado con tu mejor marca de temporada', '<div id="rf-vsmejor">' + selectRow('vs_mejor_marca', [{v:'mejor',label:'Mejor'},{v:'igual',label:'Igual'},{v:'peor',label:'Peor'}], f.vs_mejor_marca) + '</div>')
-    + field('Comentario (opcional)', '<textarea id="rf-comentario" maxlength="1000" rows="2" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text)" placeholder="Qué cambiarías para la próxima"></textarea>')
+    + field('Comentario (opcional)', '<textarea id="rf-comentario" maxlength="1000" rows="2" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text)" placeholder="Qué cambiarías para la próxima">' + escapeHtml(f.comentario || '') + '</textarea>')
     + '<button id="rf-guardar" style="font-size:0.85rem;padding:9px 16px;border-radius:8px;border:none;background:var(--gold);color:#1a1a1a;font-weight:700;cursor:pointer;margin-top:4px">Guardar</button>'
     + '<button id="rf-cancelar" style="font-size:0.85rem;padding:9px 16px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;margin-top:4px;margin-left:8px">Cancelar</button>';
 
   wrap.querySelectorAll('button[data-field]').forEach(function(btn) {
     btn.onclick = function() { f[btn.dataset.field] = btn.dataset.val; render(); };
+  });
+  // Guardar lo escrito en el borrador: al tocar una opción se vuelve a pintar el formulario
+  [['rf-prueba', 'prueba'], ['rf-tiempo', 'tiempo'], ['rf-rend', 'rendimiento_pct'], ['rf-nervios', 'nervios'], ['rf-comentario', 'comentario']].forEach(function(p) {
+    const el = wrap.querySelector('#' + p[0]);
+    el.oninput = function() { f[p[1]] = el.value; };
   });
   wrap.querySelector('#rf-cancelar').onclick = function() { S.resultFormCompId = null; S._resultDraft = null; render(); };
   wrap.querySelector('#rf-guardar').onclick = function() {
