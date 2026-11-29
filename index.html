@@ -9956,9 +9956,6 @@ function buildAthleteInicio() {
   grid.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px';
 
   // Datos
-  const load7 = hist.filter(h => daysAgoCal(h.date)<=6 && daysAgoCal(h.date)>=0).reduce((s,h)=>s+h.rpe*(h.duration||80),0);
-  const load7prev = hist.filter(h => { const d=daysAgoCal(h.date); return d>=7&&d<=13; }).reduce((s,h)=>s+h.rpe*(h.duration||80),0);
-  const loadDelta = load7prev>0 ? Math.round((load7-load7prev)/load7prev*100) : null;
 
   const mondayOff = today.getDay()===0?-6:1-today.getDay();
   const wkStart = new Date(today); wkStart.setDate(today.getDate()+mondayOff);
@@ -9984,8 +9981,6 @@ function buildAthleteInicio() {
     return c;
   }
 
-  const deltaHtml = loadDelta!==null ? '<div style="font-size:0.68rem;margin-top:5px;font-weight:700;color:'+(loadDelta>15?'#c0392b':loadDelta>0?'#c0621a':'#1e8449')+'">'+(loadDelta>0?'↑':'↓')+' '+Math.abs(loadDelta)+'% vs sem. ant.</div>' : '';
-  grid.appendChild(gc('Carga 7d', '<div style="font-size:1.75rem;font-weight:800;color:#1a2a3a;line-height:1">'+Math.round(load7)+'<span style="font-size:0.72rem;color:#475569;margin-left:3px">UA</span></div>'+deltaHtml, 'rgba(41,128,185,0.6)'));
 
   const mDisp = weekM>=1000?(weekM/1000).toFixed(1)+'<span style="font-size:0.72rem;color:#475569;margin-left:3px">km</span>':weekM+'<span style="font-size:0.72rem;color:#475569;margin-left:3px">m</span>';
   grid.appendChild(gc('Metros sem.', '<div style="font-size:1.75rem;font-weight:800;color:#1a2a3a;line-height:1">'+mDisp+'</div>', 'rgba(30,132,73,0.6)'));
@@ -9994,7 +9989,10 @@ function buildAthleteInicio() {
 
   const dotsHtml = last5.length>0 ? last5.map(h=>'<div style="width:28px;height:28px;border-radius:50%;'+rpeCircleStyle(h.rpe)+';display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:800">'+h.rpe+'</div>').join('') : '<span style="color:#475569;font-size:0.82rem">Sin datos</span>';
   const avgHtml = avg5!==null?'<div style="font-size:0.68rem;color:#475569;margin-top:6px;font-weight:600">Media: <strong style="color:#1a2a3a">'+avg5+'</strong></div>':'';
-  grid.appendChild(gc('RPE últimas 5', '<div style="display:flex;gap:4px;margin-top:6px">'+dotsHtml+'</div>'+avgHtml, 'rgba(192,98,26,0.6)'));
+  // RPE a lo ancho (sin «Carga 7d»: los UA no le dicen nada al nadador)
+  const rpeCard = gc('RPE últimas 5', '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:4px"><div style="display:flex;gap:8px">'+dotsHtml.replace(/width:28px;height:28px/g,'width:34px;height:34px').replace(/font-size:0.75rem/g,'font-size:0.85rem')+'</div>'+avgHtml.replace('margin-top:6px','margin-top:0;text-align:right')+'</div>', 'rgba(192,98,26,0.6)');
+  rpeCard.style.gridColumn = '1 / -1';
+  grid.appendChild(rpeCard);
 
   d.appendChild(grid);
 
