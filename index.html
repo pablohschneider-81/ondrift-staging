@@ -9645,6 +9645,9 @@ function acwrStateB(name) {
   const cal = (v && typeof v === 'object' && v.calibrating) ? v : null;
   const r = (v !== null && !cal) ? Math.round(v * 100) / 100 : null;
   if (cal) return { cal: cal, r: null, title: 'Calibrando', note: cal.days + ' de 14 días con carga', col: '#0284C7', frac: cal.days / 14, pill: 'Registra tu RPE en cada sesión', ok: false };
+  // Con 1–2 RPE ya hay carga pero aún no ratio: es calibración, no «sin datos»
+  if (r === null && v === null) { const dd = {}; (DATA.athleteHist[name] || []).forEach(function(h) { const ago = Math.round((dateObj(todayStr()) - dateObj(h.date)) / 86400000); if (ago >= 0 && ago < 28 && h.rpe) dd[h.date] = 1; }); const n = Object.keys(dd).length;
+    if (n > 0) return { cal: { days: n }, r: null, title: 'Calibrando', note: n + ' de 14 días con carga', col: '#0369A1', frac: n / 14, pill: 'Registra tu RPE en cada sesión', ok: false }; }
   if (r === null) return { r: null, title: 'Sin datos', note: 'Registra tu RPE para ver tu carga', col: '#475569', frac: 0, pill: 'Aún sin carga registrada', ok: false };
   const frac = Math.min(r / 2, 1);
   if (r < 0.8) return { r: r, title: 'Carga baja', col: '#0284C7', frac: frac, pill: 'Puedes apretar un poco más', ok: false };
@@ -9707,8 +9710,8 @@ function buildTodayRingB() {
     '<circle cx="75" cy="75" r="62" fill="none" stroke="url(#acg)" stroke-width="11" stroke-linecap="round" stroke-dasharray="389.6" stroke-dashoffset="' + (389.6 * (1 - a.frac)).toFixed(1) + '" transform="rotate(-90 75 75)"' + (a.frac <= 0 ? ' opacity="0"' : '') + '/></svg>' +
     '<div class="in"><small>ACWR</small><b>' + (a.r != null ? a.r.toFixed(2) : (a.cal ? a.cal.days + '/14' : '—')) + '</b><span>' + a.title + '</span></div></div>';
   html += '<div class="hx-pill' + (a.ok ? ' ok' : '') + '" style="margin-top:10px">' + (a.ok ? '<span class="ck ok">' + ICO_B.check + '</span>' : '') + a.pill + '</div>';
-  if (parts && !a.cal) html += '<div class="hx-ua">Aguda: ' + fmtMilesA(parts.acute) + ' UA · Crónica: ' + fmtMilesA(parts.chronic) + ' UA</div>';
-  else if (a.note) html += '<div class="hx-ua">' + a.note + '</div>';
+  // Sin UA para el nadador: no le dicen nada. Solo la nota en su idioma (calibrando / qué hacer)
+  if (a.note) html += '<div class="hx-ua">' + a.note + '</div>';
   card.innerHTML = html;
   if (s) {
     const done = rpeEntry && rpeEntry[s.slot];
