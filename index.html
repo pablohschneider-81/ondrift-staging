@@ -1725,7 +1725,7 @@
   .wx-seg { display: flex; gap: 4px; padding: 4px; border-radius: 16px; background: rgba(241,245,249,0.85); }
   .wx-seg button { flex: 1; min-height: 42px; border: 0; border-radius: 12px; background: transparent; font: 700 0.95rem var(--font); color: #334155; cursor: pointer; transition: background .15s, color .15s, box-shadow .15s; }
   .wx-seg.words button { font-size: 0.78rem; padding: 0 2px; }
-  .wx-seg button.on { background: var(--gel-shine), var(--gel); color: #fff; box-shadow: 0 6px 14px -5px rgba(29,78,216,0.65); }
+  .wx-seg button.on { background: var(--gel-shine), var(--gel); color: #fff; box-shadow: 0 6px 14px -5px rgba(44,74,138,0.5); }
   /* Bienestar 1–5 con color, como el RPE: 1 rojo (mal) → 5 verde (bien) */
   .wx-seg.tone { background: transparent; padding: 0; gap: 6px; margin-bottom: 10px; }
   .wx-seg.tone button { border: 1.5px solid rgba(var(--rgb),0.38); background: linear-gradient(180deg, rgba(255,255,255,0.55), rgba(255,255,255,0) 70%), rgba(var(--rgb),0.16); color: var(--c); -webkit-text-fill-color: var(--c); font-weight: 800; }
@@ -1753,7 +1753,7 @@
   .rx-qh b { color: #1D4ED8; font-weight: 800; }
   .rx-row { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; }
   .rx-row button { height: 40px; border-radius: 10px; border: 1px solid rgba(15,23,42,0.06); background: rgba(255,255,255,0.85); font: 700 0.92rem var(--font); color: #0F172A; cursor: pointer; padding: 0; font-variant-numeric: tabular-nums; }
-  .rx-row button.on { background: var(--gel-shine), var(--gel); color: #fff; border-color: transparent; box-shadow: 0 6px 14px -4px rgba(29,78,216,0.65); transform: translateY(-1px); }
+  .rx-row button.on { background: var(--gel-shine), var(--gel); color: #fff; border-color: transparent; box-shadow: 0 6px 14px -4px rgba(44,74,138,0.5); transform: translateY(-1px); }
   .rx-note { width: 100%; min-height: 84px; resize: vertical; font: 500 0.9rem var(--font) !important; }
   .rx-send { min-height: 54px; font-size: 1rem !important; background: var(--gel-shine), var(--gel) !important; }
   /* Entrenador: crear sesión */
@@ -1765,7 +1765,7 @@
   .cs-form input, .cs-form select { background-color: rgba(255,255,255,0.9) !important; }
   .cs-seg { background: rgba(241,245,249,0.85) !important; border-radius: 16px !important; padding: 4px !important; gap: 4px !important; }
   .cs-seg .pack-btn { border: 0 !important; background: transparent !important; box-shadow: none !important; color: #334155 !important; border-radius: 12px !important; }
-  .cs-seg .pack-btn.active { background: var(--gel-shine), var(--gel) !important; color: #fff !important; box-shadow: 0 6px 14px -5px rgba(37,99,235,0.65) !important; }
+  .cs-seg .pack-btn.active { background: var(--gel-shine), var(--gel) !important; color: #fff !important; box-shadow: 0 6px 14px -5px rgba(59,100,181,0.5) !important; }
   .cs-block { padding: 12px 14px 14px !important; margin-bottom: 10px; }
   .cs-block.main { box-shadow: 0 0 0 1.5px rgba(56,189,248,0.6), var(--lg-shadow) !important; }
   .cs-block.main::after { content: ""; position: absolute; left: 16px; right: 16px; top: 0; height: 3px; border-radius: 0 0 3px 3px; background: linear-gradient(90deg, #22D3EE, #2563EB); }
@@ -1801,7 +1801,7 @@
   /* Selectores: canal gris claro y opción activa en azul (como Turno) */
   .pack-toggle, .seg-a, .login-sheet .seg-a { background: rgba(241,245,249,0.85) !important; border: 1px solid rgba(255,255,255,0.7) !important; border-radius: 16px !important; padding: 4px !important; gap: 4px !important; box-shadow: none !important; }
   .pack-toggle .pack-btn, .seg-a button { border: 0 !important; background: transparent !important; box-shadow: none !important; color: #334155 !important; border-radius: 12px !important; font-weight: 700 !important; text-shadow: none !important; }
-  .pack-toggle .pack-btn.active, .seg-a button.on { background: var(--gel-shine), var(--gel) !important; color: #fff !important; box-shadow: 0 6px 14px -5px rgba(37,99,235,0.65) !important; }
+  .pack-toggle .pack-btn.active, .seg-a button.on { background: var(--gel-shine), var(--gel) !important; color: #fff !important; box-shadow: 0 6px 14px -5px rgba(59,100,181,0.5) !important; }
   /* Tarjetas: títulos y subtítulos con más contraste */
   .card-title { color: #0F172A !important; font-weight: 800 !important; }
   .card-sub { color: #475569 !important; }
@@ -1997,7 +1997,7 @@
   @media (prefers-reduced-motion: reduce){.od-luz-img,.od-luz-sheen::before,.od-luz-glint::before{animation:none!important}}
 
   /* ================= Contraste (WCAG AA): texto blanco solo sobre tonos que lo aguantan ================= */
-  :root { --gel: linear-gradient(135deg, #2563EB 0%, #1E40AF 100%); /* un solo azul para todo lo activo/principal */ --gel-shine: radial-gradient(120% 90% at 28% 0%, rgba(255,255,255,0.30) 0%, rgba(255,255,255,0) 48%); }
+  :root { --gel: linear-gradient(135deg, #3B64B5 0%, #2C4A8A 100%); /* un solo azul para todo lo activo/principal */ --gel-shine: radial-gradient(120% 90% at 28% 0%, rgba(255,255,255,0.30) 0%, rgba(255,255,255,0) 48%); }
   .pack-toggle .pack-btn.active, .seg-a button.on, .cs-seg .pack-btn.active, .cal-day.today { background: var(--gel-shine), var(--gel) !important; }
   .btn.rz-send, .btn.cs-pub { background: var(--gel-shine), var(--gel) !important; }
   .hdr-avatar.athlete { background: var(--gel); }
