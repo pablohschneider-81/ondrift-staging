@@ -1771,6 +1771,12 @@
   .cs-block.main .cs-bl i { background: #2563EB; }
   .cs-m { font-size: 0.76rem !important; font-weight: 800 !important; color: #2563EB !important; margin: 0 !important; }
   .cs-block.main .cs-m:not(:empty) { background: #DBEAFE; padding: 3px 10px; border-radius: 999px; }
+  /* Main Set (Fondo): mismo realce que Grupo pero en ámbar */
+  .cs-block.main.fondo { box-shadow: 0 0 0 1.5px rgba(217,119,6,0.5), var(--lg-shadow) !important; }
+  .cs-block.main.fondo::after { background: linear-gradient(90deg, #FBBF24, #D97706); }
+  .cs-block.main.fondo .cs-bl i { background: #D97706; }
+  .cs-block.main.fondo .cs-m { color: #B45309 !important; }
+  .cs-block.main.fondo .cs-m:not(:empty) { background: #FEF3C7; }
   .cs-block textarea { font-family: ui-monospace, SFMono-Regular, Menlo, monospace !important; font-size: 0.82rem !important; line-height: 1.55 !important; background: rgba(255,255,255,0.75) !important; }
   .cs-block textarea { min-height: 52px !important; padding: 10px 12px !important; }
   .cs-block.empty textarea { min-height: 44px !important; }
@@ -1804,7 +1810,13 @@
   .day-card.today-card { box-shadow: 0 0 0 1.5px rgba(56,189,248,0.6), var(--lg-shadow) !important; }
   .day-card-body { padding: 4px 12px 14px !important; }
   .session-section { margin-top: 10px !important; padding: 10px 12px; border-radius: 16px; background: rgba(255,255,255,0.72); border: 1px solid rgba(255,255,255,0.8); }
-  .session-section.main { box-shadow: 0 0 0 1.5px rgba(56,189,248,0.55); background: rgba(255,255,255,0.85); }
+  .session-section.main { position: relative; overflow: hidden; box-shadow: 0 0 0 1.5px rgba(37,99,235,0.45); }
+  .session-section.main::after { content: ""; position: absolute; left: 14px; right: 14px; top: 0; height: 3px; border-radius: 0 0 3px 3px; background: linear-gradient(90deg, #22D3EE, #2563EB); }
+  /* Main Set (Fondo): mismo realce que Grupo pero en ámbar */
+  .session-section.main.fondo { box-shadow: 0 0 0 1.5px rgba(217,119,6,0.5); }
+  .session-section.main.fondo::after { background: linear-gradient(90deg, #FBBF24, #D97706); }
+  .session-section.main.fondo .section-lbl::before { background: #D97706; }
+  .session-section.main.fondo .sx-m { background: #FEF3C7; color: #B45309; }
   .section-lbl { display: flex !important; align-items: center; gap: 8px; font-size: 0.7rem !important; font-weight: 800 !important; letter-spacing: 0.08em !important; color: #0F172A !important; margin-bottom: 6px !important; }
   .section-lbl::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: #10B981; }
   .session-section.main .section-lbl::before { background: #2563EB; }
@@ -1907,10 +1919,16 @@
   .rz-foot { text-align: center; margin: 8px 0 4px; font-size: 0.74rem; color: #64748B; }
 
   /* Crear sesión según boceto */
-  .card.cs-block.main { border: 1.5px solid #7DD3FC !important; border-top: 4px solid #0EA5E9 !important; background: rgba(255,255,255,0.9) !important; box-shadow: 0 0 0 3px rgba(56,189,248,0.12), 0 12px 28px rgba(2,132,199,0.12) !important; }
+  .card.cs-block.main { border: 1.5px solid #7DD3FC !important; border-top: 4px solid #0EA5E9 !important; box-shadow: 0 0 0 3px rgba(56,189,248,0.12), 0 12px 28px rgba(2,132,199,0.12) !important; }
   .card.cs-block.main .cs-bl { color: #0369A1 !important; }
   .card.cs-block.main .cs-m:not(:empty) { background: #E0F2FE; padding: 3px 10px; border-radius: 999px; }
   .card.cs-block.main textarea { color: #0369A1 !important; }
+  /* Main Set (Fondo): mismo realce, en ámbar */
+  .card.cs-block.main.fondo { border-color: #FCD34D !important; border-top-color: #D97706 !important; box-shadow: 0 0 0 3px rgba(245,158,11,0.12), 0 12px 28px rgba(180,83,9,0.12) !important; }
+  .card.cs-block.main.fondo .cs-bl { color: #B45309 !important; }
+  .card.cs-block.main.fondo .cs-m { color: #B45309 !important; }
+  .card.cs-block.main.fondo .cs-m:not(:empty) { background: #FEF3C7; }
+  .card.cs-block.main.fondo textarea { color: #B45309 !important; }
   .cs-m { color: #0284C7 !important; font-weight: 800 !important; }
   .card.cs-sum { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; padding: 14px 16px !important; margin: 4px 0 12px; }
   .cs-sum .lbl { display: block; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #64748B; }
@@ -6446,7 +6464,7 @@ function buildCoachSession() {
       {label:'Cool Down', key:'coolDown'}
     ];
     sections.forEach(sec => {
-      const blk = document.createElement('div'); blk.className = 'card cs-block' + (sec.key === 'mainSet' ? ' main' : '') + (S[sec.key] && S[sec.key].trim() ? '' : ' empty');
+      const blk = document.createElement('div'); blk.className = 'card cs-block' + (sec.key === 'mainSet' ? ' main' : sec.key === 'mainSetFondo' ? ' main fondo' : '') + (S[sec.key] && S[sec.key].trim() ? '' : ' empty');
       const lbl = document.createElement('label'); lbl.className = 'cs-bl'; lbl.innerHTML = '<i></i>' + sec.label;
       const mstat = document.createElement('div'); mstat.className = 'meter-stat cs-m'; mstat.dataset.mstat = sec.key;
       const m = metersLabel(S[sec.key]);
@@ -8830,7 +8848,7 @@ function buildCoachHistorial() {
           }
           [['Pull', sess2.pullText], ['Push', sess2.pushText], ['Lower Body', sess2.lowerText]].forEach(function(pair) {
             if (!pair[1]) return;
-            const sec = document.createElement('div'); sec.className = 'session-section' + (/^Main/.test(pair[0]) ? ' main' : '');
+            const sec = document.createElement('div'); sec.className = 'session-section' + (/^Main/.test(pair[0]) ? (/Fondo/.test(pair[0]) ? ' main fondo' : ' main') : '');
             sec.innerHTML = '<div class="section-lbl">' + pair[0] + '</div><div class="session-lines">' + renderTextWithNotes(pair[1]) + '</div>';
             body.appendChild(sec);
           });
@@ -8840,7 +8858,7 @@ function buildCoachHistorial() {
             if (!pair[1]) return;
             const m = parseMeters(pair[1]);
             if (m) tm += m;
-            const sec = document.createElement('div'); sec.className = 'session-section' + (/^Main/.test(pair[0]) ? ' main' : '');
+            const sec = document.createElement('div'); sec.className = 'session-section' + (/^Main/.test(pair[0]) ? (/Fondo/.test(pair[0]) ? ' main fondo' : ' main') : '');
             sec.innerHTML = '<div class="section-lbl">' + pair[0] + (m ? '<span class=\"sx-m\">' + m + ' m</span>' : '') + '</div><div class="session-lines">' + renderTextWithNotes(pair[1]) + '</div>';
             body.appendChild(sec);
           });
@@ -10357,7 +10375,7 @@ function buildAthleteSession() {
           if (sess.alphaPhase) { const ap = document.createElement('div'); ap.innerHTML = '<span class="tag" style="margin-bottom:8px">' + escapeHtml(sess.alphaPhase) + '</span>'; body.appendChild(ap); }
           [['Pull', sess.pullText],['Push', sess.pushText],['Lower Body', sess.lowerText]].forEach(function(pair) {
             if (!pair[1]) return;
-            const ss = document.createElement('div'); ss.className = 'session-section' + (/^Main/.test(pair[0]) ? ' main' : '');
+            const ss = document.createElement('div'); ss.className = 'session-section' + (/^Main/.test(pair[0]) ? (/Fondo/.test(pair[0]) ? ' main fondo' : ' main') : '');
             ss.innerHTML = '<div class="section-lbl">' + pair[0] + '</div><div class="session-lines">' + renderTextWithNotes(pair[1]) + '</div>';
             body.appendChild(ss);
           });
@@ -10365,7 +10383,7 @@ function buildAthleteSession() {
           [['Warm Up', sess.warmUp],['Pre Set', sess.preSet],['Main Set (Grupo)', sess.mainSet],['Main Set (Fondo)', sess.mainSetFondo],['Cool Down', sess.coolDown]].forEach(function(pair) {
             if (!pair[1]) return;
             const m = metersLabel(pair[1]);
-            const ss = document.createElement('div'); ss.className = 'session-section' + (/^Main/.test(pair[0]) ? ' main' : '');
+            const ss = document.createElement('div'); ss.className = 'session-section' + (/^Main/.test(pair[0]) ? (/Fondo/.test(pair[0]) ? ' main fondo' : ' main') : '');
             ss.innerHTML = '<div class="section-lbl">' + pair[0] + (m ? '<span class=\"sx-m\">' + m + '</span>' : '') + '</div><div class="session-lines">' + renderTextWithNotes(pair[1]) + '</div>';
             body.appendChild(ss);
           });
