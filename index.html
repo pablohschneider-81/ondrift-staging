@@ -3637,6 +3637,11 @@ function todayStr() {
 function daysAgoCal(ds) {
   return Math.round((dateObj(todayStr()) - dateObj(ds)) / 86400000);
 }
+// Hoy solo cuenta en las ventanas de carga si el nadador ya registró su RPE de hoy (4.4.6)
+function loadRefOffset(hist) {
+  const t = todayStr();
+  return (hist || []).some(function(h) { return h.date === t && h.rpe; }) ? 0 : 1;
+}
 function yesterdayStr() {
   const d = new Date(); d.setDate(d.getDate() - 1);
   return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -3907,12 +3912,12 @@ function calcACWR(athleteName) {
   try {
   const hist = DATA.athleteHist[athleteName] || [];
     if (hist.length < 3) return null;
-    const today = new Date();
+    const off = loadRefOffset(hist);
     // 1) Carga sRPE por entrada (RPE × duración), agrupada por DÍA.
     //    Un día con doble sesión suma am+pm (carga diaria real).
     const loadByDay = {};
     hist.forEach(function(h) {
-      const daysAgo = daysAgoCal(h.date);
+      const daysAgo = daysAgoCal(h.date) - off;
       if (daysAgo < 0 || daysAgo >= 28) return;
       const srpe = h.rpe * (h.duration || 80);
       loadByDay[h.date] = (loadByDay[h.date] || 0) + srpe;
@@ -3921,7 +3926,7 @@ function calcACWR(athleteName) {
     //    Crónica = media semanal = suma de 28 días / 4.
     let acute = 0, chronic = 0;
     Object.keys(loadByDay).forEach(function(date) {
-      const daysAgo = daysAgoCal(date);
+      const daysAgo = daysAgoCal(date) - off;
       if (daysAgo < 7) acute += loadByDay[date];
       chronic += loadByDay[date];
     });
@@ -3942,9 +3947,9 @@ function calcACWR(athleteName) {
 // (sesión borrada / dato huérfano) — no por la carrera de red ya corregida.
 function acwrHasEstimated(athleteName) {
   const hist = DATA.athleteHist[athleteName] || [];
-  const today = new Date();
+  const off = loadRefOffset(hist);
   return hist.some(function(h) {
-    const daysAgo = daysAgoCal(h.date);
+    const daysAgo = daysAgoCal(h.date) - off;
     return daysAgo >= 0 && daysAgo < 28 && h.durationEstimated;
   });
 }
@@ -3962,9 +3967,10 @@ function calcMonotonyStrain(athleteName) {
   try {
   const hist = DATA.athleteHist[athleteName] || [];
   const today = new Date();
+  const off = loadRefOffset(hist);
   const loadByDay = {};
   hist.forEach(function(h) {
-    const daysAgo = daysAgoCal(h.date);
+    const daysAgo = daysAgoCal(h.date) - off;
     if (daysAgo < 0 || daysAgo >= 7) return;
     const srpe = h.rpe * (h.duration || 80);
     loadByDay[h.date] = (loadByDay[h.date] || 0) + srpe;
@@ -3973,7 +3979,7 @@ function calcMonotonyStrain(athleteName) {
   // como carga 0 (el descanso real es lo que baja la monotonía).
   const dailyLoads = [];
   for (let i = 0; i < 7; i++) {
-    const d = new Date(today); d.setDate(d.getDate() - i);
+    const d = new Date(today); d.setDate(d.getDate() - i - off);
     const key = d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
     dailyLoads.push(loadByDay[key] || 0);
   }
@@ -9639,7 +9645,7 @@ function acwrPartsB(name) {
   const now = new Date();
   let acute = 0, chronic = 0;
   hist.forEach(function(h) {
-    const ago = daysAgoCal(h.date);
+    const ago = daysAgoCal(h.date) - loadRefOffset(hist);
     if (ago < 0 || ago >= 28) return;
     const l = (h.rpe || 0) * (h.duration || 80);
     if (ago < 7) acute += l;
@@ -10759,6 +10765,7 @@ function buildRPEChart(last14) {
 function buildACWRChart(hist) {
   // Calcular ACWR semanal rolling (últimas 8 semanas desde hoy)
   const today = dateObj(todayStr());
+  today.setDate(today.getDate() - loadRefOffset(hist));
   const weeks = [];
   for (let w = 7; w >= 0; w--) {
     const weekEnd = new Date(today); weekEnd.setDate(today.getDate() - w * 7);
