@@ -1959,6 +1959,24 @@
   .hx-legend .lg span { min-width: 0; }
   .hx-in em.fondo { color: #92400E !important; font-weight: 700 !important; margin-top: 2px; }
   .hx-legend .lg em { font-style: normal; font-size: 0.86rem; font-weight: 800; color: #0F172A; font-variant-numeric: tabular-nums; }
+
+  /* Mi RPE en una sola pantalla (5.0) */
+  .rz-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 12px 16px; margin-bottom: 10px; border-radius: 16px; background: rgba(255,255,255,0.6); border: 1px solid rgba(255,255,255,0.85); font-size: 0.86rem; color: #334155; }
+  .rz-line .k { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #1E40AF; }
+  .rz-line b { color: #0F172A; font-weight: 800; }
+  .rz-line .f { color: #92400E; font-weight: 700; }
+  .rz-compact { padding: 14px 14px 12px !important; margin-bottom: 10px; }
+  .rz-compact .rz-ch h4 { margin: 0; font-size: 1rem; }
+  .rz-compact .rz-ch .lbl { display: block; margin-top: 2px; text-transform: none; letter-spacing: 0; font-weight: 600; color: #475569; font-size: 0.76rem; }
+  .rz-said { min-height: 42px; margin-top: 10px; padding: 8px 12px; border-radius: 12px; background: rgba(255,255,255,0.65); display: flex; flex-direction: column; justify-content: center; text-align: center; }
+  .rz-said b { color: var(--c, #0F172A); font-size: 0.98rem; font-weight: 800; }
+  .rz-said span { font-size: 0.8rem; color: #475569; }
+  .rz-opts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .rz-tgl { min-height: 38px; padding: 0 14px; border-radius: 999px; border: 1px dashed rgba(30,64,175,0.35); background: rgba(255,255,255,0.6); font: inherit; font-size: 0.82rem; font-weight: 700; color: #1E40AF; cursor: pointer; }
+  .rz-tgl.on { border-style: solid; background: #EEF2FF; }
+  .rz-tgl i { font-style: normal; font-weight: 800; margin-left: 2px; }
+  .rz-compact .rz-tags, .rz-compact .rz-quick { margin-top: 10px; }
+  .rz-compact .rx-note { margin-top: 8px; }
 </style>
 </head>
 <body>
@@ -9356,6 +9374,8 @@ function buildRpeAfterA(date, slotKey, rpe, thanks) {
     else html += 'Ha costado <strong>' + Math.abs(dlt) + '</strong> por debajo del objetivo (' + t + ').';
   }
   if (thanks) html += (html ? '<br>' : '') + 'Gracias por registrarlo: cada dato ayuda a que el entrenador te conozca mejor.';
+  // El check-in pendiente se recuerda aquí, no en mitad del formulario
+  if (date === todayStr() && !((getDayWellness(date) || {})[S.athleteName])) html += (html ? '<br><br>' : '') + '<button type="button" class="rz-tgl on" onclick="S.ath_tab=0;render();setTimeout(function(){var e=document.getElementById(\'hx-checkin\');if(e)e.scrollIntoView({behavior:\'smooth\',block:\'start\'});},60)">Te falta el check-in de hoy · Hacerlo ›</button>';
   const cov = rpeCoverageHtml(DATA.athleteHist[S.athleteName]);
   if (cov) html += (html ? '<br>' : '') + cov + ' Vas muy constante, sigue así.';
   if (!html) return null;
@@ -10348,8 +10368,9 @@ function buildAthleteRPE() {
   if (slots.length > 0) {
     // Rediseño B: resumen de la sesión + RPE que planificó el entrenador, en una tarjeta
     sessionCard.innerHTML = slots.map(function(s) {
-      const m = totalMeters(s.sess);
-      const meta = [m > 0 ? fmtMilesA(m) + ' m' : '', s.sess.duration ? s.sess.duration + ' min' : ''].filter(Boolean).join(' · ');
+      const vbs = s.sess.phase === 'Fuerza' ? null : volumeBreakdown(s.sess);
+      const mTxt = vbs ? ((vbs.hasGrupo || !vbs.hasFondo) ? fmtMilesA(vbs.grupo) + ' m' : fmtMilesA(vbs.fondo) + ' m') + (vbs.hasGrupo && vbs.hasFondo ? ' · fondo ' + fmtMilesA(vbs.fondo) + ' m' : '') : '';
+      const meta = [mTxt, s.sess.duration ? s.sess.duration + ' min' : ''].filter(Boolean).join(' · ');
       return '<div class="rx-plan"><div class="t"><div class="card-title">' + (s.label ? s.label + ' — ' : '') + escapeHtml(s.sess.title) + '</div>'
         + (meta ? '<div class="card-sub">' + meta + '</div>' : '') + '</div>'
         + (s.sess.targetRPE ? '<div class="tg" title="RPE objetivo que planificó tu entrenador"><small>Plan</small><strong>' + s.sess.targetRPE + '</strong></div>' : '') + '</div>';
@@ -10359,8 +10380,8 @@ function buildAthleteRPE() {
   }
   // Rediseño B: en el formulario el resumen va dentro de la tarjeta del RPE; la tarjeta solo se usa en la confirmación
 
-  // Rediseño E: "Sesiones del día" — una tarjeta por turno con su estado (hecho / activo / pendiente)
-  if (slots.length > 0) {
+  // Rediseño E: "Sesiones del día" — solo si hay más de un turno (con uno, la línea de la sesión basta)
+  if (slots.length > 1) {
     const doneN = slots.filter(function(s) { return entry && entry[s.slot]; }).length;
     const sh = document.createElement('div'); sh.className = 'rz-sh';
     sh.innerHTML = '<span>Sesiones del día</span><b>' + doneN + ' de ' + slots.length + ' completada' + (slots.length > 1 ? 's' : '') + '</b>';
@@ -10419,41 +10440,31 @@ function buildAthleteRPE() {
   const curSlot = slots.find(function(x) { return x.slot === S.rpeSlot; }) || slots[0] || null;
   const rxTarget = sessTargetRPE(rpeDate, S.rpeSlot);
 
-  // 1) Sesión + objetivo del entrenador
-  const sc = document.createElement('div'); sc.className = 'card rz-sess';
+  // Mi RPE en una sola pantalla (5.0). El RPE objetivo del entrenador NO se enseña antes de puntuar:
+  // verlo ancla la respuesta; se compara después, en la confirmación.
+  // 1) La sesión en una línea
+  const sc = document.createElement('div'); sc.className = 'rz-line';
   if (curSlot) {
-    const cs0 = curSlot.sess; const m = totalMeters(cs0);
-    const isF = cs0.phase === 'Fuerza';
-    const eye = [(SLOT_LABEL[curSlot.slot] || ''), isF ? 'Fuerza' : (m > 0 ? fmtMilesA(m) + ' m piscina' : '')].filter(Boolean).join(' · ');
-    const firstMain = String((isF ? (cs0.pullText || cs0.pushText || cs0.lowerText) : (cs0.mainSet || cs0.mainSetFondo || cs0.preSet)) || '').split('\n').map(function(x){ return x.trim(); }).filter(Boolean)[0] || '';
-    const obj = [rxTarget != null ? '<b>RPE objetivo: ' + rxTarget + '</b>' : '', cs0.phase && !isF ? 'Fase ' + escapeHtml(cs0.phase) : (cs0.alphaPhase ? escapeHtml(cs0.alphaPhase) : ''), cs0.duration ? cs0.duration + ' min' : ''].filter(Boolean).join(' · ');
-    sc.innerHTML = '<div class="eye"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 17c2 0 2-1.5 4-1.5S8 17 10 17s2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5M2 21c2 0 2-1.5 4-1.5S8 21 10 21s2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5"/><circle cx="15" cy="5" r="2"/><path d="M5 13l4-4 3 2 3-3"/></svg>' + escapeHtml(eye) + '</div>' +
-      '<h3>' + escapeHtml(cs0.title || cs0.phase || 'Sesión') + '</h3>' +
-      (firstMain ? '<p>Trabajo principal: ' + escapeHtml(firstMain.slice(0, 90)) + '</p>' : '') +
-      (obj ? '<div class="obj"><span class="oi"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg></span><div><small>Objetivo del entrenador</small><div>' + obj + '</div></div></div>' : '');
+    const cs0 = curSlot.sess; const isF = cs0.phase === 'Fuerza';
+    const vb0 = isF ? null : volumeBreakdown(cs0);
+    const mTxt = vb0 ? ((vb0.hasGrupo || !vb0.hasFondo) ? fmtMilesA(vb0.grupo) + ' m' : fmtMilesA(vb0.fondo) + ' m') + (vb0.hasGrupo && vb0.hasFondo ? ' <span class="f">· fondo ' + fmtMilesA(vb0.fondo) + ' m</span>' : '') : '';
+    sc.innerHTML = '<span class="k">' + escapeHtml(SLOT_LABEL[curSlot.slot] || 'Sesión') + '</span><b>' + escapeHtml(cs0.title || cs0.phase || 'Sesión') + '</b>'
+      + (isF ? '<span>' + escapeHtml(cs0.alphaPhase || 'Fuerza') + '</span>' : (mTxt ? '<span>' + mTxt + '</span>' : ''))
+      + (cs0.duration ? '<span>' + cs0.duration + ' min</span>' : '');
   } else {
-    sc.innerHTML = '<div class="eye">Sin sesión ' + (rpeDate === today ? 'hoy' : 'ayer') + '</div><p>Puedes registrar igualmente cómo te ha ido.</p>';
+    sc.innerHTML = '<span class="k">Sin sesión ' + (rpeDate === today ? 'hoy' : 'ayer') + '</span><span>Puedes registrar igualmente cómo te ha ido</span>';
   }
   d.appendChild(sc);
 
-  // 2) Escala Borg CR-10
-  const rpeCard = document.createElement('div'); rpeCard.className = 'card rz-borg';
+  // 2) RPE: los diez números arriba; al tocar uno, su nombre y qué significa
+  const rpeCard = document.createElement('div'); rpeCard.className = 'card rz-borg rz-compact';
   const help = buildRpeHelpA();
   const bh = document.createElement('div'); bh.className = 'rz-ch';
-  bh.innerHTML = '<div><span class="lbl">Escala Borg CR-10</span><h4>Selector de esfuerzo percibido</h4></div>';
+  bh.innerHTML = '<div><h4>¿Cuánto te ha costado la sesión?</h4><span class="lbl">Escala 1–10 · piensa en toda la sesión</span></div>';
   const guide = document.createElement('button'); guide.type = 'button'; guide.className = 'rz-link';
-  guide.innerHTML = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Guía de esfuerzo';
+  guide.innerHTML = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg> Guía';
   guide.onclick = function() { if (help && 'open' in help) { help.open = !help.open; if (help.open) help.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } };
   bh.appendChild(guide); rpeCard.appendChild(bh);
-  const col = rxSel ? RZ_COL(rxSel) : '#94A3B8';
-  const gauge = document.createElement('div'); gauge.className = 'rz-gauge'; gauge.setAttribute('aria-live', 'polite');
-  gauge.style.setProperty('--c', col); gauge.style.setProperty('--rgb', rzRgb(col));
-  const R = 44, C = 2 * Math.PI * R, frac = rxSel ? rxSel / 10 : 0;
-  gauge.innerHTML = '<div class="ring"><svg viewBox="0 0 110 110" width="110" height="110"><circle cx="55" cy="55" r="' + R + '" fill="none" stroke="rgba(148,163,184,0.22)" stroke-width="9"/>' +
-    '<circle cx="55" cy="55" r="' + R + '" fill="none" stroke="' + col + '" stroke-width="9" stroke-linecap="round" stroke-dasharray="' + (C * frac).toFixed(1) + ' ' + C.toFixed(1) + '" transform="rotate(-90 55 55)"/></svg>' +
-    '<div class="n"><b>' + (rxSel || '–') + '</b><span>RPE</span></div></div>' +
-    (rxSel ? '<div class="pill">' + RX_SCALE[rxSel - 1][0] + '</div><p>' + RX_SCALE[rxSel - 1][1] + '</p>' : '<p>Elige del 1 al 10. Piensa en toda la sesión, no solo en la última serie.</p>');
-  rpeCard.appendChild(gauge);
   const rpeGrid = document.createElement('div'); rpeGrid.className = 'rz-grid'; rpeGrid.setAttribute('role', 'radiogroup'); rpeGrid.setAttribute('aria-label', 'RPE');
   for (let v = 1; v <= 10; v++) {
     const btn = document.createElement('button'); btn.type = 'button'; btn.className = rxSel === v ? 'on' : '';
@@ -10464,23 +10475,16 @@ function buildAthleteRPE() {
     rpeGrid.appendChild(btn);
   }
   rpeCard.appendChild(rpeGrid);
-  if (rxTarget != null) {
-    const pf = document.createElement('div'); pf.className = 'rz-plan';
-    let chip = '';
-    if (rxSel) {
-      const dlt = rxSel - rxTarget;
-      const tone = Math.abs(dlt) <= 1 ? 'ok' : 'warn';
-      chip = '<span class="chip ' + tone + '">' + (dlt === 0 ? 'Justo el plan' : (dlt > 0 ? '↑ +' + dlt + ' sobre el plan' : '↓ ' + dlt + ' bajo el plan')) + '</span>';
-    }
-    pf.innerHTML = '<span><i></i>Plan del entrenador: <b>RPE ' + rxTarget + '</b></span>' + chip;
-    rpeCard.appendChild(pf);
-  }
+  const said = document.createElement('div'); said.className = 'rz-said'; said.setAttribute('aria-live', 'polite');
+  if (rxSel) { said.style.setProperty('--c', RZ_COL(rxSel)); said.innerHTML = '<b>' + rxSel + ' · ' + RX_SCALE[rxSel - 1][0] + '</b><span>' + RX_SCALE[rxSel - 1][1] + '</span>'; }
+  else said.innerHTML = '<span>Toca un número</span>';
+  rpeCard.appendChild(said);
   rpeCard.appendChild(help);
   d.appendChild(rpeCard);
 
-  // 3) Bienestar y recuperación
-  const rec = document.createElement('div'); rec.className = 'card rz-well';
-  rec.innerHTML = '<div class="rz-ch"><div><span class="lbl">Después de la sesión</span><h4>Bienestar y recuperación</h4></div></div><div class="rz-sub">Sensación general <em>obligatorio</em></div>';
+  // 3) Sensación general (obligatoria)
+  const rec = document.createElement('div'); rec.className = 'card rz-well rz-compact';
+  rec.innerHTML = '<div class="rz-ch"><div><h4>¿Cómo te sientes ahora?</h4></div></div>';
   const fatGrid = document.createElement('div'); fatGrid.className = 'rz-feel'; fatGrid.setAttribute('role', 'radiogroup');
   const FEEL_C = { 1: '#10B981', 2: '#0284C7', 3: '#D97706', 4: '#E11D48', 5: '#881337' };
   FATIGUE.forEach(f => {
@@ -10492,76 +10496,58 @@ function buildAthleteRPE() {
   });
   rec.appendChild(fatGrid);
 
-  // Del check-in del día (solo lectura): sueño y músculos. Si no lo ha hecho, un acceso directo.
-  const wDay = (getDayWellness(rpeDate) || {})[S.athleteName] || null;
-  const WL = { 1: 'Muy mal', 2: 'Mal', 3: 'Normal', 4: 'Bien', 5: 'Muy bien' };
-  const BANDS = { 1: 'menos de 6 h', 2: '6–7 h', 3: '7–8 h', 4: '8–9 h', 5: 'más de 9 h' };
-  if (wDay && wDay.sleep != null) {
-    const rowW = function(icon, tone, title, sub, val) {
-      return '<div class="rz-row"><span class="ic ' + tone + '">' + icon + '</span><div class="t"><b>' + title + '</b><small>' + sub + '</small></div><span class="v">' + val + '</span></div>';
-    };
-    const moon = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
-    const mus = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l6-6M14 4l6 6M8 8l8 8M6 14l4 4M14 6l4 4"/></svg>';
-    const box = document.createElement('div'); box.className = 'rz-rows';
-    box.innerHTML = rowW(moon, 'blue', 'Calidad de sueño', (wDay.sleep_band ? BANDS[wDay.sleep_band] + ' · ' : '') + 'del check-in', wDay.sleep + ' / 5 · ' + (WL[wDay.sleep] || '')) +
-      (wDay.soreness != null ? rowW(mus, 'amber', 'Fatiga muscular', 'Músculos, del check-in', wDay.soreness + ' / 5 · ' + (WL[wDay.soreness] || '')) : '');
-    rec.appendChild(box);
-  } else if (rpeDate === today) {
-    const go = document.createElement('button'); go.type = 'button'; go.className = 'rz-row go';
-    go.innerHTML = '<span class="ic blue"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span><div class="t"><b>Check-in de hoy pendiente</b><small>Sueño, músculos, energía y cabeza</small></div><span class="v">Hacerlo ›</span>';
-    go.onclick = function() { S.ath_tab = 0; render(); setTimeout(function() { const el = document.getElementById('hx-checkin'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60); };
-    rec.appendChild(go);
-  }
-
+  // 4) Molestias y comentario: plegados; se abren al tocarlos (o si ya tienen algo)
   if (!Array.isArray(S.rpePain)) S.rpePain = [];
   const PAIN = ['Hombro', 'Codo', 'Espalda', 'Lumbar', 'Rodilla', 'Tobillo'];
-  const ph = document.createElement('div'); ph.className = 'rz-sub pain';
-  ph.innerHTML = '<span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="5" r="2.5"/><path d="M12 8v7M8 21l4-6 4 6M6 11h12"/></svg>Molestias</span><em>Zonas afectadas</em>';
-  rec.appendChild(ph);
-  const tags = document.createElement('div'); tags.className = 'rz-tags';
-  const none = document.createElement('button'); none.type = 'button'; none.className = S.rpePain.length ? '' : 'on'; none.textContent = 'Ninguna';
-  none.onclick = () => { S.rpePain = []; render(); };
-  tags.appendChild(none);
-  PAIN.forEach(function(z) {
-    const on = S.rpePain.indexOf(z) > -1;
-    const t = document.createElement('button'); t.type = 'button'; t.className = 'pain' + (on ? ' on' : ''); t.setAttribute('aria-pressed', on ? 'true' : 'false');
-    t.innerHTML = z + (on ? ' <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : '');
-    t.onclick = () => { S.rpePain = on ? S.rpePain.filter(function(x) { return x !== z; }) : S.rpePain.concat([z]); render(); };
-    tags.appendChild(t);
-  });
-  rec.appendChild(tags);
+  const painOpen = S.rpeShowPain || S.rpePain.length > 0;
+  const noteOpen = S.rpeShowNote || !!(S.rpeNote || '').trim();
+  const opts = document.createElement('div'); opts.className = 'rz-opts';
+  const tgl = function(open, label, onTap) { const b = document.createElement('button'); b.type = 'button'; b.className = 'rz-tgl' + (open ? ' on' : ''); b.innerHTML = label + (open ? ' <i>−</i>' : ' <i>+</i>'); b.onclick = onTap; return b; };
+  opts.append(
+    tgl(painOpen, S.rpePain.length ? 'Molestia: ' + S.rpePain.join(', ').toLowerCase() : '¿Alguna molestia?', function() { if (painOpen && !S.rpePain.length) S.rpeShowPain = false; else S.rpeShowPain = true; render(); }),
+    tgl(noteOpen, 'Comentario', function() { if (noteOpen && !(S.rpeNote || '').trim()) S.rpeShowNote = false; else S.rpeShowNote = true; render(); }));
+  rec.appendChild(opts);
+  if (painOpen) {
+    const tags = document.createElement('div'); tags.className = 'rz-tags';
+    PAIN.forEach(function(z) {
+      const on = S.rpePain.indexOf(z) > -1;
+      const t = document.createElement('button'); t.type = 'button'; t.className = 'pain' + (on ? ' on' : ''); t.setAttribute('aria-pressed', on ? 'true' : 'false');
+      t.textContent = z + (on ? ' ✓' : '');
+      t.onclick = () => { S.rpeShowPain = true; S.rpePain = on ? S.rpePain.filter(function(x) { return x !== z; }) : S.rpePain.concat([z]); render(); };
+      tags.appendChild(t);
+    });
+    rec.appendChild(tags);
+  }
+  if (noteOpen) {
+    const QUICK = ['Buenas sensaciones', 'Buena velocidad', 'Me costó el final', 'Fatiga en virajes'];
+    const qk = document.createElement('div'); qk.className = 'rz-quick';
+    QUICK.forEach(function(q) {
+      const has = (S.rpeNote || '').toLowerCase().indexOf(q.toLowerCase()) > -1;
+      const b = document.createElement('button'); b.type = 'button'; b.className = has ? 'on' : '';
+      b.textContent = q + (has ? ' ✓' : ' +');
+      b.onclick = function() {
+        S.rpeShowNote = true;
+        const cur = (S.rpeNote || '').trim();
+        if (has) { S.rpeNote = cur.split(/\s*·\s*/).filter(function(x) { return x.toLowerCase() !== q.toLowerCase(); }).join(' · '); }
+        else { S.rpeNote = (cur ? cur + ' · ' : '') + q; }
+        S.rpeNote = S.rpeNote.slice(0, 280); render();
+      };
+      qk.appendChild(b);
+    });
+    const noteIn = document.createElement('textarea'); noteIn.maxLength = 280; noteIn.rows = 2; noteIn.className = 'rx-note';
+    noteIn.placeholder = 'Sensación en el agua, recobro, ritmos…'; noteIn.value = S.rpeNote || '';
+    noteIn.oninput = e => { S.rpeNote = e.target.value; };
+    rec.append(qk, noteIn);
+  }
   d.appendChild(rec);
-
-  // 4) Observaciones: atajos que se añaden al comentario + texto libre
-  const ob = document.createElement('div'); ob.className = 'card rz-obs';
-  ob.innerHTML = '<div class="rz-ch"><div><span class="lbl">Observaciones</span><h4>Comentario al entrenador</h4></div><span class="opt">Opcional</span></div>';
-  const noteIn = document.createElement('textarea'); noteIn.maxLength = 280; noteIn.rows = 3; noteIn.className = 'rx-note';
-  noteIn.placeholder = 'Sensación en el agua, recobro, ritmos…'; noteIn.value = S.rpeNote || '';
-  noteIn.oninput = e => { S.rpeNote = e.target.value; };
-  const QUICK = ['Buenas sensaciones', 'Buena velocidad', 'Me costó el final', 'Fatiga en virajes'];
-  const qk = document.createElement('div'); qk.className = 'rz-quick';
-  QUICK.forEach(function(q) {
-    const has = (S.rpeNote || '').toLowerCase().indexOf(q.toLowerCase()) > -1;
-    const b = document.createElement('button'); b.type = 'button'; b.className = has ? 'on' : '';
-    b.textContent = q + (has ? ' ✓' : ' +');
-    b.onclick = function() {
-      const cur = (S.rpeNote || '').trim();
-      if (has) { S.rpeNote = cur.split(/\s*·\s*/).filter(function(x) { return x.toLowerCase() !== q.toLowerCase(); }).join(' · '); }
-      else { S.rpeNote = (cur ? cur + ' · ' : '') + q; }
-      S.rpeNote = S.rpeNote.slice(0, 280); render();
-    };
-    qk.appendChild(b);
-  });
-  ob.append(qk, noteIn);
-  d.appendChild(ob);
 
   // Submit
   const submitBtn = document.createElement('button'); submitBtn.className='btn btn-primary';
   submitBtn.classList.add('rx-send', 'rz-send');
-  submitBtn.textContent = (S.rpeSelected ? 'Guardar y enviar RPE ' + S.rpeSelected : 'Guardar y enviar RPE') + (double ? (S.rpeSlot === 'am' ? ' (Mañana)' : (S.rpeSlot === 'fis' ? ' (Físico)' : ' (Tarde)')) : '');
+  submitBtn.textContent = (S.rpeSelected ? 'Guardar RPE ' + S.rpeSelected : 'Guardar RPE') + (double ? (S.rpeSlot === 'am' ? ' (Mañana)' : (S.rpeSlot === 'fis' ? ' (Físico)' : ' (Tarde)')) : '');
   submitBtn.onclick = () => {
     if (!S.rpeSelected || !S.fatigueSelected) {
-      alert('Selecciona RPE y estado de fatiga'); return;
+      showToast(!S.rpeSelected ? 'Elige tu RPE del 1 al 10' : 'Elige cómo te sientes ahora', 'error'); return;
     }
     const slotKey = S.rpeSlot;
     // Las molestias marcadas viajan en la nota: el monitor del entrenador ya detecta "molestia" en el texto
@@ -10596,7 +10582,7 @@ function buildAthleteRPE() {
         if (SB_STATUS === 'offline') {
           // Sin red: no se pierde. Se guarda en el dispositivo y se reenvía solo al reconectar.
           queueRPE(rpeDate, slotKey, S.athleteName, S.rpeSelected, S.fatigueSelected, noteOut);
-          S.rpeSubmitted = true; S.rpePain = [];
+          S.rpeSubmitted = true; S.rpePain = []; S.rpeShowPain = false; S.rpeShowNote = false;
           render();
           return;
         }
@@ -10607,7 +10593,7 @@ function buildAthleteRPE() {
         setTimeout(function(){ submitBtn.textContent = btnLabel; submitBtn.style.background = ''; }, 2800);
         return;
       }
-      S.rpeSubmitted = true; S.rpePain = [];
+      S.rpeSubmitted = true; S.rpePain = []; S.rpeShowPain = false; S.rpeShowNote = false;
       renderAsync();
     }).catch(function() {
       // fetch tiró excepción (típico de estar realmente offline): mismo tratamiento que arriba
@@ -10618,7 +10604,7 @@ function buildAthleteRPE() {
   };
   d.appendChild(submitBtn);
   const foot = document.createElement('div'); foot.className = 'rz-foot';
-  foot.textContent = 'Tu entrenador lo ve en cuanto lo guardas. Sin conexión, se envía solo al volver.';
+  foot.textContent = 'Sin conexión se guarda y se envía solo al volver.';
   d.appendChild(foot);
   return d;
 }
