@@ -10182,12 +10182,15 @@ function buildAthleteInicio() {
   // d.appendChild(hdr);
   const tmCard = buildTeamMessageCard(); if (tmCard) d.appendChild(tmCard);
   // Rediseño B: anillo de metros de hoy, carga en lenguaje del atleta y lista "Hoy" (check-in + RPE, sin duplicar)
+  // Check-in pendiente: va lo primero (se hace por la mañana, antes de entrenar). Hecho: baja a su sitio, en resumen.
+  const ckPending = !todayWellness(S.athleteName);
+  if (ckPending) { const wcTop = buildWellnessCheckin(); wcTop.id = 'hx-checkin'; d.appendChild(wcTop); }
   d.appendChild(buildTodayRingB());
   // La asistencia va arriba: es de lo que más mira el nadador (y su entrenador)
   const attTop = buildAttendanceCardB(); if (attTop) d.appendChild(attTop);
   d.appendChild(buildWeekStripA());
   d.appendChild(buildHoyListB());
-  const wc = buildWellnessCheckin(); wc.id = 'hx-checkin'; d.appendChild(wc);
+  if (!ckPending) { const wc = buildWellnessCheckin(); wc.id = 'hx-checkin'; d.appendChild(wc); }
   d.appendChild(buildAthleteProgress());
 
   // ── Encuesta post-competición pendiente ──
