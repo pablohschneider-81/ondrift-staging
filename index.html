@@ -2132,6 +2132,7 @@ let SB_LAST_ERROR = ''; // texto del último error devuelto por PostgREST
 let SB_ACCESS_TOKEN = null; // no restauramos token viejo al arrancar: caducaría y daría un 401 falso ("clave revocada"). El coach re-loguea por sesión.
 let SB_REFRESH_TOKEN = null; // el nadador sí: su refresh_token permite renovar el access_token caducado sin volver a pedir el PIN.
 let LAST_AUTH_ERROR = null; // 'confirm' | 'creds' | 'locked' | 'offline' | 'busy'
+let LAST_AUTH_MSG = '';    // texto del servidor para bloqueos (minutos que faltan)
 let COACH_CREDS = null; // {email,password} SOLO en memoria durante la sesion; nunca se guarda en disco ni se hardcodea
 
 // Tras iniciar sesión: mira el estado real del coach (pending/approved) y quién es admin.
@@ -2158,6 +2159,17 @@ async function fetchCoachStatus() {
   } catch (e) { console.error('fetchCoachStatus', e.message); return null; }
 }
 
+const ADMIN_SEEN_KEY = 'ondrift_admin_coaches_seen';
+function adminCoachesSeen() {
+  let t = null;
+  try { t = localStorage.getItem(ADMIN_SEEN_KEY); } catch (e) {}
+  if (!t) { t = new Date().toISOString(); try { localStorage.setItem(ADMIN_SEEN_KEY, t); } catch (e) {} }  // primera vez: no avisa de las antiguas
+  return Date.parse(t) || Date.now();
+}
+function markAdminCoachesSeen() {
+  try { localStorage.setItem(ADMIN_SEEN_KEY, new Date().toISOString()); } catch (e) {}
+  S.newCoaches = [];
+}
 async function fetchPendingCoachCount() {
   if (!S.isAdmin) { S.pendingCoachCount = 0; return; }
   try {
@@ -2169,6 +2181,16 @@ async function fetchPendingCoachCount() {
     if (!res.ok) return;
     const rows = await res.json();
     S.pendingCoachCount = rows.filter(c => c.status === 'pending').length;
+    // Aviso de altas nuevas (el alta es automática desde la 4.3): las que llegaron
+    // desde la última vez que el admin abrió la lista de entrenadores.
+    const seen = adminCoachesSeen();
+    S.newCoaches = rows.filter(c => !c.is_admin && Date.parse(c.created_at) > seen);
+    const fresh = S.newCoaches.filter(c => !S._newCoachNotified[c.id]);
+    if (fresh.length) {
+      fresh.forEach(c => { S._newCoachNotified[c.id] = true; });
+      showToast(fresh.length === 1 ? 'Nuevo entrenador: ' + fresh[0].email : fresh.length + ' entrenadores nuevos. Míralos en Más \u203a Equipo.', 'success');
+      track('admin_new_coach_alert', { n: fresh.length });
+    }
     if (S.role === 'coach') render();
   } catch (e) { console.error('fetchPendingCoachCount', e.message); }
 }
@@ -2187,7 +2209,12 @@ async function coachSignIn(email, password) {
     });
     if (!res.ok) {
       const t = await res.text(); console.error('Coach auth error', t);
+      // 423 = cuenta bloqueada (temporal o permanente) · 429 con retry_secs = demasiados intentos
+      // desde esta conexión. El servidor manda el texto con los minutos que faltan: se muestra tal cual.
+      let j = null; try { j = JSON.parse(t); } catch (e) {}
+      LAST_AUTH_MSG = (j && j.error && (res.status === 423 || (res.status === 429 && j.retry_secs))) ? j.error : '';
       if (res.status === 423) { LAST_AUTH_ERROR = 'locked'; return false; }
+      if (res.status === 429 && j && j.retry_secs) { LAST_AUTH_ERROR = 'locked'; return false; }
       if (res.status === 429 || res.status >= 500) { LAST_AUTH_ERROR = 'busy'; return false; }
       LAST_AUTH_ERROR = (t && t.indexOf('not confirmed') !== -1) ? 'confirm' : 'creds';
       return false;
@@ -2204,7 +2231,22 @@ async function coachSignIn(email, password) {
   }
 }
 
-async function refreshAthleteSession() {
+// Caducidad del access_token (campo exp del JWT). Sin poder leerlo, no se adelanta nada.
+function tokenExpiresSoon(tok, marginSec) {
+  try {
+    const p = JSON.parse(atob(tok.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+    return !!p.exp && p.exp * 1000 - Date.now() < (marginSec || 60) * 1000;
+  } catch (e) { return false; }
+}
+// Un solo refresco a la vez: al volver a la app con el token caducado, Inicio lanza
+// varias lecturas en paralelo y cada 401 pedía su propio refresco con el mismo
+// refresh_token (rotación de Supabase: el segundo puede ser rechazado y cerrar la sesión).
+let _athleteRefreshP = null;
+function refreshAthleteSession() {
+  if (!_athleteRefreshP) _athleteRefreshP = _refreshAthleteSession().finally(function () { _athleteRefreshP = null; });
+  return _athleteRefreshP;
+}
+async function _refreshAthleteSession() {
   // Renueva el access_token del nadador con su refresh_token, sin pedir el PIN.
   if (!SB_REFRESH_TOKEN) {
     try { SB_REFRESH_TOKEN = localStorage.getItem('ondrift_sb_refresh') || null; } catch (e) {}
@@ -2218,6 +2260,7 @@ async function refreshAthleteSession() {
     });
     if (!res.ok) {
       // El refresh_token también caducó o fue revocado: hay que re-loguear.
+      track('athlete_refresh_failed', { status: res.status });
       SB_REFRESH_TOKEN = null;
       try { localStorage.removeItem('ondrift_sb_refresh'); } catch (e) {}
       return false;
@@ -2248,7 +2291,7 @@ let LAST_TRACKED_SCREEN = null;
 function track(eventName, meta) {
   try {
     fetch(SUPABASE_URL + '/rest/v1/app_events', {
-      method: 'POST',
+      method: 'POST', keepalive: true,
       headers: {
         'apikey': SUPABASE_KEY,
         'Authorization': 'Bearer ' + (SB_ACCESS_TOKEN || SUPABASE_KEY),
@@ -2265,6 +2308,23 @@ function track(eventName, meta) {
     }).catch(function(){});
   } catch (e) {}
 }
+
+// Embudo de registro (4.4.8). Sin emails ni contraseñas: solo pasos y motivos.
+const SIGNUP_FUNNEL = { active: false, plan: null, step: 'sin_tocar', done: false, sent: false };
+function signupStep(step, meta) {
+  if (!SIGNUP_FUNNEL.active || SIGNUP_FUNNEL.done) return;
+  SIGNUP_FUNNEL.step = step;
+  track('signup_' + step, Object.assign({ plan: SIGNUP_FUNNEL.plan }, meta || {}));
+}
+function signupAbandon() {
+  if (!SIGNUP_FUNNEL.active || SIGNUP_FUNNEL.done || SIGNUP_FUNNEL.sent) return;
+  SIGNUP_FUNNEL.sent = true;
+  track('signup_abandon', { plan: SIGNUP_FUNNEL.plan, step: SIGNUP_FUNNEL.step });
+}
+try {
+  window.addEventListener('pagehide', signupAbandon);
+  document.addEventListener('visibilitychange', function() { if (document.visibilityState === 'hidden') signupAbandon(); else SIGNUP_FUNNEL.sent = false; });
+} catch (e) {}
 
 // Llamar en cada render() cuando cambia de pantalla. Sirve para saber
 // cuánta gente entra y por dónde navega, sin instrumentar pantalla por pantalla.
@@ -2306,6 +2366,11 @@ async function sbFetch(path, options, _retry) {
     showToast('Solo lectura: elige un plan para editar', 'error');
     return null;
   }
+  // Nadador que vuelve a la app tras más de una hora: renueva ANTES de pedir, en vez
+  // de recibir un 401 por cada lectura de Inicio y reintentar una a una.
+  if (S.role === 'athlete' && SB_ACCESS_TOKEN && !_retry && tokenExpiresSoon(SB_ACCESS_TOKEN, 60)) {
+    await refreshAthleteSession();
+  }
   const url = SUPABASE_URL + '/rest/v1/' + path;
   const headers = {
     'apikey': SUPABASE_KEY,
@@ -2317,7 +2382,11 @@ async function sbFetch(path, options, _retry) {
     const res = await fetch(url, { ...options, headers: { ...headers, ...(options && options.headers || {}) } });
     if (!res.ok) {
       const err = await res.text(); console.error('SB error', path, err);
-      track('api_error', { path: path, status: res.status });
+      // Un 401/403 del nadador que se arregla al renovar el token no es un error real:
+      // se registra solo si el reintento tampoco funciona.
+      if (!((res.status === 401 || res.status === 403) && SB_ACCESS_TOKEN && !_retry && S.role === 'athlete')) {
+        track('api_error', { path: path, status: res.status });
+      }
       // Un solo reintento: sin este tope, un 401 persistente hacía
       // sbFetch -> login -> sbFetch -> login... en bucle infinito y la
       // pantalla se quedaba colgada en "Entrando…" sin ningún error.
@@ -2327,6 +2396,7 @@ async function sbFetch(path, options, _retry) {
         if (S.role === 'athlete') {
           const refreshed = await refreshAthleteSession();
           if (refreshed) return sbFetch(path, options, true);
+          track('api_error', { path: path, status: res.status, refresh: 'failed' });
         } else {
           const ok = await coachSignIn();
           if (ok) return sbFetch(path, options, true);
@@ -3293,6 +3363,7 @@ let S = {
   pinMode: 'login', // 'login' | 'signup'
   isAdmin: false,
   pendingCoachCount: 0,
+  newCoaches: [], _newCoachNotified: {},
   showCoachAdmin: false,
   coachList: null,
   adminBusy: false,
@@ -3587,6 +3658,7 @@ async function refreshData(opts) {
     await loadData();
     _loadedDay = todayStr();
     render();
+    if (S.role === 'coach' && S.isAdmin) fetchPendingCoachCount();   // avisos de altas nuevas al volver a la app
     if (opts.toast) showToast('✓ Datos actualizados', 'success');
     return true;
   } catch (e) { console.error('refresco falló', e); return false; }
@@ -3648,6 +3720,43 @@ function daysAgoCal(ds) {
 function loadRefOffset(hist) {
   const t = todayStr();
   return (hist || []).some(function(h) { return h.date === t && h.rpe; }) ? 0 : 1;
+}
+// ── Admin · plan de cada entrenador (4.4.7) ─────────────────────────────
+const ADMIN_PLAN_NAME = { individual: 'Individual', duo: 'Dúo', grupo4: 'Grupo de 4' };
+// Precio mensual equivalente con IVA (anual / 12), como en la web
+const ADMIN_PLAN_MONTH = { individual: { month: 25, year: 250 / 12 }, duo: { month: 40, year: 400 / 12 }, grupo4: { month: 70, year: 700 / 12 } };
+function adminFmtDay(ts) { if (!ts) return ''; const d = new Date(ts); const o = { day: 'numeric', month: 'short' }; if (d.getFullYear() !== new Date().getFullYear()) o.year = 'numeric'; return d.toLocaleDateString('es-ES', o); }
+function adminPlanInfo(c) {
+  const name = ADMIN_PLAN_NAME[c.plan];
+  const per = c.billing_interval === 'year' ? 'anual' : (c.billing_interval === 'month' ? 'mensual' : '');
+  const bad = c.subscription_status === 'past_due' || c.subscription_status === 'unpaid';
+  if (c.is_admin) return { kind: 'admin', text: 'Admin', col: '#475569' };
+  if (c.owner_email) return { kind: 'guest', text: (name || 'Plan') + ' · invitado de ' + c.owner_email, col: '#1E40AF' };
+  if (c.plan === 'trial') return c.trial_days_left > 0
+    ? { kind: 'trial', text: 'Prueba · quedan ' + c.trial_days_left + (c.trial_days_left === 1 ? ' día' : ' días'), col: '#0369A1' }
+    : { kind: 'expired', text: 'Prueba caducada', col: '#B45309' };
+  if (c.plan === 'free') return { kind: 'free', text: 'Gratis', col: '#475569' };
+  if (name) {
+    const parts = [name];
+    if (per) parts.push(per);
+    if (c.plan !== 'individual') parts.push('paga él');
+    if (bad) parts.push('⚠ pago fallido');
+    else if (c.cancel_at) parts.push('cancelará el ' + adminFmtDay(c.cancel_at));
+    else if (c.current_period_end) parts.push('renueva el ' + adminFmtDay(c.current_period_end));
+    const m = (ADMIN_PLAN_MONTH[c.plan] || {})[c.billing_interval === 'year' ? 'year' : 'month'] || 0;
+    return { kind: 'paying', text: parts.join(' · '), col: bad ? '#BE123C' : '#047857', month: bad ? 0 : m };
+  }
+  return { kind: 'inactive', text: c.subscription_status === 'canceled' ? 'Inactivo · canceló' : 'Inactivo', col: '#BE123C' };
+}
+function adminPlanSummary(rows) {
+  const n = { trial: 0, paying: 0, guest: 0, expired: 0, inactive: 0, free: 0 }; let month = 0;
+  rows.forEach(function(c) { const i = adminPlanInfo(c); if (n[i.kind] !== undefined) n[i.kind]++; month += i.month || 0; });
+  const box = document.createElement('div');
+  box.style.cssText = 'display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:4px 0 12px';
+  const cell = function(lbl, v, col) { return '<div style="padding:8px 6px;border-radius:12px;background:rgba(255,255,255,0.6);border:1px solid rgba(255,255,255,0.8);text-align:center"><div style="font-size:1.15rem;font-weight:800;color:' + col + '">' + v + '</div><div style="font-size:0.66rem;font-weight:700;color:#334155;text-transform:uppercase;letter-spacing:0.04em">' + lbl + '</div></div>'; };
+  box.innerHTML = cell('En prueba', n.trial, '#0369A1') + cell('Pagando', n.paying, '#047857') + cell('Invitados', n.guest, '#1E40AF')
+    + cell('Caducados', n.expired + n.inactive, '#B45309') + cell('Gratis', n.free, '#475569') + cell('€/mes', Math.round(month), '#047857');
+  return box;
 }
 function yesterdayStr() {
   const d = new Date(); d.setDate(d.getDate() - 1);
@@ -5027,6 +5136,10 @@ function buildPin() {
       '</svg> Registrarme con Google';
     googleBtn.ontouchstart = function(){};
     googleBtn.onclick = () => {
+      // 4.4.9: también con Google hay que aceptar antes los términos (la casilla está debajo)
+      if (!S.signupTermsOk) { signupStep('error', { motivo: 'sin_terminos_google' }); S.signupError = 'Marca la casilla de abajo (mayor de edad, T\u00e9rminos y Pol\u00edtica de privacidad) antes de registrarte con Google.'; render(); return; }
+      try { localStorage.setItem(TERMS_PENDING_KEY, 'google'); } catch (e) {}
+      signupStep('google');
       window.location.href = SUPABASE_URL + '/auth/v1/authorize?provider=google&redirect_to=' + encodeURIComponent(window.location.origin + window.location.pathname);
     };
     card.appendChild(googleBtn);
@@ -5046,6 +5159,8 @@ function buildPin() {
   pass.type = 'password'; pass.placeholder = 'Contrase\u00f1a'; pass.autocomplete = isSignup ? 'new-password' : 'current-password';
   pass.className = 'select-styled';
   pass.style.cssText = glassBg + 'margin-top:14px;';
+  // Al crear cuenta, un error del formulario no debe vaciar las contraseñas (solo en memoria, nunca se guardan)
+  if (isSignup) { pass.value = SIGNUP_MEM.p1; pass.oninput = function() { SIGNUP_MEM.p1 = pass.value; }; }
   card.appendChild(pass);
 
   let pass2 = null;
@@ -5054,7 +5169,25 @@ function buildPin() {
     pass2.type = 'password'; pass2.placeholder = 'Repetir contrase\u00f1a'; pass2.autocomplete = 'new-password';
     pass2.className = 'select-styled';
     pass2.style.cssText = glassBg + 'margin-top:14px;';
+    pass2.value = SIGNUP_MEM.p2; pass2.oninput = function() { SIGNUP_MEM.p2 = pass2.value; };
     card.appendChild(pass2);
+  }
+  // 4.4.9: aceptar términos y privacidad (y ser mayor de edad) es obligatorio para crear la cuenta
+  let termsIn = null;
+  if (isSignup) {
+    const tl = document.createElement('label');
+    tl.style.cssText = 'display:flex;align-items:flex-start;gap:10px;margin-top:14px;font-size:0.82rem;line-height:1.45;color:#334155;cursor:pointer;text-align:left';
+    termsIn = document.createElement('input'); termsIn.type = 'checkbox'; termsIn.id = 'signup-terms';
+    termsIn.style.cssText = 'flex:none;width:20px;height:20px;margin-top:1px;accent-color:#2C4A8A';
+    termsIn.checked = !!S.signupTermsOk;
+    termsIn.onchange = function() { S.signupTermsOk = termsIn.checked; };
+    const tt = document.createElement('span');
+    tt.appendChild(document.createTextNode('Soy mayor de edad y acepto los '));
+    const ta = document.createElement('a'); ta.href = LEGAL_TERMS_URL; ta.target = '_blank'; ta.rel = 'noopener'; ta.textContent = 'T\u00e9rminos';
+    const tp = document.createElement('a'); tp.href = LEGAL_PRIVACY_URL; tp.target = '_blank'; tp.rel = 'noopener'; tp.textContent = 'Pol\u00edtica de privacidad';
+    tt.append(ta, document.createTextNode(' y la '), tp, document.createTextNode('.'));
+    tl.append(termsIn, tt);
+    card.appendChild(tl);
   }
 
   if (S.pinError) {
@@ -5063,7 +5196,7 @@ function buildPin() {
     err.textContent = (LAST_AUTH_ERROR === 'confirm')
       ? 'Tienes que confirmar tu email antes de entrar. Busca el correo de confirmaci\u00f3n en tu bandeja (y en spam).'
       : (LAST_AUTH_ERROR === 'locked')
-      ? 'Cuenta bloqueada por intentos fallidos. Ped\u00ed a tu entrenador/admin que la reactive.'
+      ? (LAST_AUTH_MSG || 'Cuenta bloqueada por intentos fallidos. Ped\u00ed a tu entrenador/admin que la reactive.')
       : (LAST_AUTH_ERROR === 'offline')
       ? 'Sin conexi\u00f3n. Revisa tu internet e int\u00e9ntalo de nuevo.'
       : (LAST_AUTH_ERROR === 'busy')
@@ -5117,23 +5250,32 @@ function buildPin() {
 
   if (isSignup) {
     submit.textContent = 'Crear cuenta';
+    email.addEventListener('focus', function() { if (SIGNUP_FUNNEL.step === 'sin_tocar') signupStep('formulario'); });
     const doSignup = async () => {
       S.signupError = null;
       const em = (email.value || '').trim();
-      if (!em || pass.value.length < 8) { S.signupError = 'Email v\u00e1lido y contrase\u00f1a de m\u00ednimo 8 caracteres.'; render(); return; }
-      if (pass.value !== pass2.value) { S.signupError = 'Las contrase\u00f1as no coinciden.'; render(); return; }
+      if (!em || pass.value.length < 8) { signupStep('error', { motivo: !em ? 'sin_email' : 'clave_corta' }); S.signupError = 'Email v\u00e1lido y contrase\u00f1a de m\u00ednimo 8 caracteres.'; render(); return; }
+      if (pass.value !== pass2.value) { signupStep('error', { motivo: 'claves_distintas' }); S.signupError = 'Las contrase\u00f1as no coinciden.'; render(); return; }
+      if (!termsIn || !termsIn.checked) { signupStep('error', { motivo: 'sin_terminos' }); S.signupError = 'Para crear la cuenta tienes que confirmar que eres mayor de edad y aceptar los T\u00e9rminos y la Pol\u00edtica de privacidad.'; render(); return; }
+      signupStep('enviado');
       submit.disabled = true; submit.textContent = 'Creando\u2026';
       try {
         const res = await fetch(SUPABASE_URL + '/auth/v1/signup', {
           method: 'POST',
           headers: { 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email: em, password: pass.value })
+          // La aceptación queda guardada con la cuenta desde el primer momento (fecha y versión)
+          body: JSON.stringify({ email: em, password: pass.value, data: { terms_version: TERMS_VERSION, terms_accepted_at: new Date().toISOString(), adult_declared: true } })
         });
         const data = await res.json();
         if (!res.ok) {
+          signupStep('error', { motivo: 'servidor', codigo: String((data && (data.error_code || data.code)) || res.status).slice(0, 40), msg: String((data && data.msg) || '').replace(/\S+@\S+/g, '[email]').slice(0, 80) });
           S.signupError = (data && data.msg) ? data.msg : 'No se pudo crear la cuenta.';
           submit.disabled = false; submit.textContent = 'Crear cuenta'; render(); return;
         }
+        try { localStorage.setItem(TERMS_PENDING_KEY, em.toLowerCase()); } catch (e) {}
+        SIGNUP_MEM.p1 = ''; SIGNUP_MEM.p2 = '';
+        signupStep('cuenta_creada', { confirmar_email: !data.access_token });
+        SIGNUP_FUNNEL.done = true;
         if (data.access_token) {
           // auto-confirmado: entra ya y va directo a "en revisión"
           SB_ACCESS_TOKEN = data.access_token;
@@ -5145,6 +5287,7 @@ function buildPin() {
           submit.disabled = false; S.showConfirmEmailModal = true; render();
         }
       } catch (e) {
+        signupStep('error', { motivo: 'sin_conexion' });
         S.signupError = 'Sin conexi\u00f3n.'; submit.disabled = false; submit.textContent = 'Crear cuenta'; render();
       }
     };
@@ -5175,7 +5318,10 @@ function buildPin() {
   toggle.className = 'btn btn-secondary';
   toggle.style.marginTop = '10px';
   toggle.textContent = isSignup ? 'Ya tengo cuenta' : '\u00bfEres nuevo? Crear cuenta';
-  toggle.onclick = () => { S.pinMode = isSignup ? 'login' : 'signup'; S.pinError = false; S.signupError = null; render(); };
+  toggle.onclick = () => {
+    if (isSignup) signupStep('ya_tengo_cuenta');
+    else if (!SIGNUP_FUNNEL.active) { SIGNUP_FUNNEL.active = true; SIGNUP_FUNNEL.done = false; SIGNUP_FUNNEL.step = 'sin_tocar'; SIGNUP_FUNNEL.plan = getPendingPlan() || 'prueba'; track('signup_from_app', { plan: SIGNUP_FUNNEL.plan }); }
+    S.pinMode = isSignup ? 'login' : 'signup'; S.pinError = false; S.signupError = null; render(); };
   card.appendChild(toggle);
 
   d.appendChild(card);
@@ -5532,7 +5678,7 @@ async function openCoachAdminModal() {
   const loadList = async (keepSelection) => {
     if (!keepSelection) list.textContent = 'Cargando\u2026';
     try {
-      const res = await fetch(SUPABASE_URL + '/rest/v1/rpc/list_coaches_for_admin', {
+      const res = await fetch(SUPABASE_URL + '/rest/v1/rpc/list_coaches_for_admin_v2', {
         method: 'POST',
         headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SB_ACCESS_TOKEN, 'Content-Type': 'application/json' },
         body: '{}'
@@ -5542,6 +5688,9 @@ async function openCoachAdminModal() {
       lastRows = rows;
       list.innerHTML = '';
       if (!rows.length) { list.textContent = 'No hay entrenadores registrados.'; return; }
+      list.appendChild(adminPlanSummary(rows));
+      const seenAt = adminCoachesSeen();
+      markAdminCoachesSeen();   // abrir la lista cuenta como visto (la etiqueta «Nuevo» sigue en esta vista)
       rows.forEach(c => {
         const row = document.createElement('div');
         row.style.cssText = 'display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 12px; border-radius:12px; background:rgba(255,255,255,0.5); border:1px solid rgba(255,255,255,0.7);';
@@ -5559,8 +5708,14 @@ async function openCoachAdminModal() {
         info.style.cssText = 'display:flex; flex-direction:column; min-width:0; flex:1;';
         const em = document.createElement('span'); em.style.cssText = 'font-weight:600; font-size:0.85rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;'; em.textContent = c.email + (c.is_admin ? ' \u2b50' : '');
         const st = document.createElement('span'); st.style.cssText = 'font-size:0.75rem; color:var(--text-secondary);';
-        st.textContent = (c.status === 'approved' ? 'Aprobado' : c.status === 'rejected' ? 'Rechazado' : 'Pendiente') + (c.login_locked ? ' \u2022 \ud83d\udd12 Bloqueada' : '');
-        info.appendChild(em); info.appendChild(st);
+        st.textContent = (c.status === 'approved' ? 'Aprobado' : c.status === 'rejected' ? 'Rechazado' : 'Pendiente') + (c.login_locked ? ' \u2022 \ud83d\udd12 Bloqueada' : '')
+          + (!c.is_admin && Date.parse(c.created_at) > seenAt ? ' \u2022 Nuevo' : '')
+          + (c.created_at ? ' \u2022 alta ' + new Date(c.created_at).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' }) : '');
+        if (!c.is_admin && Date.parse(c.created_at) > seenAt) st.style.color = '#0f9d58';
+        const pi = adminPlanInfo(c);
+        const pl = document.createElement('span'); pl.style.cssText = 'font-size:0.74rem; font-weight:700; line-height:1.35; color:' + pi.col + '; white-space:normal; overflow-wrap:anywhere;';
+        pl.textContent = pi.text + (c.is_admin ? '' : ' \u00b7 ' + (c.n_athletes || 0) + (c.n_athletes === 1 ? ' nadador' : ' nadadores'));
+        info.appendChild(em); info.appendChild(pl); info.appendChild(st);
         row.appendChild(info);
 
         if (!c.is_admin) {
@@ -5796,6 +5951,9 @@ function latestChangelogV() {
 const APP_VERSION = '4.1';
 const PLAN_URL = 'https://ondrift.app/?landing#precio';
 const LEGAL_TERMS_URL = 'https://ondrift.app/terminos';
+const TERMS_VERSION = '2026-10';
+const TERMS_PENDING_KEY = 'ondrift_terms_pending';
+const SIGNUP_MEM = { p1: '', p2: '' };
 const LEGAL_PRIVACY_URL = 'https://ondrift.app/privacidad';
 const TRIAL_DAYS = 15;
 const PLAN_LABELS = { individual: 'Individual', duo: 'Dúo', grupo4: 'Grupo de 4', club: 'Club', inactive: 'Sin plan activo', expired: 'Sin plan activo' };
@@ -5829,7 +5987,15 @@ async function loadCoachProfile() {
   S.coachProfile = null;
   const r = await coachRpc('my_coach_profile');
   if (S.role !== 'coach') return;
-  if (r.ok && r.data && r.data[0]) { S.coachProfile = r.data[0]; render(); }
+  if (r.ok && r.data && r.data[0]) {
+    S.coachProfile = r.data[0];
+    let pend = null; try { pend = localStorage.getItem(TERMS_PENDING_KEY); } catch (e) {}
+    if (!S.coachProfile.adult_confirmed_at && pend) {
+      const sv = await coachRpc('save_coach_profile', { p_name: S.coachProfile.display_name || null, p_adult: true });
+      if (sv.ok) { try { localStorage.removeItem(TERMS_PENDING_KEY); } catch (e) {} const r2 = await coachRpc('my_coach_profile'); if (r2.ok && r2.data && r2.data[0]) S.coachProfile = r2.data[0]; }
+    }
+    render();
+  }
   loadPlanStatus();
   loadBilling();
 }
@@ -6144,7 +6310,7 @@ function handlePaymentReturn() {
   if (!m) return;
   history.replaceState(null, '', window.location.pathname + window.location.hash);
   clearPendingPlan();
-  if (m[1] === 'cancelado') { showToast('Pago cancelado. No se ha cobrado nada.'); return; }
+  if (m[1] === 'cancelado') { track('checkout_cancel', {}); showToast('Pago cancelado. No se ha cobrado nada.'); return; }
   // La sesión de entrenador no se guarda en el dispositivo: al volver de Stripe hay que entrar otra vez.
   if (!S.role) { S.role = 'pin'; S.pinMode = 'login'; S.pinBuffer = ''; S.pinError = false; S.signupError = null; }
   track('checkout_return_ok', {});
@@ -6363,7 +6529,7 @@ function buildBottomNav() {
     nav.appendChild(mk('rpe', 'Carga', S.tab === 1 || S.tab === 2, go(S.lastCargaTab || 1)));
     nav.appendChild(mk('historial', 'Historial', S.tab === 6, go(6)));
     nav.appendChild(mk('asistencia', 'Asistencia', S.tab === 7, go(7)));
-    nav.appendChild(mk('mas', 'Más', inMore || S.navMore, function() { S.navMore = !S.navMore; render(); }, S.isAdmin && S.pendingCoachCount > 0));
+    nav.appendChild(mk('mas', 'Más', inMore || S.navMore, function() { S.navMore = !S.navMore; render(); }, S.isAdmin && (S.pendingCoachCount > 0 || (S.newCoaches || []).length > 0)));
     if (S.navMore) {
       const wrap = document.createElement('div');
       const back = document.createElement('div'); back.className = 'nav-more-back';
@@ -6372,7 +6538,7 @@ function buildBottomNav() {
       MORE.forEach(function(m) {
         const b = document.createElement('button');
         b.className = 'nav-more-item' + (S.tab === m.tab ? ' active' : '');
-        b.innerHTML = `<svg viewBox="0 0 24 24">${NAV_ICONS[m.icon]}</svg><span>${m.label}</span>` + (m.icon === 'equipo' && S.isAdmin && S.pendingCoachCount > 0 ? '<span style="margin-left:auto;width:8px;height:8px;border-radius:50%;background:#e5484d;flex:none" aria-label="Entrenadores pendientes"></span>' : '');
+        b.innerHTML = `<svg viewBox="0 0 24 24">${NAV_ICONS[m.icon]}</svg><span>${m.label}</span>` + (m.icon === 'equipo' && S.isAdmin && (S.pendingCoachCount > 0 || (S.newCoaches || []).length > 0) ? '<span style="margin-left:auto;width:8px;height:8px;border-radius:50%;background:#e5484d;flex:none" aria-label="Entrenadores pendientes"></span>' : '');
         b.onclick = go(m.tab);
         sheet.appendChild(b);
       });
@@ -8312,10 +8478,11 @@ function buildTeamCoachesTab() {
     adminCard.appendChild(adminLbl);
     const p = document.createElement('p');
     p.style.cssText = 'font-size:0.8rem; color:var(--text2); margin:0 0 10px;';
-    p.textContent = 'Aprueba o rechaza entrenadores que se hayan registrado.';
+    p.textContent = 'Las altas de prueba se aprueban solas. Aqu\u00ed ves las nuevas y puedes rechazar o borrar cuentas.';
     adminCard.appendChild(p);
     const adminBtn = document.createElement('button');
-    adminBtn.className = 'btn btn-primary'; adminBtn.textContent = '\ud83d\udc65 Gesti\u00f3n de entrenadores';
+    const nNew = (S.newCoaches || []).length;
+    adminBtn.className = 'btn btn-primary'; adminBtn.textContent = '\ud83d\udc65 Gesti\u00f3n de entrenadores' + (nNew ? ' \u00b7 ' + nNew + (nNew === 1 ? ' nuevo' : ' nuevos') : '');
     adminBtn.style.width = '100%';
     adminBtn.onclick = openCoachAdminModal;
     adminCard.appendChild(adminBtn);
@@ -8435,7 +8602,8 @@ function buildCoachTeam() {
     return b;
   };
   d.appendChild(buildTeamMessageComposer());
-  toggle.append(mkToggleBtn('Nadadores', 'nadadores'), mkToggleBtn('Entrenadores', 'entrenadores'));
+  const nNewC = S.isAdmin ? (S.newCoaches || []).length : 0;
+  toggle.append(mkToggleBtn('Nadadores', 'nadadores'), mkToggleBtn(nNewC ? 'Entrenadores \u00b7 ' + nNewC + (nNewC === 1 ? ' nuevo' : ' nuevos') : 'Entrenadores', 'entrenadores'));
   d.appendChild(toggle);
 
   if (S.teamView === 'entrenadores') { d.appendChild(buildTeamCoachesTab()); return d; }
@@ -9122,13 +9290,16 @@ function buildRpeVsTargetA(hist) {
   const rows = [];
   (hist || []).slice(-14).forEach(function (h) {
     const t = sessTargetRPE(h.date, h.slot);
-    if (t != null && h.rpe != null) rows.push({ date: h.date, d: h.rpe - t });
+    if (t != null && h.rpe != null) rows.push({ date: h.date, slot: h.slot, d: h.rpe - t });
   });
   const last = rows.slice(-10);
   if (last.length < 3) return null;
-  const W = 320, mid = 62, k = 12, n = last.length, step = (W - 40) / n, bw = Math.min(22, step - 6);
+  const W = 320, mid = 58, k = 11, n = last.length, step = (W - 40) / n, bw = Math.min(22, step - 6);
   let svg = '<line x1="14" y1="' + mid + '" x2="306" y2="' + mid + '" stroke="rgba(100,140,180,0.35)" stroke-width="1"/>';
   let sum = 0;
+  // Días con dos turnos: la fecha lleva el turno (28 M / 28 T / 28 F) para distinguir las barras
+  const perDay = {}; last.forEach(function (r) { perDay[r.date] = (perDay[r.date] || 0) + 1; });
+  const SLOT_LETTER = { am: 'M', pm: 'T', fis: 'F' };
   last.forEach(function (r, i) {
     sum += r.d;
     const x = 20 + (i + 0.5) * step;
@@ -9139,7 +9310,7 @@ function buildRpeVsTargetA(hist) {
     const ty = dd >= 0 ? y - 3 : y + h + 10;
     svg += '<rect x="' + (x - bw / 2) + '" y="' + y + '" width="' + bw + '" height="' + Math.max(h, 2) + '" rx="3" fill="' + col + '"/>' +
       '<text x="' + x + '" y="' + ty + '" font-size="9" font-weight="700" fill="#3a5a7a" text-anchor="middle">' + (r.d > 0 ? '+' : '') + r.d + '</text>' +
-      '<text x="' + x + '" y="124" font-size="8" fill="#3a5a7a" text-anchor="middle">' + dateObj(r.date).getDate() + '</text>';
+      '<text x="' + x + '" y="127" font-size="8" fill="#3a5a7a" text-anchor="middle">' + dateObj(r.date).getDate() + (perDay[r.date] > 1 && SLOT_LETTER[r.slot] ? ' ' + SLOT_LETTER[r.slot] : '') + '</text>';
   });
   const avg = sum / n;
   const avgTxt = (avg > 0 ? '+' : '') + avg.toFixed(1).replace('.', ',');
@@ -11481,7 +11652,9 @@ restoreAthleteSession().catch(function () {})
     // pendiente hasta que el admin la apruebe.
     if (!S.role && /[?&]registro(=|&|$)/.test(window.location.search)) {
       S.role = 'pin'; S.pinMode = 'signup'; S.pinBuffer = ''; S.pinError = false; S.signupError = null;
-      track('signup_from_landing', {});
+      // Embudo de registro (4.4.8): con qué botón llegó y en qué paso se queda
+      SIGNUP_FUNNEL.active = true; SIGNUP_FUNNEL.plan = planM ? planM[1] : 'prueba';
+      track('signup_from_landing', { plan: SIGNUP_FUNNEL.plan });
     }
     if (/[?&]registro(=|&|$)/.test(window.location.search)) {
       history.replaceState(null, '', window.location.pathname + window.location.hash);
