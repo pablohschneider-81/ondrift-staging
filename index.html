@@ -10244,8 +10244,6 @@ function buildAthleteInicio() {
     }
   }
   const wkSess = hist.filter(h=>h.date>=wkStartS&&h.date<=todayS).length;
-  const last5 = hist.slice(-5);
-  const avg5 = last5.length>0?(last5.reduce((s,h)=>s+h.rpe,0)/last5.length).toFixed(1):null;
 
   function gc(lbl, body, glowCol) {
     const c = document.createElement('div');
@@ -10261,12 +10259,7 @@ function buildAthleteInicio() {
 
   grid.appendChild(gc('Sesiones', '<div style="font-size:1.75rem;font-weight:800;color:#1a2a3a;line-height:1">'+wkSess+'<span style="font-size:0.72rem;color:#475569;margin-left:3px">esta sem.</span></div>', 'rgba(200,146,10,0.6)'));
 
-  const dotsHtml = last5.length>0 ? last5.map(h=>'<div style="width:28px;height:28px;border-radius:50%;'+rpeCircleStyle(h.rpe)+';display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:800">'+h.rpe+'</div>').join('') : '<span style="color:#475569;font-size:0.82rem">Sin datos</span>';
-  const avgHtml = avg5!==null?'<div style="font-size:0.68rem;color:#475569;margin-top:6px;font-weight:600">Media: <strong style="color:#1a2a3a">'+avg5+'</strong></div>':'';
-  // RPE a lo ancho (sin «Carga 7d»: los UA no le dicen nada al nadador)
-  const rpeCard = gc('RPE últimas 5', '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:4px"><div style="display:flex;gap:8px">'+dotsHtml.replace(/width:28px;height:28px/g,'width:34px;height:34px').replace(/font-size:0.75rem/g,'font-size:0.85rem')+'</div>'+avgHtml.replace('margin-top:6px','margin-top:0;text-align:right')+'</div>', 'rgba(192,98,26,0.6)');
-  rpeCard.style.gridColumn = '1 / -1';
-  grid.appendChild(rpeCard);
+  // «RPE últimas 5» fuera: repetía los últimos puntos de la gráfica «Últimas sesiones · RPE»
 
   d.appendChild(grid);
 
