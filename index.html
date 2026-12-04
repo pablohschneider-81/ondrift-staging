@@ -5824,6 +5824,42 @@ async function openCoachAdminModal() {
 // Cada dispositivo recuerda en localStorage cuál fue la última que vio.
 // ============================================================
 const CHANGELOG = [
+  { v: 41, date: '2026-12-04', role: 'coach', text: '<div class="nt">Ondrift 5.0 · Carga más ordenada</div><ul>'
+    + '<li><b>Carga › RPE</b>: el historial va <b>por semanas</b>, con la media, el objetivo y cuántos respondieron. Solo se abre la semana más reciente; toca otra para verla.</li>'
+    + '<li>Junto a la media de cada día ves el <b>objetivo</b> que pusiste (obj X).</li>'
+    + '<li><b>Escuadra</b>: la etiqueta de cada nadador va con el color de su nivel. <b>Dolor</b> sale en rojo.</li>'
+    + '<li>Tus nadadores tienen un <b>Inicio</b> y un <b>Mi RPE</b> nuevos: ahora el objetivo no lo ven hasta después de guardar, para que no influya en el RPE que eligen.</li></ul>' },
+  { v: 40, date: '2026-12-04', role: 'athlete', text: '<div class="nt">Ondrift 5.0 · Tu Inicio y Mi RPE, nuevos</div><ul>'
+    + '<li><b>Inicio</b>: el anillo es tu <b>sesión de hoy</b>, con un tramo por bloque en su color y la serie debajo. Si tienes fondo, sus metros salen aparte.</li>'
+    + '<li>Si te falta el <b>check-in</b>, va lo primero. Tu <b>asistencia</b> está justo debajo de la sesión.</li>'
+    + '<li>Quitamos lo que se repetía: los últimos 5 RPE, los metros y sesiones sueltos y el desglose doble de la serie.</li>'
+    + '<li><b>Mi RPE</b> en una sola pantalla: elige tu RPE del 1 al 10 y cómo te has sentido. <b>Molestias</b> y <b>comentario</b> se abren solo si los necesitas.</li>'
+    + '<li>El <b>RPE objetivo</b> lo ves al guardar, no antes: así eliges lo que de verdad has sentido.</li></ul>' },
+  { v: 39, date: '2026-12-02', text: '<div class="nt">Carga (ACWR) estable durante el d\u00eda</div><ul>' + '<li>El d\u00eda de hoy solo entra en la carga cuando ya hay RPE de hoy. Antes, por la ma\u00f1ana, un d\u00eda a\u00fan sin entrenar contaba como cero y la carga sal\u00eda m\u00e1s baja de lo real.</li></ul>' },
+  { v: 38, date: '2026-11-30', role: 'athlete', text: '<div class="nt">Tu Inicio, m\u00e1s claro</div><ul>' + '<li>Quitamos la tarjeta de <b>Carga 7d</b> (en UA): ahora ves tus metros, tus sesiones y tus <b>\u00faltimos 5 RPE</b> m\u00e1s grandes y f\u00e1ciles de leer.</li></ul>' },
+  { v: 37, date: '2026-11-30', role: 'coach', text: '<div class="nt">Crear sesi\u00f3n, renovada</div><ul>' + '<li><b>Crear sesi\u00f3n</b> tiene nuevo dise\u00f1o: los datos de la sesi\u00f3n en una tarjeta y cada bloque de la serie en la suya. <b>Main Set (Grupo)</b> se marca en azul y <b>Main Set (Fondo)</b> en \u00e1mbar.</li>' + '<li>Abajo ves el <b>volumen planificado</b> y la intensidad mientras escribes.</li>' + '<li>En <b>Historial</b> y en la sesi\u00f3n del nadador, cada bloque va en su tarjeta con sus metros; Grupo en azul y Fondo en \u00e1mbar.</li>' + '<li>Los botones principales pasan a un azul m\u00e1s sobrio.</li></ul>' },
+  { v: 36, date: '2026-11-30', role: 'coach', text: '<div class="nt">A\u00f1adir competici\u00f3n</div><ul>' + '<li>Al a\u00f1adir una competici\u00f3n, las fechas salen con el d\u00eda de <b>hoy</b> en vez del d\u00eda 1 del mes.</li></ul>' },
+  { v: 35, date: '2026-11-30', text: '<div class="nt">Carga (ACWR) m\u00e1s precisa</div><ul>' + '<li>La <b>carga</b> ya cuenta el entreno de hoy aunque registres el RPE por la ma\u00f1ana. Antes, hasta las 12:00 el c\u00e1lculo se quedaba un d\u00eda atrasado.</li></ul>' },
+  { v: 34, date: '2026-11-29', role: 'athlete', text: '<div class="nt">Encuesta de competici\u00f3n</div><ul>'
+    + '<li>Al rellenar la <b>encuesta</b> despu\u00e9s de una competici\u00f3n, ya no se borra lo que escribiste (prueba, tiempo, comentario) al tocar S\u00ed / Parcial / No o Mejor / Igual / Peor.</li></ul>' },
+  { v: 33, date: '2026-11-28', role: 'coach', text: '<div class="nt">Suscripci\u00f3n desde la app</div><ul>'
+    + '<li>Cuando termine tu prueba, pulsa <b>Suscribirme</b> y elige plan (Individual, D\u00fao o Grupo de 4), mensual o anual. El pago lo procesa Stripe; Ondrift no ve tu tarjeta.</li>'
+    + '<li>En tu perfil, <b>Gestionar suscripci\u00f3n</b>: cambiar la tarjeta, descargar facturas o cancelar (sin permanencia: sigues hasta el final del periodo pagado).</li>'
+    + '<li>Con el D\u00fao o el Grupo de 4 tienes un enlace para invitar a tus compa\u00f1eros: se unen al entrar y quedan dentro de tu plan.</li></ul>' },
+  { v: 32, date: '2026-11-26', role: 'coach', text: '<div class="nt">RPE que no cuadra con la asistencia</div><ul>'
+    + '<li>En <b>Carga</b>, cada RPE lleva la letra de su turno: <b>M</b> ma\u00f1ana, <b>T</b> tarde, <b>F</b> f\u00edsico.</li>'
+    + '<li>Si un nadador registra el RPE de un turno en el que consta <b>ausente o justificado</b>, el c\u00edrculo sale marcado con \u26a0 y debajo ves cu\u00e1l es. El F\u00edsico cuenta con la asistencia de la tarde.</li>'
+    + '<li>En <b>Adherencia hoy</b> ya no salen como pendientes los RPE de turnos en los que el nadador consta ausente o justificado, ni el check-in si ese d\u00eda no entrena en ning\u00fan turno.</li>'
+    + '<li>En <b>Historial \u203a Entrenos</b> ya puedes pasar a los meses siguientes para ver las sesiones publicadas por adelantado (por ejemplo, las que repites con <b>Repetir</b>).</li></ul>' },
+  { v: 32, date: '2026-11-26', role: 'athlete', text: '<div class="nt">Aviso antes de registrar el RPE</div><ul>'
+    + '<li>Si el entrenador te ha pasado lista como ausente o justificado en esa sesi\u00f3n, la app te pregunta antes de guardar el RPE, por si te has equivocado de turno.</li></ul>' },
+  { v: 31, date: '2026-11-25', role: 'coach', text: '<div class="nt">Repetir una sesi\u00f3n la semana siguiente</div><ul>'
+    + '<li>En <b>Sesi\u00f3n</b>, <b>Repetir</b> sustituye a \u00abPaquete de d\u00edas\u00bb: publica la misma sesi\u00f3n el mismo d\u00eda de la semana en 1, 2 o 3 semanas m\u00e1s (por ejemplo, este lunes y el siguiente), en vez de en d\u00edas seguidos.</li>'
+    + '<li>Debajo ves las fechas exactas antes de publicar, y cada copia se puede ajustar despu\u00e9s con el l\u00e1piz.</li>'
+    + '<li>En <b>Carga</b>, la gr\u00e1fica \u00abIntensidad planificada\u00bb pasa a llamarse <b>\u00abTu planificaci\u00f3n \u00b7 RPE objetivo\u00bb</b>: muestra el RPE que t\u00fa pones en cada sesi\u00f3n, no el que registran los nadadores.</li></ul>' },
+  { v: 30, date: '2026-11-23', role: 'coach', text: '<div class="nt">Acceso más seguro y sin bloqueos para siempre</div><ul>'
+    + '<li>Si te equivocas de contraseña <b>5 veces</b>, la cuenta se bloquea <b>15 minutos</b> y se desbloquea sola (antes, 3 fallos la dejaban bloqueada hasta que la reactivara el administrador).</li>'
+    + '<li>Si desde una misma conexión se prueban muchas contraseñas o PIN, esa conexión se frena un rato. El mensaje te dice cuántos minutos faltan.</li></ul>' },
   { v: 29, date: '2026-11-18', role: 'athlete', text: '<div class="nt">Sueño y RPE</div><ul>'
     + '<li>En el check-in puedes marcar <b>cuántas horas has dormido</b> (opcional) y ver cuántas noches de la semana llegas a lo recomendado para tu edad.</li>'
     + '<li><b>Tu RPE frente al objetivo</b>: en Inicio ves si tus sesiones te cuestan más o menos de lo previsto.</li>'
