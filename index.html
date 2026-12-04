@@ -1942,6 +1942,13 @@
   .cs-sum .r div { display: flex; align-items: center; gap: 6px; justify-content: flex-end; margin-top: 4px; font-size: 0.84rem; font-weight: 700; color: #334155; }
   .cs-sum .chip { padding: 3px 10px; border-radius: 999px; background: #FEF3C7; color: #B45309; border: 1px solid #FDE68A; font-size: 0.8rem; font-weight: 800; }
   @media (prefers-reduced-motion: reduce) { .hx-ring .arc, .rx-dial .arc { transition: none; } }
+
+  /* 4.4.1 (RPE según asistencia): letra del turno y aviso cuando el RPE no cuadra con la lista */
+  .rpe-cwrap { display: flex; flex-direction: column; align-items: center; gap: 1px; }
+  .rpe-slot { font-size: 0.58rem; font-weight: 700; color: #475569; line-height: 1; letter-spacing: 0.02em; }
+  .rpe-cwrap.rpe-bad .rpe-circle { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #e5484d; }
+  .rpe-cwrap.rpe-bad .rpe-slot { color: #BE123C; }
+  .rpe-warn { color: #BE123C !important; font-weight: 600 !important; white-space: normal !important; display: block; }
 </style>
 </head>
 <body>
@@ -3753,6 +3760,41 @@ function buildVolumeBlock(session, prefix) {
 // Turnos: mañana / tarde / físico (gym NeuroForce, siempre fase Fuerza)
 const SLOT_LABEL = { am: 'Mañana', pm: 'Tarde', fis: 'Físico' };
 const SLOT_SHORT = { am: 'AM', pm: 'PM', fis: 'FÍS' };
+const SLOT_LETTER = { am: 'M', pm: 'T', fis: 'F' };
+// Asistencia que vale para cada turno: el Físico se hace por la tarde y cuenta la lista de la tarde.
+const ATT_SLOT_FOR = { am: 'am', pm: 'pm', fis: 'pm' };
+const ATT_BAD = { absent: 'ausente', justified: 'justificado' };
+// Asistencia del día por nadador y turno: { nombre: { am: 'present', pm: 'justified' } }.
+// Se pide una vez por día/sesiones y se repinta al llegar; mientras tanto devuelve {}.
+function attendanceToday(date, slots) {
+  const ids = (slots || []).map(function(sl) { return sl.sess && sl.sess._id; }).filter(Boolean);
+  const key = date + '|' + ids.join(',');
+  if (ids.length && S._attTodayKey !== key && S._attTodayLoading !== key) {
+    S._attTodayLoading = key;
+    sbFetch('attendance?session_id=in.(' + ids.join(',') + ')&select=session_id,status,athletes(name)').then(function(rows) {
+      const bySess = {}; slots.forEach(function(sl) { if (sl.sess && sl.sess._id) bySess[sl.sess._id] = sl.slot; });
+      const map = {};
+      (rows || []).forEach(function(r) {
+        const nm = r.athletes && r.athletes.name; const sl = bySess[r.session_id];
+        if (!nm || !sl) return;
+        (map[nm] = map[nm] || {})[sl] = r.status;
+      });
+      S._attTodayLoading = null;
+      if (rows === null) return;
+      S._attToday = map; S._attTodayKey = key; render();
+    }).catch(function() { S._attTodayLoading = null; });
+  }
+  return S._attTodayKey === key ? (S._attToday || {}) : {};
+}
+// ¿Hace falta el RPE de este turno? No si en la lista de ese turno consta ausente o justificado.
+function rpeExpected(att, slot) {
+  return !ATT_BAD[(att || {})[ATT_SLOT_FOR[slot] || slot]];
+}
+function attSessionId(date, slot) {
+  const n = normDay(getSession(date)) || {};
+  const s = n[ATT_SLOT_FOR[slot] || slot];
+  return s && s._id ? s._id : null;
+}
 function normDay(raw) {
   if (!raw) return null;
   if (raw.am !== undefined || raw.pm !== undefined || raw.fis !== undefined) return { am: raw.am || null, pm: raw.pm || null, fis: raw.fis || null };
@@ -6741,6 +6783,8 @@ function buildCoachRPE() {
   const targetLbl = todaySlots.map(function(s) { return s.sess.targetRPE; }).filter(Boolean).join(' / ');
   const MORE_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>';
   const answeredRows = [], pendingRows = [];
+  // Asistencia de hoy (mañana y tarde) para marcar los RPE que no cuadran con ella
+  const attToday = attendanceToday(today, todaySlots);
   athletes.forEach(function(name) {
     const entry = dayRPE[name];
     const hasComment = !!getComments()[today + '_' + name];
@@ -6748,8 +6792,17 @@ function buildCoachRPE() {
     const cdot = hasComment ? '<span class="rpe-cdot" title="Tiene comentario"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></span>' : '';
     if (entry) {
       const subs = rpeSubmissions(entry);
+      const att = attToday[name] || {};
+      const bad = [];
+      const multi = subs.length > 1 || todaySlots.length > 1;
       const circles = subs.map(function(sub) {
-        return '<span class="rpe-circle" style="' + rpeCircleStyle(sub.data.rpe) + '" title="' + (SLOT_SHORT[sub.slot] || sub.slot) + '">' + sub.data.rpe + '</span>';
+        const stA = att[ATT_SLOT_FOR[sub.slot] || sub.slot];
+        const isBad = !!ATT_BAD[stA];
+        if (isBad) bad.push((SLOT_LABEL[sub.slot] || sub.slot).toLowerCase() + ' (constaba ' + ATT_BAD[stA] + (sub.slot === 'fis' ? ' por la tarde' : '') + ')');
+        const letter = multi ? (SLOT_LETTER[sub.slot] || '') + (isBad ? ' \u26a0' : '') : (isBad ? '\u26a0' : '');
+        return '<span class="rpe-cwrap' + (isBad ? ' rpe-bad' : '') + '" title="' + (SLOT_LABEL[sub.slot] || sub.slot) + (isBad ? ' \u00b7 constaba ' + ATT_BAD[stA] : '') + '">'
+          + '<span class="rpe-circle" style="' + rpeCircleStyle(sub.data.rpe) + '">' + sub.data.rpe + '</span>'
+          + (letter ? '<span class="rpe-slot">' + letter + '</span>' : '') + '</span>';
       }).join('');
       const lastSub = subs[subs.length - 1].data;
       const fat = FATIGUE.find(function(f) { return f.v === lastSub.fatigue; }) || FATIGUE[0];
@@ -6765,7 +6818,8 @@ function buildCoachRPE() {
       const note = lastSub.note ? '<small class="rpe-note">“' + escapeHtml(lastSub.note) + '”</small>' : '';
       answeredRows.push('<div class="rpe-row"><div class="rpe-circles">' + circles + '</div>' +
         '<div class="rpe-nm">' + escapeHtml(name) + cdot + '<small><span style="color:' + fat.color + ';font-weight:600">' + fat.label + '</span>' +
-        (targetLbl ? ' · objetivo ' + targetLbl : '') + '</small>' + note + '</div>' +
+        (targetLbl ? ' · objetivo ' + targetLbl : '') + '</small>' + note
+        + (bad.length ? '<small class="rpe-warn">\u26a0 RPE de ' + bad.join(' y de ') + '</small>' : '') + '</div>' +
         '<span class="delta ' + dClass + '">' + deltaStr + '</span>' + moreBtn + '</div>');
     } else {
       pendingRows.push('<div class="rpe-row"><div class="rpe-circles"><span class="rpe-circle rpe-empty">–</span></div>' +
@@ -7430,6 +7484,7 @@ function buildMonitorHoyB(acwrData) {
   const athletes = getAthletes();
   const today = todayStr();
   const slots = daySlots(getSession(today));
+  const attMon = attendanceToday(today, slots);  // ausente/justificado no cuenta como pendiente
   const rpeToday = getDayRPE(today);
   const wellToday = getDayWellness(today);
   const byName = {}; (acwrData || []).forEach(function(x) { byName[x.name] = x; });
@@ -7448,8 +7503,11 @@ function buildMonitorHoyB(acwrData) {
     const acwrNum = ax ? (typeof ax.raw === 'number' ? ax.raw : (ax.raw && ax.raw.value)) : null;
     const w = wellToday[name] || st.todayW;
     const missing = [];
-    if (!w) missing.push('Check-in');
-    slots.forEach(function(s) { const e = normRPE(rpeToday[name]); if (!(e && e[s.slot])) missing.push('RPE ' + (SLOT_SHORT[s.slot] || s.slot)); });
+    const attM = attMon[name] || {};
+    const expected = slots.filter(function(s) { return rpeExpected(attM, s.slot); });
+    // Check-in: no se pide si ese día no entrena en ningún turno (todo ausente o justificado)
+    if (!w && (expected.length > 0 || !slots.length)) missing.push('Check-in');
+    expected.forEach(function(s) { const e = normRPE(rpeToday[name]); if (!(e && e[s.slot])) missing.push('RPE ' + (SLOT_SHORT[s.slot] || s.slot)); });
     let sev = 0, tag = rpe != null ? 'En rango' : 'Sin RPE';
     if (st.painNote) { sev = 2; tag = 'Dolor'; }
     else if (st.adjust) { sev = 2; tag = 'Ajustar hoy'; }
@@ -7602,12 +7660,16 @@ function buildCoachSquad() {
   const wellToday = getDayWellness(today);
   const rpeToday = getDayRPE(today);
   const slotsToday = daySlots(getSession(today));
+  // Lo que consta ausente o justificado en la lista no cuenta como pendiente (Físico = lista de la tarde).
+  const attAdh = attendanceToday(today, slotsToday);
   const adherence = athletes.map(function(name) {
     const w = wellToday[name] || null;
     const rpeEntry = normRPE(rpeToday[name]);
+    const att = attAdh[name] || {};
+    const expected = slotsToday.filter(function(s) { return rpeExpected(att, s.slot); });
     const missing = [];
-    if (!w) missing.push('Check-in');
-    slotsToday.forEach(function(s) {
+    if (!w && (expected.length > 0 || !slotsToday.length)) missing.push('Check-in');
+    expected.forEach(function(s) {
       if (!(rpeEntry && rpeEntry[s.slot])) missing.push('RPE ' + (SLOT_SHORT[s.slot] || s.slot));
     });
     return { name: name, missing: missing };
@@ -10314,6 +10376,28 @@ function buildAthleteRPE() {
     const painTxt = (S.rpePain && S.rpePain.length) ? 'Molestia: ' + S.rpePain.join(', ').toLowerCase() : '';
     const noteOut = [painTxt, (S.rpeNote || '').trim()].filter(Boolean).join(' · ').slice(0, 300);
     const btnLabel = submitBtn.textContent;
+    // Si consta ausente o justificado en la lista de ese turno (el Físico cuenta la de la tarde), se pregunta antes.
+    if (!submitBtn._attChecked) {
+      const sid = attSessionId(rpeDate, slotKey);
+      if (sid) {
+        submitBtn.disabled = true; submitBtn.textContent = 'Comprobando…';
+        dbAthleteId(S.athleteName).then(function(aid) {
+          return aid ? sbFetch('attendance?session_id=eq.' + sid + '&athlete_id=eq.' + aid + '&select=status') : null;
+        }).then(function(rows) {
+          submitBtn.disabled = false; submitBtn.textContent = btnLabel;
+          const stt = rows && rows[0] && rows[0].status;
+          if (ATT_BAD[stt]) {
+            const turno = slotKey === 'am' ? 'la sesi\u00f3n de la ma\u00f1ana' : 'la sesi\u00f3n de la tarde';
+            showConfirm('Constas como ' + ATT_BAD[stt] + ' en ' + turno,
+              '\u00bfSeguro que este RPE es de ' + (SLOT_LABEL[slotKey] || 'esta sesi\u00f3n').toLowerCase() + '? Si te has equivocado de turno, c\u00e1mbialo arriba antes de registrar.',
+              function() { submitBtn._attChecked = true; submitBtn.click(); },
+              { okText: 'S\u00ed, registrar', okSafe: true, cancelText: 'Revisar' });
+          } else { submitBtn._attChecked = true; submitBtn.click(); }
+        }).catch(function() { submitBtn.disabled = false; submitBtn.textContent = btnLabel; submitBtn._attChecked = true; submitBtn.click(); });
+        return;
+      }
+    }
+    submitBtn._attChecked = false;
     submitBtn.disabled = true; submitBtn.textContent = 'Guardando…';
     dbSaveRPE(rpeDate, slotKey, S.athleteName, S.rpeSelected, S.fatigueSelected, noteOut).then(function(res) {
       if (!res) {
