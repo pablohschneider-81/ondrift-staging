@@ -1991,62 +1991,6 @@
   .mx-row.ok .tag { background: #D1FAE5 !important; color: #047857 !important; }
   .mx-row.none .tag { background: rgba(15,23,42,0.06) !important; color: #334155 !important; }
 </style>
-<style id="acceso-50">
-  /* ---------- 5.0 · Acceso: logo pequeño arriba (el teclado no tapa el campo), pasos, lista de nombres y PIN con teclas ---------- */
-  .login-screen.login-sheet.acc { justify-content: flex-start; gap: 14px; padding-top: calc(10px + env(safe-area-inset-top, 0px)); }
-  .acc .login-logo { transform: none; margin-top: 6px; }
-  .acc .login-logo-ring { width: 96px; height: 96px; }
-  .acc .od3d { font-size: .96px; }
-  .acc .login-logo.sm .login-logo-ring { width: 58px; height: 58px; }
-  .acc .login-logo.sm .od3d { font-size: .58px; }
-  .acc .login-logo.sm .login-logo-caption { display: none; }
-  @media (max-height: 700px) { .acc .login-logo-ring { width: 80px; height: 80px; } .acc .od3d { font-size: .8px; } }
-  .acc > .seg-a, .acc > .login-card, .acc > .acc-top, .acc > .acc-foot { width: 100%; max-width: 460px; }
-  .acc > .seg-a { margin: 0; }
-  .acc-top { display: flex; align-items: center; justify-content: space-between; min-height: 36px; }
-  .acc-back { all: unset; cursor: pointer; width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; font-size: 1.3rem; color: #2C4A8A; background: rgba(255,255,255,.72); border: 1px solid rgba(44,74,138,.14); }
-  .acc-back:focus-visible { outline: 2px solid #2C4A8A; }
-  .acc-steps { display: flex; gap: 6px; }
-  .acc-steps i { width: 22px; height: 5px; border-radius: 3px; background: rgba(44,74,138,.18); }
-  .acc-steps i.on { background: #2C4A8A; }
-  .acc .login-card h2 { font-size: 1.45rem; font-weight: 800; letter-spacing: -.02em; }
-  .acc .login-sub { font-size: .9rem; line-height: 1.45; color: #51607a; margin: 4px 0 0; text-align: left; }
-  .acc input.acc-code.select-styled { margin-top: 16px; height: 60px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 1.6rem !important; font-weight: 800; letter-spacing: .38em; text-align: center !important; text-transform: uppercase; border: 2px solid #3B64B5 !important; border-radius: 16px !important; padding: 0 0 0 .38em !important; }
-  .acc input.acc-code.select-styled::placeholder { color: #b8c3d6; letter-spacing: .38em; }
-  .acc-hint { font-size: .78rem; color: #51607a; margin-top: 8px; }
-  .acc-team { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 14px; background: rgba(44,74,138,.07); margin-top: 12px; font-size: .86rem; color: #0f1b33; }
-  .acc-team b { font-weight: 700; letter-spacing: .04em; }
-  .acc-team button { all: unset; cursor: pointer; margin-left: auto; color: #2C4A8A; font-weight: 700; font-size: .82rem; }
-  .acc-search.select-styled { margin-top: 10px; }
-  .acc-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
-  .acc-row { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; gap: 12px; padding: 9px 12px; min-height: 54px; border-radius: 14px; background: #fff; border: 1px solid rgba(44,74,138,.14); font-weight: 600; font-size: .95rem; color: #0f1b33; }
-  .acc-row:active { background: #eef3fc; }
-  .acc-row:focus-visible { outline: 2px solid #2C4A8A; }
-  .acc-row .chev { margin-left: auto; color: #9aa6bb; font-size: 1.2rem; }
-  .acc-row.last { border-color: #3B64B5; }
-  .acc-row small { display: block; font-size: .7rem; font-weight: 600; color: #3B64B5; }
-  .acc-av { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-size: .8rem; font-weight: 800; color: #2C4A8A; background: #e3ebfa; }
-  .acc-empty { font-size: .85rem; color: #51607a; text-align: center; padding: 10px 0; }
-  .acc-who { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
-  .acc-who .acc-av { width: 64px; height: 64px; font-size: 1.35rem; }
-  .acc .acc-who h2 { text-align: center; margin: 4px 0 0; }
-  .acc .acc-who .login-sub { text-align: center; margin: 0; }
-  .acc .pin-dots { justify-content: center; margin: 20px 0 6px; gap: 14px; }
-  .acc .pin-dot { width: 14px; height: 14px; border: 2px solid #3B64B5; box-shadow: none; }
-  .acc .pin-dot.filled { background: #2C4A8A; border-color: #2C4A8A; box-shadow: none; }
-  .acc .pin-error { text-align: center; margin-top: 6px; min-height: 1.2em; font-size: .85rem; }
-  .acc-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
-  .acc-key { all: unset; box-sizing: border-box; cursor: pointer; height: 60px; border-radius: 16px; background: #fff; border: 1px solid rgba(44,74,138,.14); box-shadow: 0 3px 0 rgba(44,74,138,.10); display: grid; place-items: center; font-size: 1.5rem; font-weight: 700; color: #0f1b33; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
-  .acc-key:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(44,74,138,.10); background: #eef3fc; }
-  .acc-key.txt { background: transparent; border: none; box-shadow: none; font-size: .82rem; font-weight: 700; color: #2C4A8A; }
-  .acc-key[disabled] { opacity: .5; }
-  .acc-google { display: flex !important; align-items: center; justify-content: center; gap: 10px; }
-  .acc-pw { position: relative; margin-top: 12px; }
-  .acc-pw .select-styled { padding-right: 84px !important; margin: 0; width: 100% !important; }
-  .acc-pw button { all: unset; cursor: pointer; position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-size: .8rem; font-weight: 700; color: #2C4A8A; padding: 6px 4px; }
-  .acc-foot { text-align: center; font-size: .9rem; color: #51607a; }
-  .acc-foot button { all: unset; cursor: pointer; color: #2C4A8A; font-weight: 700; padding: 8px 4px; }
-</style>
 </head>
 <body>
 <!-- ============================================================ -->
@@ -4901,7 +4845,7 @@ function render() {
 // Selector Atleta | Entrenador del login en hoja inferior
 function buildRoleSegA(active) {
   const seg = document.createElement('div'); seg.className = 'seg-a'; seg.setAttribute('role', 'tablist');
-  [['athlete', 'Nadador'], ['coach', 'Entrenador']].forEach(function(o) {
+  [['athlete', 'Atleta'], ['coach', 'Entrenador']].forEach(function(o) {
     const b = document.createElement('button'); b.type = 'button';
     b.className = active === o[0] ? 'on' : ''; b.textContent = o[1];
     b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', active === o[0] ? 'true' : 'false');
@@ -4914,32 +4858,6 @@ function buildRoleSegA(active) {
     seg.appendChild(b);
   });
   return seg;
-}
-
-// 5.0 · Acceso: piezas comunes
-function accInitials(name) {
-  const p = String(name || '').trim().split(/\s+/).filter(Boolean);
-  return ((p[0] || '?')[0] + (p.length > 1 ? p[p.length - 1][0] : '')).toUpperCase();
-}
-function accTop(step, onBack) {
-  const top = document.createElement('div'); top.className = 'acc-top';
-  if (onBack) {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'acc-back';
-    b.setAttribute('aria-label', 'Volver'); b.textContent = '‹'; b.onclick = onBack;
-    top.appendChild(b);
-  } else top.appendChild(document.createElement('span'));
-  const st = document.createElement('div'); st.className = 'acc-steps';
-  st.setAttribute('aria-label', 'Paso ' + step + ' de 3');
-  for (let i = 1; i <= 3; i++) { const s = document.createElement('i'); if (i <= step) s.className = 'on'; st.appendChild(s); }
-  top.appendChild(st);
-  const sp = document.createElement('span'); sp.style.width = '36px'; top.appendChild(sp);
-  return top;
-}
-function accLogo(small) {
-  const logo = document.createElement('div');
-  logo.className = 'login-logo' + (small ? ' sm' : '');
-  logo.innerHTML = '<div class="login-logo-ring"><div class="ring-img od3d" role="img" aria-label="Ondrift">' + ONDRIFT_LOGO_3D_HTML + '</div></div><div class="login-logo-caption">Training Load Monitor</div>';
-  return logo;
 }
 
 function buildLogin() {
@@ -4993,39 +4911,34 @@ function buildLogin() {
     d.appendChild(wave);
   });
 
-  const hasCode = !!getTeamCode();
-  d.classList.add('acc');
-  d.appendChild(accTop(hasCode ? 2 : 1, hasCode ? function() { setTeamCode(null); DATA.athletes = []; S.teamCodeError = null; render(); } : null));
-  d.appendChild(accLogo(hasCode));
-  d.appendChild(buildRoleSegA('athlete'));
+  // Logo — imagen estática (fondo ya removido), tal cual, sin animar
+  const logo = document.createElement('div');
+  logo.className = 'login-logo';
+  logo.innerHTML = '<div class="login-logo-ring"><div class="ring-img od3d" role="img" aria-label="Ondrift">' + ONDRIFT_LOGO_3D_HTML + '</div></div><div class="login-logo-caption">Training Load Monitor</div>';
+  d.appendChild(logo);
 
   const card = document.createElement('div');
   card.className = 'login-card';
 
   // Paso 1: sin código de equipo no se muestran nombres.
-  if (!hasCode) {
+  if (!getTeamCode()) {
     const h2c = document.createElement('h2');
-    h2c.textContent = 'Entra en tu equipo';
+    h2c.textContent = 'Bienvenido';
     card.appendChild(h2c);
 
     const pc = document.createElement('p');
     pc.className = 'login-sub';
-    pc.textContent = 'Escribe el código que te ha dado tu entrenador. Solo hace falta la primera vez.';
+    pc.textContent = 'Pídele el código de equipo a tu entrenador. Solo hace falta la primera vez.';
     card.appendChild(pc);
+    card.appendChild(buildRoleSegA('athlete'));
 
     const inpCode = document.createElement('input');
-    inpCode.type = 'text'; inpCode.placeholder = '······';
-    inpCode.className = 'select-styled acc-code';
-    inpCode.setAttribute('aria-label', 'Código de equipo');
-    inpCode.autocapitalize = 'characters'; inpCode.autocorrect = 'off'; inpCode.spellcheck = false; inpCode.autocomplete = 'off';
-    inpCode.enterKeyHint = 'go';
+    inpCode.type = 'text'; inpCode.placeholder = 'Código de equipo';
+    inpCode.className = 'select-styled';
+    inpCode.autocapitalize = 'characters'; inpCode.autocorrect = 'off'; inpCode.spellcheck = false;
     inpCode.maxLength = 6;
-    inpCode.oninput = function() { const v = inpCode.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (v !== inpCode.value) inpCode.value = v; };
+    inpCode.style.cssText = 'text-transform:uppercase;letter-spacing:2px;text-align:center;font-weight:700;';
     card.appendChild(inpCode);
-
-    const hint = document.createElement('div'); hint.className = 'acc-hint';
-    hint.textContent = '6 letras o números. Las mayúsculas se ponen solas.';
-    card.appendChild(hint);
 
     if (S.teamCodeError) {
       const e = document.createElement('div');
@@ -5034,7 +4947,7 @@ function buildLogin() {
     }
 
     const goCode = document.createElement('button');
-    goCode.className = 'btn btn-primary'; goCode.textContent = 'Continuar'; goCode.style.marginTop = '16px';
+    goCode.className = 'btn btn-primary'; goCode.textContent = 'Continuar'; goCode.style.marginTop = '14px';
     const trySubmit = async () => {
       const v = (inpCode.value || '').trim().toUpperCase();
       if (v.length < 4) { S.teamCodeError = 'Escribe el código completo.'; render(); return; }
@@ -5053,73 +4966,53 @@ function buildLogin() {
     inpCode.onkeydown = (e) => { if (e.key === 'Enter') trySubmit(); };
     card.appendChild(goCode);
 
+
     d.appendChild(card);
     return d;
   }
 
-  // Paso 2: tocar tu nombre lleva directo al PIN (sin desplegable ni botón extra)
   const h2 = document.createElement('h2');
-  h2.textContent = '¿Quién eres?';
+  h2.textContent = 'Selecciona tu nombre';
   card.appendChild(h2);
+  const sub2 = document.createElement('p'); sub2.className = 'login-sub';
+  sub2.textContent = 'Elige tu nombre y después escribe tu PIN.';
+  card.appendChild(sub2);
+  card.appendChild(buildRoleSegA('athlete'));
 
-  const names = getAthletes();
-  const team = document.createElement('div'); team.className = 'acc-team';
-  const tb = document.createElement('b'); tb.textContent = 'Equipo ' + getTeamCode();
-  team.appendChild(tb);
-  team.appendChild(document.createTextNode('· ' + names.length + (names.length === 1 ? ' nadador' : ' nadadores')));
-  const chg = document.createElement('button'); chg.type = 'button'; chg.textContent = 'Cambiar';
-  chg.onclick = () => { setTeamCode(null); DATA.athletes = []; S.teamCodeError = null; render(); };
-  team.appendChild(chg);
-  card.appendChild(team);
+  const sel = document.createElement('select');
+  sel.className = 'select-styled';
+  const opt0 = document.createElement('option');
+  opt0.value = ''; opt0.textContent = '— Seleccionar atleta —';
+  sel.appendChild(opt0);
+  getAthletes().forEach(name => {
+    const o = document.createElement('option');
+    o.value = name; o.textContent = name; sel.appendChild(o);
+  });
+  if (S.rememberedAthlete && getAthletes().indexOf(S.rememberedAthlete.name) !== -1) sel.value = S.rememberedAthlete.name;
+  card.appendChild(sel);
 
-  const pick = (name) => {
-    const athlete = DATA.athletes.find(a => a.name === name);
+  const btnAth = document.createElement('button');
+  btnAth.className = 'btn btn-primary'; btnAth.textContent = 'Entrar como Atleta';
+  btnAth.style.marginTop = '14px';
+  btnAth.onclick = () => {
+    if (!sel.value) return;
+    const athlete = DATA.athletes.find(a => a.name === sel.value);
     if (!athlete) return;
     S.pendingAthleteId = athlete.id;
-    S.pendingAthleteName = name;
+    S.pendingAthleteName = sel.value;
     S.athletePinBuffer = '';
     S.athletePinError = '';
     S.role = 'athlete_pin';
     render();
   };
+  card.appendChild(btnAth);
 
-  // El último que entró en este móvil va el primero
-  const last = (S.rememberedAthlete && names.indexOf(S.rememberedAthlete.name) !== -1) ? S.rememberedAthlete.name : null;
-  const ordered = last ? [last].concat(names.filter(n => n !== last)) : names;
 
-  let search = null;
-  if (names.length >= 10) {
-    search = document.createElement('input');
-    search.type = 'search'; search.className = 'select-styled acc-search';
-    search.placeholder = 'Busca tu nombre'; search.setAttribute('aria-label', 'Busca tu nombre');
-    search.autocomplete = 'off'; search.enterKeyHint = 'search';
-    card.appendChild(search);
-  }
-
-  const list = document.createElement('div'); list.className = 'acc-list';
-  const rows = ordered.map(name => {
-    const r = document.createElement('button'); r.type = 'button';
-    r.className = 'acc-row' + (name === last ? ' last' : '');
-    const av = document.createElement('span'); av.className = 'acc-av'; av.textContent = accInitials(name);
-    const nm = document.createElement('span'); nm.textContent = name;
-    if (name === last) { const sm = document.createElement('small'); sm.textContent = 'Último en este móvil'; nm.appendChild(sm); }
-    const ch = document.createElement('span'); ch.className = 'chev'; ch.textContent = '›';
-    r.append(av, nm, ch);
-    r.onclick = () => pick(name);
-    r._key = name.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-    list.appendChild(r);
-    return r;
-  });
-  const empty = document.createElement('div'); empty.className = 'acc-empty'; empty.style.display = 'none';
-  empty.textContent = 'No aparece nadie con ese nombre. Si no estás en la lista, díselo a tu entrenador.';
-  list.appendChild(empty);
-  if (search) search.oninput = () => {
-    const q = search.value.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
-    let n = 0;
-    rows.forEach(r => { const ok = !q || r._key.indexOf(q) !== -1; r.style.display = ok ? '' : 'none'; if (ok) n++; });
-    empty.style.display = n ? 'none' : '';
-  };
-  card.appendChild(list);
+  const chg = document.createElement('button');
+  chg.textContent = 'Cambiar de equipo';
+  chg.style.cssText = 'display:block;margin:12px auto 0;background:none;border:none;color:var(--text2);font-size:0.75rem;text-decoration:underline;cursor:pointer;';
+  chg.onclick = () => { setTeamCode(null); DATA.athletes = []; S.teamCodeError = null; render(); };
+  card.appendChild(chg);
 
   d.appendChild(card);
   return d;
@@ -5240,9 +5133,10 @@ function buildPin() {
   backBtn.onclick = () => { S.role = null; S.pinError = false; S.pinMode = 'login'; S.signupError = null; render(); };
   d.appendChild(backBtn);
 
-  d.classList.add('acc');
-  d.appendChild(accLogo(false));
-  d.appendChild(buildRoleSegA('coach'));
+  const topLogo = document.createElement('div');
+  topLogo.className = 'login-logo sm';
+  topLogo.innerHTML = '<div class="login-logo-ring"><div class="ring-img od3d" role="img" aria-label="Ondrift">' + ONDRIFT_LOGO_3D_HTML + '</div></div><div class="login-logo-caption">Training Load Monitor</div>';
+  d.appendChild(topLogo);
 
   const card = document.createElement('div');
   card.className = 'login-card';
@@ -5262,13 +5156,14 @@ function buildPin() {
   card.appendChild(iconWrap);
 
   const h2 = document.createElement('h2');
-  h2.textContent = isSignup ? 'Crea tu cuenta' : 'Hola de nuevo';
+  h2.textContent = isSignup ? 'Crear cuenta de entrenador' : 'Acceso Entrenador';
   card.appendChild(h2);
+  card.appendChild(buildRoleSegA('coach'));
 
   if (isSignup) {
     const googleBtn = document.createElement('button');
     googleBtn.type = 'button';
-    googleBtn.className = 'btn btn-secondary acc-google';
+    googleBtn.className = 'btn btn-secondary';
     googleBtn.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:10px;margin-top:14px;box-shadow:0 14px 30px rgba(60,110,160,0.32), inset 0 1.5px 0 rgba(255,255,255,0.95), inset 0 -10px 14px rgba(120,170,210,0.18);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;';
     googleBtn.innerHTML =
       '<svg width="18" height="18" viewBox="0 0 48 48" style="flex-shrink:0;">' +
@@ -5304,16 +5199,7 @@ function buildPin() {
   pass.style.cssText = glassBg + 'margin-top:14px;';
   // Al crear cuenta, un error del formulario no debe vaciar las contraseñas (solo en memoria, nunca se guardan)
   if (isSignup) { pass.value = SIGNUP_MEM.p1; pass.oninput = function() { SIGNUP_MEM.p1 = pass.value; }; }
-  const pwWrap = document.createElement('div'); pwWrap.className = 'acc-pw';
-  pass.style.marginTop = '0';
-  const pwShow = document.createElement('button'); pwShow.type = 'button'; pwShow.textContent = 'Mostrar';
-  pwShow.onclick = function() {
-    const show = pass.type === 'password';
-    pass.type = show ? 'text' : 'password'; if (pass2) pass2.type = pass.type;
-    pwShow.textContent = show ? 'Ocultar' : 'Mostrar';
-  };
-  pwWrap.append(pass, pwShow);
-  card.appendChild(pwWrap);
+  card.appendChild(pass);
 
   let pass2 = null;
   if (isSignup) {
@@ -5466,19 +5352,17 @@ function buildPin() {
     card.appendChild(forgot);
   }
 
-  const foot = document.createElement('div'); foot.className = 'acc-foot';
-  foot.appendChild(document.createTextNode(isSignup ? '\u00bfYa tienes cuenta? ' : '\u00bfEres nuevo? '));
   const toggle = document.createElement('button');
-  toggle.type = 'button';
-  toggle.textContent = isSignup ? 'Entrar' : 'Crear cuenta de entrenador';
+  toggle.className = 'btn btn-secondary';
+  toggle.style.marginTop = '10px';
+  toggle.textContent = isSignup ? 'Ya tengo cuenta' : '\u00bfEres nuevo? Crear cuenta';
   toggle.onclick = () => {
     if (isSignup) signupStep('ya_tengo_cuenta');
     else if (!SIGNUP_FUNNEL.active) { SIGNUP_FUNNEL.active = true; SIGNUP_FUNNEL.done = false; SIGNUP_FUNNEL.step = 'sin_tocar'; SIGNUP_FUNNEL.plan = getPendingPlan() || 'prueba'; track('signup_from_app', { plan: SIGNUP_FUNNEL.plan }); }
     S.pinMode = isSignup ? 'login' : 'signup'; S.pinError = false; S.signupError = null; render(); };
-  foot.appendChild(toggle);
+  card.appendChild(toggle);
 
   d.appendChild(card);
-  d.appendChild(foot);
   if (S.showForgotPassword) d.appendChild(buildForgotPasswordModal());
   return d;
 }
@@ -5605,50 +5489,40 @@ function buildResetPasswordScreen() {
 // ============================================================
 function buildAthletePin() {
   const d = document.createElement('div');
-  d.className = 'login-screen login-sheet acc no-anim';
-  const goBack = () => { S.role = null; S.pendingAthleteId = null; S.pendingAthleteName = null; S.athletePinBuffer = ''; S.athletePinError = ''; render(); };
-  d.appendChild(accTop(3, goBack));
-
-  const card = document.createElement('div');
-  card.className = 'login-card';
-  card.style.marginTop = '10px';
-  const name = S.pendingAthleteName || '';
-  const who = document.createElement('div'); who.className = 'acc-who';
-  const av = document.createElement('div'); av.className = 'acc-av'; av.textContent = accInitials(name);
+  const pin = document.createElement('div');
+  pin.className = 'pin-screen';
   const title = document.createElement('h2');
-  title.textContent = 'Hola, ' + (name ? name.split(' ')[0] : '');
-  const sub = document.createElement('p'); sub.className = 'login-sub'; sub.textContent = 'Escribe tu PIN de 6 cifras';
-  who.append(av, title, sub);
-  card.appendChild(who);
+  title.textContent = 'PIN de ' + (S.pendingAthleteName ? S.pendingAthleteName.split(' ')[0] : '');
+  title.style.fontSize = '1.2rem';
+  pin.appendChild(title);
 
   const dots = document.createElement('div');
   dots.className = 'pin-dots';
-  dots.setAttribute('aria-label', S.athletePinBuffer.length + ' de 6 cifras');
   for (let i = 0; i < 6; i++) {
     const dot = document.createElement('div');
     dot.className = 'pin-dot' + (i < S.athletePinBuffer.length ? ' filled' : '');
     dots.appendChild(dot);
   }
-  card.appendChild(dots);
+  pin.appendChild(dots);
 
-  const msg = document.createElement('div');
-  msg.className = 'pin-error'; msg.setAttribute('role', 'status');
-  if (S.athletePinBusy) { msg.style.color = 'var(--text2)'; msg.textContent = 'Comprobando…'; }
-  else if (S.athletePinError) msg.textContent = S.athletePinError;
-  card.appendChild(msg);
+  if (S.athletePinError) {
+    const err = document.createElement('div');
+    err.className = 'pin-error'; err.textContent = S.athletePinError;
+    pin.appendChild(err);
+  }
+  if (S.athletePinBusy) {
+    const busy = document.createElement('div');
+    busy.className = 'pin-error'; busy.style.color = 'var(--text2)'; busy.textContent = 'Verificando…';
+    pin.appendChild(busy);
+  }
 
   const grid = document.createElement('div');
-  grid.className = 'acc-pad';
-  const keys = ['1','2','3','4','5','6','7','8','9','?','0','⌫'];
+  grid.className = 'pin-grid';
+  const keys = ['1','2','3','4','5','6','7','8','9','⌫','0','✓'];
   keys.forEach(k => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'acc-key' + (k === '?' ? ' txt' : '');
-    btn.textContent = k === '?' ? '¿Sin PIN?' : k;
-    if (k === '⌫') btn.setAttribute('aria-label', 'Borrar');
-    if (S.athletePinBusy && k !== '?') btn.disabled = true;
+    const btn = document.createElement('div');
+    btn.className = 'pin-btn'; btn.textContent = k;
     btn.onclick = () => {
-      if (k === '?') { showToast('El PIN te lo da tu entrenador: lo genera en Escuadra, junto a tu nombre.'); return; }
       if (S.athletePinBusy) return;
       const trySubmit = () => {
         S.athletePinBusy = true; S.athletePinError = ''; render();
@@ -5690,17 +5564,25 @@ function buildAthletePin() {
           });
       };
       if (k === '⌫') { S.athletePinBuffer = S.athletePinBuffer.slice(0,-1); S.athletePinError = ''; render(); }
-      else if (S.athletePinBuffer.length < 6) {
+      else if (k === '✓') {
+        if (S.athletePinBuffer.length === 6) trySubmit();
+      } else if (S.athletePinBuffer.length < 6) {
         S.athletePinBuffer += k;
-        // Entra solo al poner la 6.ª cifra
         if (S.athletePinBuffer.length === 6) trySubmit();
         else render();
       }
     };
     grid.appendChild(btn);
   });
-  card.appendChild(grid);
-  d.appendChild(card);
+  pin.appendChild(grid);
+  d.appendChild(pin);
+
+  const backBtn = document.createElement('button');
+  backBtn.className = 'btn-exit';
+  backBtn.textContent = '← Volver';
+  backBtn.style.cssText = 'margin:20px 16px 0;display:block;';
+  backBtn.onclick = () => { S.role = null; S.pendingAthleteId = null; S.pendingAthleteName = null; render(); };
+  d.insertBefore(backBtn, pin);
   return d;
 }
 
