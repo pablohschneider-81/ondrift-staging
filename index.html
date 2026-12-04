@@ -10254,14 +10254,7 @@ function buildAthleteInicio() {
   }
 
 
-  const mDisp = weekM>=1000?(weekM/1000).toFixed(1)+'<span style="font-size:0.72rem;color:#475569;margin-left:3px">km</span>':weekM+'<span style="font-size:0.72rem;color:#475569;margin-left:3px">m</span>';
-  grid.appendChild(gc('Metros sem.', '<div style="font-size:1.75rem;font-weight:800;color:#1a2a3a;line-height:1">'+mDisp+'</div>', 'rgba(30,132,73,0.6)'));
-
-  grid.appendChild(gc('Sesiones', '<div style="font-size:1.75rem;font-weight:800;color:#1a2a3a;line-height:1">'+wkSess+'<span style="font-size:0.72rem;color:#475569;margin-left:3px">esta sem.</span></div>', 'rgba(200,146,10,0.6)'));
-
-  // «RPE últimas 5» fuera: repetía los últimos puntos de la gráfica «Últimas sesiones · RPE»
-
-  d.appendChild(grid);
+  // «Metros sem.» y «Sesiones» fuera: los metros de hoy van en el anillo y la semana en «Esta semana»
 
   // ── GRÁFICO RPE ──
   if (hist.length > 1) {
