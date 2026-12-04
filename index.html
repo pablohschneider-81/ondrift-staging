@@ -1949,6 +1949,16 @@
   .rpe-cwrap.rpe-bad .rpe-circle { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #e5484d; }
   .rpe-cwrap.rpe-bad .rpe-slot { color: #BE123C; }
   .rpe-warn { color: #BE123C !important; font-weight: 600 !important; white-space: normal !important; display: block; }
+
+  /* Inicio del nadador: leyenda del anillo por bloques */
+  .hx-legend { display: grid; gap: 8px; margin: 12px 2px 4px; }
+  .hx-legend .lg { display: grid; grid-template-columns: 12px 1fr auto; align-items: center; gap: 10px; }
+  .hx-legend .lg i { width: 10px; height: 10px; border-radius: 50%; }
+  .hx-legend .lg b { display: block; font-size: 0.86rem; font-weight: 700; color: #0F172A; }
+  .hx-legend .lg small { display: block; font-size: 0.74rem; color: #475569; font-weight: 600; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hx-legend .lg span { min-width: 0; }
+  .hx-in em.fondo { color: #92400E !important; font-weight: 700 !important; margin-top: 2px; }
+  .hx-legend .lg em { font-style: normal; font-size: 0.86rem; font-weight: 800; color: #0F172A; font-variant-numeric: tabular-nums; }
 </style>
 </head>
 <body>
@@ -9909,6 +9919,50 @@ const ICO_B = {
   bolt: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg>',
   calm: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="5" r="2"/><path d="M12 8v5M7 21l5-8 5 8M5 12h14"/></svg>'
 };
+// Asistencia del nadador (mes en curso y total), arriba en Inicio
+function buildAttendanceCardB() {
+  if (!DATA.attendanceSum) {
+    dbGetAttendanceSummary().then(function(map) { DATA.attendanceSum = map; render(); });
+    return null;
+  } else {
+    const att = DATA.attendanceSum[S.athleteName] || {};
+    const attColOf = function(p) { return p == null ? '#475569' : p >= 85 ? '#1e8449' : p >= 70 ? '#c0621a' : '#c0392b'; };
+    const attBlock = function(lbl, p, n, extra) {
+      return '<div style="flex:1;' + (extra || '') + '"><div style="font-size:0.62rem;font-weight:800;letter-spacing:1.5px;color:#475569;text-transform:uppercase;margin-bottom:4px">' + lbl + '</div>' +
+        '<div style="font-size:1.6rem;font-weight:900;color:' + attColOf(p) + '">' + (p == null ? '—' : Math.round(p) + '%') + '</div>' +
+        '<div style="font-size:0.62rem;color:#475569;font-weight:600;margin-top:1px">' + (n ? n + (n === 1 ? ' sesión' : ' sesiones') : 'sin sesiones') + '</div></div>';
+    };
+    const attCard = document.createElement('div');
+    attCard.style.cssText = 'display:flex;gap:16px;background:rgba(255,255,255,0.55);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,0.8);border-radius:14px;padding:14px 16px;margin-bottom:14px;box-shadow:0 2px 12px rgba(100,140,180,0.12)';
+    attCard.innerHTML = attBlock('Asistencia · mes', att.pct_month, att.n_month) +
+      attBlock('Asistencia · total', att.pct_total, att.n_total, 'border-left:1px solid rgba(100,140,180,0.2);padding-left:16px;');
+    return attCard;
+  }
+
+  return null;
+}
+// Bloques de una sesión de natación con su color (mismos colores que Historial y Crear sesión)
+function sessionBlocksB(sess) {
+  const defs = [['Calentamiento', sess.warmUp, '#10B981'], ['Pre-set', sess.preSet, '#14B8A6'], ['Principal', sess.mainSet, '#2563EB'],
+    ['Principal (fondo)', sess.mainSetFondo, '#D97706'], ['Vuelta a la calma', sess.coolDown, '#34D399']];
+  return defs.filter(function(b) { return b[1] && String(b[1]).trim(); }).map(function(b) {
+    // La primera línea suele ser el grupo («Absoluto:», «Junior:»): se salta para enseñar la serie
+    const body = String(b[1]).split('\n').filter(function(l) { return !/^\s*[^\d{}]{1,30}:\s*$/.test(l); }).join('\n');
+    return { name: b[0], col: b[2], m: parseMeters(b[1]) || 0, first: heroBlockSummary(body) || body.split('\n')[0] || '' };
+  });
+}
+// Anillo repartido en tramos según los metros de cada bloque, con una pequeña separación entre tramos
+function blockRingSvgB(size, r, w, blocks) {
+  const C = 2 * Math.PI * r, tot = blocks.reduce(function(a, b) { return a + b.m; }, 0) || 1, gap = blocks.filter(function(b) { return b.m > 0; }).length > 1 ? 3 : 0;
+  let off = 0, segs = '';
+  blocks.forEach(function(b) {
+    if (!(b.m > 0)) return;
+    const len = Math.max(0, b.m / tot * C - gap);
+    segs += '<circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="' + b.col + '" stroke-width="' + w + '" stroke-dasharray="' + len.toFixed(1) + ' ' + (C - len).toFixed(1) + '" stroke-dashoffset="' + (-off).toFixed(1) + '"/>';
+    off += b.m / tot * C;
+  });
+  return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + ' ' + size + '" aria-hidden="true"><circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="rgba(15,23,42,.06)" stroke-width="' + w + '"/><g transform="rotate(-90 ' + size / 2 + ' ' + size / 2 + ')">' + segs + '</g></svg>';
+}
 function buildTodayRingB() {
   const today = todayStr();
   const slots = daySlots(getSession(today));
@@ -9924,27 +9978,25 @@ function buildTodayRingB() {
     if (idx < 0) idx = 0;
     s = slots[idx]; sess = s.sess || {};
     meters = totalMeters(sess);
-    const weekM = weekPlannedMetersB();
-    frac = meters > 0 && weekM > 0 ? meters / weekM : 0;
     const eyebrow = 'Sesión de hoy' + (s.label ? ' · ' + s.label : '') + (slots.length > 1 ? ' (' + (idx + 1) + '/' + slots.length + ')' : '');
     html += '<div class="hero-top"><span class="hx-eye"><i></i>' + escapeHtml(eyebrow) + '</span>' +
       (sess.phase ? '<span class="hero-chip">' + escapeHtml(sess.phase) + '</span>' : '') + '</div>';
-    const sub = [sess.title ? escapeHtml(sess.title) : '', sess.duration ? sess.duration + ' min planificados' : ''].filter(Boolean).join(' · ');
+    const sub = [sess.title ? escapeHtml(sess.title) : '', sess.duration ? sess.duration + ' min' : ''].filter(Boolean).join(' · ');
+    // El anillo es la sesión de hoy: cada bloque es un tramo con su color (los mismos que en Historial y Sesión)
+    const blocks = sessionBlocksB(sess);
+    const vb = volumeBreakdown(sess);
+    const both = !!(vb && vb.hasGrupo && vb.hasFondo);
+    // Cada nadador hace un recorrido u otro: el anillo es el de grupo (o el de fondo si solo hay fondo)
+    const ringBlocks = both ? blocks.filter(function(b) { return b.name !== 'Principal (fondo)'; }) : blocks;
+    if (vb) meters = (vb.hasGrupo || !vb.hasFondo) ? vb.grupo : vb.fondo;
     const center = meters > 0
-      ? '<b>' + fmtMilesA(meters) + '<span class="u">m</span></b><em>' + sub + '</em>'
-      : '<b style="font-size:1.5rem;max-width:150px">' + escapeHtml(sess.title || sess.phase || 'Sesión') + '</b>' + (sess.duration ? '<em>' + sess.duration + ' min planificados</em>' : '');
-    html += '<div class="hx-ring" style="--glow:' + (0.35 + frac * 0.6).toFixed(2) + '"><div class="disc"></div>' + ringSvgB(200, 86, 14, meters > 0 ? Math.max(frac, 0.04) : 0, 'hxg') + '<div class="hx-in">' + center + '</div></div>';
-    if (meters > 0 && frac > 0) {
-      html += '<div class="hx-pill"><span class="ck">' + ICO_B.check + '</span>' + Math.round(frac * 100) + '% de tu volumen semanal</div>';
-      // Regla: de 0 al volumen de la sesión más larga de la semana, con la de hoy marcada
-      const t = todayStr(), dow = (dateObj(t).getDay() + 6) % 7;
-      let maxM = meters;
-      for (let i = 0; i < 7; i++) daySlots(getSession(dateOffsetA(t, i - dow))).forEach(function(sl) { if (sl.sess && sl.sess.phase !== 'Fuerza') maxM = Math.max(maxM, totalMeters(sl.sess)); });
-      const top = Math.max(1000, Math.ceil(maxM / 1000) * 1000);
-      const pos = Math.min(100, meters / top * 100);
-      let ticks = ''; for (let i = 0; i <= 12; i++) ticks += '<i style="left:' + (i / 12 * 100).toFixed(2) + '%"' + (i % 3 === 0 ? ' class="lg"' : '') + '></i>';
-      html += '<div class="hx-rule"><div class="tk">' + ticks + '<b style="left:' + pos.toFixed(1) + '%"></b></div>' +
-        '<div class="lb"><span>0 m</span><span class="hoy" style="left:' + pos.toFixed(1) + '%">' + fmtMilesA(meters) + ' m hoy</span><span>' + fmtMilesA(top) + ' m</span></div></div>';
+      ? '<b>' + fmtMilesA(meters) + '<span class="u">m</span></b><em>' + sub + '</em>' + (both ? '<em class="fondo">Fondo: ' + fmtMilesA(vb.fondo) + ' m</em>' : '')
+      : '<b style="font-size:1.5rem;max-width:150px">' + escapeHtml(sess.title || sess.phase || 'Sesión') + '</b>' + (sess.duration ? '<em>' + sess.duration + ' min</em>' : '');
+    html += '<div class="hx-ring" style="--glow:.55"><div class="disc"></div>' + (meters > 0 ? blockRingSvgB(200, 86, 14, ringBlocks) : ringSvgB(200, 86, 14, 0, 'hxg')) + '<div class="hx-in">' + center + '</div></div>';
+    if (blocks.length) {
+      html += '<div class="hx-legend">' + blocks.map(function(b) {
+        return '<div class="lg"><i style="background:' + b.col + '"></i><span><b>' + b.name + '</b>' + (b.first ? '<small>' + escapeHtml(b.first) + '</small>' : '') + '</span>' + (b.m > 0 ? '<em>' + fmtMilesA(b.m) + ' m</em>' : '') + '</div>';
+      }).join('') + '</div>';
     }
   }
   // ACWR dentro de la misma tarjeta, en lenguaje del atleta
@@ -10068,7 +10120,8 @@ function buildAthleteInicio() {
   const tmCard = buildTeamMessageCard(); if (tmCard) d.appendChild(tmCard);
   // Rediseño B: anillo de metros de hoy, carga en lenguaje del atleta y lista "Hoy" (check-in + RPE, sin duplicar)
   d.appendChild(buildTodayRingB());
-  const serB = buildSeriesB(); if (serB) d.appendChild(serB);
+  // La asistencia va arriba: es de lo que más mira el nadador (y su entrenador)
+  const attTop = buildAttendanceCardB(); if (attTop) d.appendChild(attTop);
   d.appendChild(buildWeekStripA());
   d.appendChild(buildHoyListB());
   const wc = buildWellnessCheckin(); wc.id = 'hx-checkin'; d.appendChild(wc);
@@ -10171,24 +10224,6 @@ function buildAthleteInicio() {
   const pctAngle = acwr !== null ? Math.min(acwr / 2.0, 1) * 340 - 90 : -90;
 
   // Rediseño B: el anillo grande de ACWR pasa a la fila compacta buildLoadRowB() de arriba
-
-  // ── ASISTENCIA (mes en curso y total) ──
-  if (!DATA.attendanceSum) {
-    dbGetAttendanceSummary().then(function(map) { DATA.attendanceSum = map; render(); });
-  } else {
-    const att = DATA.attendanceSum[S.athleteName] || {};
-    const attColOf = function(p) { return p == null ? '#475569' : p >= 85 ? '#1e8449' : p >= 70 ? '#c0621a' : '#c0392b'; };
-    const attBlock = function(lbl, p, n, extra) {
-      return '<div style="flex:1;' + (extra || '') + '"><div style="font-size:0.62rem;font-weight:800;letter-spacing:1.5px;color:#475569;text-transform:uppercase;margin-bottom:4px">' + lbl + '</div>' +
-        '<div style="font-size:1.6rem;font-weight:900;color:' + attColOf(p) + '">' + (p == null ? '—' : Math.round(p) + '%') + '</div>' +
-        '<div style="font-size:0.62rem;color:#475569;font-weight:600;margin-top:1px">' + (n ? n + (n === 1 ? ' sesión' : ' sesiones') : 'sin sesiones') + '</div></div>';
-    };
-    const attCard = document.createElement('div');
-    attCard.style.cssText = 'display:flex;gap:16px;background:rgba(255,255,255,0.55);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,0.8);border-radius:14px;padding:14px 16px;margin-bottom:14px;box-shadow:0 2px 12px rgba(100,140,180,0.12)';
-    attCard.innerHTML = attBlock('Asistencia · mes', att.pct_month, att.n_month) +
-      attBlock('Asistencia · total', att.pct_total, att.n_total, 'border-left:1px solid rgba(100,140,180,0.2);padding-left:16px;');
-    d.appendChild(attCard);
-  }
 
   // ── 4 CARDS GLASS ──
   const grid = document.createElement('div');
