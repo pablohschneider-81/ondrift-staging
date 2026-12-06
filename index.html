@@ -1261,6 +1261,28 @@
   .acwr-c .more { display: none; font-size: 0.62rem; color: var(--text2); border-top: 1px solid var(--line); margin-top: 6px; padding-top: 5px; line-height: 1.45; }
   .acwr-c.open .more { display: block; }
   @media (max-width: 360px) { .acwr-c .rw { font-size: 0.64rem; } .acwr-c .v { font-size: 1.25rem; } }
+  .acwr-tb { padding: 12px 12px 6px !important; margin-bottom: 12px; }
+  .acwr-dist { display: flex; gap: 2px; height: 10px; border-radius: 99px; overflow: hidden; }
+  .acwr-dl { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 7px 0 10px; font-size: 0.72rem; color: var(--text2); font-weight: 600; }
+  .acwr-dl i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; vertical-align: 0; }
+  .acwr-dl b { color: var(--text); }
+  .acwr-th, .acwr-row { display: grid; grid-template-columns: minmax(0, 1fr) 64px 44px 28px 34px 38px; align-items: center; column-gap: 5px; }
+  .acwr-th { font-size: 0.58rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text3); padding-bottom: 5px; border-bottom: 1px solid var(--line); }
+  .acwr-th span:nth-child(n+3) { text-align: right; }
+  .acwr-row { padding: 7px 0; border-bottom: 1px solid rgba(15,23,42,0.06); cursor: pointer; font-size: 0.8rem; }
+  .acwr-row:last-child { border-bottom: 0; }
+  .acwr-row:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-radius: 6px; }
+  .acwr-row .nm { font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .acwr-row .zb { position: relative; height: 6px; border-radius: 99px;
+    background: linear-gradient(90deg, rgba(10,132,255,0.3) 0 40%, rgba(15,157,88,0.32) 40% 65%, rgba(217,119,6,0.38) 65% 75%, rgba(229,72,77,0.38) 75%); }
+  .acwr-row .zb.cal { opacity: 0.45; }
+  .acwr-row .zb i { position: absolute; top: -3px; width: 12px; height: 12px; border-radius: 50%; transform: translateX(-50%); box-shadow: 0 0 0 2px #fff, 0 2px 4px rgba(15,23,42,0.25); }
+  .acwr-row .v { text-align: right; font-weight: 800; font-size: 0.92rem; font-variant-numeric: tabular-nums; }
+  .acwr-row .v small { font-size: 0.66rem; }
+  .acwr-row .c { display: flex; align-items: center; justify-content: flex-end; gap: 3px; color: var(--text); font-weight: 700; font-variant-numeric: tabular-nums; font-size: 0.76rem; }
+  .acwr-row .c::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--dc, transparent); flex: none; }
+  .acwr-row .more { grid-column: 1 / -1; display: none; font-size: 0.7rem; color: var(--text2); line-height: 1.45; margin-top: 6px; padding: 6px 8px; border-radius: 8px; background: rgba(255,255,255,0.6); }
+  .acwr-row.open .more { display: block; }
 </style>
 <style id="bienestar-hoy">
   /* ---------- Bienestar hoy ---------- */
@@ -5971,7 +5993,8 @@ const CHANGELOG = [
     + '<li>Junto a la media de cada día ves el <b>objetivo</b> que pusiste (obj X).</li>'
     + '<li><b>Escuadra</b>: la etiqueta de cada nadador va con el color de su nivel. <b>Dolor</b> sale en rojo.</li>'
     + '<li>Tus nadadores tienen un <b>Inicio</b> y un <b>Mi RPE</b> nuevos: ahora el objetivo no lo ven hasta después de guardar, para que no influya en el RPE que eligen.</li>'
-    + '<li><b>Historial › Fuerza</b>, en hoja de sala: una fila por nadador con el <b>1RM</b> de cada ejercicio (media de las 2 mejores series de las últimas 4 semanas) y el <b>sugerido</b> debajo, redondeado a lo que se puede cargar. Toca un nadador para ver su última serie y su peso corporal (ya no sale a la vista de todos).</li></ul>' },
+    + '<li><b>Historial › Fuerza</b>, en hoja de sala: una fila por nadador con el <b>1RM</b> de cada ejercicio (media de las 2 mejores series de las últimas 4 semanas) y el <b>sugerido</b> debajo, redondeado a lo que se puede cargar. Toca un nadador para ver su última serie y su peso corporal (ya no sale a la vista de todos).</li>'
+    + '<li><b>Escuadra › ACWR por atleta</b>: una tabla con una fila por nadador (zona, ACWR, RPE, monotonía y asistencia del mes) y arriba el reparto del equipo por zonas. Toca una fila para ver el detalle.</li></ul>' },
   { v: 40, date: '2026-12-04', role: 'athlete', text: '<div class="nt">Ondrift 5.0 · Tu Inicio y Mi RPE, nuevos</div><ul>'
     + '<li><b>Inicio</b>: el anillo es tu <b>sesión de hoy</b>, con un tramo por bloque en su color y la serie debajo. Si tienes fondo, sus metros salen aparte.</li>'
     + '<li>Si te falta el <b>check-in</b>, va lo primero. Tu <b>asistencia</b> está justo debajo de la sesión.</li>'
@@ -8175,7 +8198,16 @@ function buildCoachSquad() {
   };
   const attColOf = function(p) { return p == null ? '#7d93a8' : p >= 85 ? '#0f9d58' : p >= 70 ? '#d97706' : '#e5484d'; };
   const attStrOf = function(p) { return p == null ? '—' : Math.round(p) + '%'; };
-  const cards = document.createElement('div'); cards.className = 'acwr-g3';
+  // 5.0: tabla compacta (una fila por atleta) en vez de la grilla de fichas: 24 atletas ≈ 1 pantalla
+  const cards = document.createElement('div'); cards.className = 'card acwr-tb';
+  const zc = { 'Subcarga': 0, 'Óptimo': 0, 'Atención': 0, 'Riesgo': 0, 'Calibrando': 0 };
+  acwrData.forEach(function(x) { const k = x.info.calibrating ? 'Calibrando' : x.info.label; if (k in zc) zc[k]++; });
+  const tot = acwrData.length || 1;
+  cards.innerHTML = '<div class="acwr-dist" role="img" aria-label="Reparto del equipo por zona de ACWR">' + ['Subcarga', 'Óptimo', 'Atención', 'Riesgo', 'Calibrando'].filter(function(k) { return zc[k]; }).map(function(k) {
+      return '<span style="flex:' + zc[k] + ';background:' + (k === 'Calibrando' ? '#cbd5e1' : ({ 'Riesgo': '#e5484d', 'Atención': '#d97706', 'Óptimo': '#0f9d58', 'Subcarga': '#0a84ff' })[k]) + '" title="' + k + ': ' + zc[k] + '"></span>'; }).join('') + '</div>'
+    + '<div class="acwr-dl">' + ['Riesgo', 'Atención', 'Óptimo', 'Subcarga', 'Calibrando'].filter(function(k) { return zc[k]; }).map(function(k) {
+      return '<span><i style="background:' + (k === 'Calibrando' ? '#cbd5e1' : ({ 'Riesgo': '#e5484d', 'Atención': '#d97706', 'Óptimo': '#0f9d58', 'Subcarga': '#0a84ff' })[k]) + '"></i>' + (k === 'Calibrando' ? 'Provisional' : k) + ' <b>' + zc[k] + '</b></span>'; }).join('') + '</div>'
+    + '<div class="acwr-th"><span>Atleta</span><span>Zona</span><span>ACWR</span><span>RPE</span><span>Mono</span><span>Mes</span></div>';
   // Semáforo de cada dato: verde bien, naranja atención, rojo mal
   const okW = '#0f9d58', midW = '#d97706', badW = '#e5484d';
   const rpeDot = function(v) { return v == null ? null : v <= 5 ? okW : v <= 8 ? midW : badW; };
@@ -8203,20 +8235,19 @@ function buildCoachSquad() {
     if (est) extra.push('≈ incluye una sesión estimada en 80 min');
 
     const card = document.createElement('div');
-    card.className = 'card acwr-c' + (S.acwrOpen[x.name] ? ' open' : '');
+    card.className = 'acwr-row' + (S.acwrOpen[x.name] ? ' open' : '');
     card.tabIndex = 0;
     card.setAttribute('role', 'button');
     card.setAttribute('aria-expanded', S.acwrOpen[x.name] ? 'true' : 'false');
+    const cell = function(val, dot) { return '<span class="c"' + (dot ? ' style="--dc:' + dot + '"' : '') + '>' + val + '</span>'; };
     card.innerHTML =
-      '<div class="nm">' + escapeHtml(shortAthleteName(x.name)) + '</div>' +
-      '<div class="v" style="color:' + ink + '">' + Number(num).toFixed(2) + (isCal ? '<small>*</small>' : '') + (est ? '<small>≈</small>' : '') + '</div>' +
-      '<div class="zl" style="color:' + ink + '">' + (isCal ? 'Provisional' : x.info.label) + '</div>' +
-      '<div class="zb' + (isCal ? ' cal' : '') + '"><i style="left:' + barPos(num).toFixed(1) + '%"></i></div>' +
-      row('RPE', lastRpe ? lastRpe.rpe : '—', rpeDot(lastRpe ? lastRpe.rpe : null)) +
-      row('Monot.', ms ? (ms.flatWeek ? '∞' : ms.monotony) : '—', mLbl ? mLbl.color : null) +
-      row('Mes', attStrOf(att.pct_month), attDot(att.pct_month)) +
-      row('Total', attStrOf(att.pct_total), attDot(att.pct_total)) +
-      (extra.length ? '<div class="more">' + extra.map(escapeHtml).join('<br>') + '</div>' : '');
+      '<span class="nm">' + escapeHtml(shortAthleteName(x.name)) + '</span>' +
+      '<span class="zb' + (isCal ? ' cal' : '') + '"><i style="left:' + barPos(num).toFixed(1) + '%;background:' + ink + '"></i></span>' +
+      '<span class="v" style="color:' + ink + '">' + Number(num).toFixed(2) + (isCal ? '<small>*</small>' : '') + (est ? '<small>≈</small>' : '') + '</span>' +
+      cell(lastRpe ? lastRpe.rpe : '—', rpeDot(lastRpe ? lastRpe.rpe : null)) +
+      cell(ms ? (ms.flatWeek ? '∞' : ms.monotony) : '—', mLbl ? mLbl.color : null) +
+      cell(attStrOf(att.pct_month), attDot(att.pct_month)) +
+      '<div class="more">' + [(isCal ? 'Provisional' : x.info.label)].concat(extra).concat(att.pct_total != null ? ['Asistencia total: ' + attStrOf(att.pct_total)] : []).map(escapeHtml).join(' · ') + '</div>';
     // Tocar la tarjeta muestra la fecha del último RPE y el resto del detalle
     const toggle = function() { S.acwrOpen[x.name] = !S.acwrOpen[x.name]; card.classList.toggle('open'); card.setAttribute('aria-expanded', S.acwrOpen[x.name] ? 'true' : 'false'); };
     card.onclick = toggle;
