@@ -1027,6 +1027,31 @@
   .ap-card .ap-msg { border-left: 0; border-radius: 10px; padding: 8px 10px 8px 26px; position: relative; background: rgba(255,255,255,0.7); box-shadow: 0 4px 12px -8px rgba(3,105,161,0.35); }
   .ap-card .ap-msg::before { content: ""; position: absolute; left: 10px; top: 13px; width: 8px; height: 8px; border-radius: 50%; background: var(--mc); }
   .ap-card .ap-ttl span { font-weight: 700; }
+  .att-day { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+  .att-day .nb { width: 40px; height: 40px; border-radius: 12px; border: 0; background: rgba(255,255,255,0.75); box-shadow: 0 4px 12px -8px rgba(3,105,161,0.5); font-size: 1.2rem; color: var(--text2); cursor: pointer; flex: none; }
+  .att-day .dl { position: relative; flex: 1; display: flex; align-items: baseline; justify-content: center; gap: 6px; height: 40px; line-height: 40px; border-radius: 12px; background: rgba(255,255,255,0.75); box-shadow: 0 4px 12px -8px rgba(3,105,161,0.5); cursor: pointer; }
+  .att-day .dl b { font-size: 0.95rem; color: var(--text); }
+  .att-day .dl span { font-size: 0.82rem; color: var(--text2); font-weight: 600; }
+  .att-day .dl input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+  .att-day .hoy { height: 40px; padding: 0 12px; border-radius: 12px; border: 0; background: #0284C7; color: #fff; font-weight: 800; font-size: 0.8rem; cursor: pointer; }
+  .att-panel { padding: 12px 14px !important; margin-bottom: 14px; }
+  .att-hdr { margin-bottom: 4px; font-size: 0.86rem; color: var(--text2); }
+  .att-hdr b { color: var(--text); }
+  .att-sum { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; font-size: 0.72rem; font-weight: 800; }
+  .att-sum span { padding: 3px 8px; border-radius: 999px; }
+  .att-sum .p { background: #D1FAE5; color: #047857; } .att-sum .a { background: #FFE4E6; color: #BE123C; } .att-sum .j { background: #FEF3C7; color: #B45309; }
+  .att-sum .t { color: var(--text3); padding-left: 0; }
+  .att-hint { font-size: 0.72rem; color: var(--text3); margin: 6px 0 4px; }
+  .att-r { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 3px 6px; margin: 0 -6px; border-radius: 10px; border-bottom: 1px solid rgba(15,23,42,0.05); }
+  .att-r .nm { font-size: 0.86rem; font-weight: 600; color: var(--text); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .att-r.absent { background: rgba(255,228,230,0.7); } .att-r.justified { background: rgba(254,243,199,0.7); }
+  .att-seg { display: flex; flex: none; padding: 2px; gap: 2px; border-radius: 10px; background: rgba(148,163,184,0.16); }
+  .att-seg button { width: 36px; height: 28px; border: 0; border-radius: 8px; background: transparent; color: #94A3B8; font: inherit; font-weight: 800; font-size: 0.85rem; cursor: pointer; }
+  .att-seg button.on.present { background: #fff; color: #047857; box-shadow: 0 1px 4px rgba(15,23,42,0.15); }
+  .att-seg button.on.absent { background: #E11D48; color: #fff; }
+  .att-seg button.on.justified { background: #F59E0B; color: #fff; }
+  .att-save { width: 100%; margin-top: 12px; }
+  .att-save.done { background: linear-gradient(135deg, #059669, #10B981) !important; }
   .hist-meta { flex-wrap: wrap; row-gap: 2px; align-items: center; }
   .hist-real { font-weight: 700; color: var(--text2); }
   .hist-real b { font-weight: 800; }
@@ -6021,7 +6046,8 @@ const CHANGELOG = [
     + '<li><b>Historial › Fuerza</b>, en hoja de sala: una fila por nadador con el <b>1RM</b> de cada ejercicio (media de las 2 mejores series de las últimas 4 semanas) y el <b>sugerido</b> debajo, redondeado a lo que se puede cargar. Toca un nadador para ver su última serie y su peso corporal (ya no sale a la vista de todos).</li>'
     + '<li><b>Escuadra › ACWR por atleta</b>: una tabla con una fila por nadador (zona, ACWR, RPE, monotonía y asistencia del mes) y arriba el reparto del equipo por zonas. Toca una fila para ver el detalle.</li>'
     + '<li><b>Carga › RPE</b> de hoy: arriba <b>Para revisar</b> (±2 o más sobre el objetivo en algún turno, cansado o agotado, con nota o RPE que no cuadra con la asistencia); el resto, y los pendientes, en fichas compactas. Toca cualquiera para comentar.</li>'
-    + '<li><b>Historial › Entrenos</b>: las sesiones programadas por adelantado van plegadas arriba; cada día muestra su <b>RPE real</b> y cuántos respondieron junto al objetivo, y la papelera pasa dentro del día abierto.</li></ul>' },
+    + '<li><b>Historial › Entrenos</b>: las sesiones programadas por adelantado van plegadas arriba; cada día muestra su <b>RPE real</b> y cuántos respondieron junto al objetivo, y la papelera pasa dentro del día abierto.</li>'
+    + '<li><b>Asistencia</b>: cambia de día con ‹ › u «Hoy»; todos cuentan como presentes y marcas solo las faltas (✕ ausente, J justificada), que se resaltan. Arriba ves el recuento y el botón dice <b>Guardar asistencia</b> (antes «Cerrar sesión», que se confundía con salir).</li></ul>' },
   { v: 40, date: '2026-12-04', role: 'athlete', text: '<div class="nt">Ondrift 5.0 · Tu Inicio y Mi RPE, nuevos</div><ul>'
     + '<li><b>Inicio</b>: el anillo es tu <b>sesión de hoy</b>, con un tramo por bloque en su color y la serie debajo. Si tienes fondo, sus metros salen aparte.</li>'
     + '<li>Si te falta el <b>check-in</b>, va lo primero. Tu <b>asistencia</b> está justo debajo de la sesión.</li>'
@@ -9099,14 +9125,24 @@ function buildCoachAttendance() {
   const st = document.createElement('div'); st.className = 'section-title'; st.textContent = 'Asistencia';
   d.appendChild(st);
 
-  const dateRow = document.createElement('div');
-  dateRow.style.cssText = 'margin-bottom:14px';
+  // 5.0: día con flechas ‹ › y «Hoy», además del selector de fecha
+  const dateRow = document.createElement('div'); dateRow.className = 'att-day';
+  const goDay = function(ds) { S.attSelDate = ds; S.attDraft = {}; render(); };
+  const prevD = document.createElement('button'); prevD.className = 'nb'; prevD.textContent = '‹'; prevD.setAttribute('aria-label', 'Día anterior');
+  prevD.onclick = function() { goDay(dateOffsetA(S.attSelDate, -1)); };
+  const nextD = document.createElement('button'); nextD.className = 'nb'; nextD.textContent = '›'; nextD.setAttribute('aria-label', 'Día siguiente');
+  nextD.onclick = function() { goDay(dateOffsetA(S.attSelDate, 1)); };
   const dateInput = document.createElement('input');
   dateInput.type = 'date';
   dateInput.value = S.attSelDate;
-  dateInput.style.cssText = 'padding:8px 12px;border-radius:10px;border:1px solid rgba(100,140,180,0.25);font-size:0.85rem';
-  dateInput.onchange = function() { S.attSelDate = dateInput.value; S.attDraft = {}; render(); };
-  dateRow.appendChild(dateInput);
+  dateInput.setAttribute('aria-label', 'Fecha');
+  dateInput.onchange = function() { goDay(dateInput.value); };
+  S._attDirty = S._attDirty && S._attDirtyDate === S.attSelDate ? S._attDirty : {}; S._attDirtyDate = S.attSelDate;
+  const lblD = document.createElement('label'); lblD.className = 'dl';
+  lblD.innerHTML = '<b>' + (S.attSelDate === todayStr() ? 'Hoy' : DAYS_ES[dateObj(S.attSelDate).getDay()]) + '</b><span>' + dateObj(S.attSelDate).getDate() + ' ' + MONTHS_ES[dateObj(S.attSelDate).getMonth()].toLowerCase() + '</span>';
+  lblD.appendChild(dateInput);
+  dateRow.append(prevD, lblD, nextD);
+  if (S.attSelDate !== todayStr()) { const hoyB = document.createElement('button'); hoyB.className = 'hoy'; hoyB.textContent = 'Hoy'; hoyB.onclick = function() { goDay(todayStr()); }; dateRow.appendChild(hoyB); }
   d.appendChild(dateRow);
 
   if (!DATA.athletes || DATA.athletes.length === 0) {
@@ -9153,11 +9189,12 @@ function buildCoachAttendance() {
     const roster = attRosterForSlot(slot, S.attSelDate);
     S.attDraft[slot] = S.attDraft[slot] || {};
 
-    const panel = document.createElement('div'); panel.className = 'card'; panel.style.marginBottom = '14px';
-    const hdr = document.createElement('div');
-    hdr.style.cssText = 'display:flex;justify-content:space-between;align-items:center;margin-bottom:10px';
-    hdr.innerHTML = '<div style="font-weight:700;font-size:0.9rem;color:#1a2a3a">' + (slot === 'am' ? 'Mañana' : 'Tarde') + ' — ' + escapeHtml(s.title || 'Sin título') + '</div>' +
-      '<div style="font-size:0.72rem;color:#475569">' + roster.length + ' convocados</div>';
+    const panel = document.createElement('div'); panel.className = 'card att-panel';
+    const cnt = { present: 0, absent: 0, justified: 0 };
+    roster.forEach(function(a) { cnt[S.attDraft[slot][a.id] || 'present']++; });
+    const hdr = document.createElement('div'); hdr.className = 'att-hdr';
+    hdr.innerHTML = '<div><b>' + (slot === 'am' ? 'Mañana' : 'Tarde') + '</b> · ' + escapeHtml(s.title || 'Sin título') + '</div>'
+      + '<div class="att-sum"><span class="p">' + cnt.present + ' presentes</span>' + (cnt.absent ? '<span class="a">' + cnt.absent + ' ausente' + (cnt.absent > 1 ? 's' : '') + '</span>' : '') + (cnt.justified ? '<span class="j">' + cnt.justified + ' justif.</span>' : '') + '<span class="t">de ' + roster.length + '</span></div>';
     panel.appendChild(hdr);
 
     if (roster.length === 0) {
@@ -9168,41 +9205,36 @@ function buildCoachAttendance() {
       d.appendChild(panel);
       return; // sin roster no hay nada para marcar ni cerrar
     }
+    const hint = document.createElement('div'); hint.className = 'att-hint';
+    hint.textContent = 'Todos cuentan como presentes: marca solo a quien falte.';
+    panel.appendChild(hint);
 
+    // Una fila por nadador con un control segmentado compacto; las excepciones se tiñen
     roster.forEach(function(a) {
       const status = S.attDraft[slot][a.id] || 'present';
-      const row = document.createElement('div');
-      row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;padding:8px 2px;border-bottom:1px solid rgba(100,140,180,0.12)';
-      const name = document.createElement('span');
-      name.style.cssText = 'font-size:0.85rem;font-weight:600;color:#1a2a3a';
-      name.textContent = a.name;
+      const row = document.createElement('div'); row.className = 'att-r ' + status;
+      const name = document.createElement('span'); name.className = 'nm'; name.textContent = a.name;
       row.appendChild(name);
-
-      const toggle = document.createElement('div');
-      toggle.style.cssText = 'display:flex;gap:4px';
-      [['present','Presente','#1e8449','rgba(30,132,73,0.12)'],
-       ['absent','Ausente','#c0392b','rgba(192,57,43,0.12)'],
-       ['justified','Justif.','#c0621a','rgba(192,98,26,0.12)']].forEach(function(opt) {
+      const seg = document.createElement('div'); seg.className = 'att-seg'; seg.setAttribute('role', 'radiogroup'); seg.setAttribute('aria-label', 'Asistencia de ' + a.name);
+      [['present', '✓', 'Presente'], ['absent', '✕', 'Ausente'], ['justified', 'J', 'Justificado']].forEach(function(opt) {
         const btn = document.createElement('button');
-        const active = status === opt[0];
-        btn.textContent = opt[1];
-        btn.style.cssText = 'border:none;font-size:0.68rem;font-weight:700;padding:5px 9px;border-radius:8px;cursor:pointer;' +
-          (active ? 'background:' + opt[3] + ';color:' + opt[2] : 'background:rgba(100,140,180,0.08);color:#475569');
-        btn.onclick = function() {
-          S.attDraft[slot][a.id] = opt[0];
-          render();
-        };
-        toggle.appendChild(btn);
+        btn.className = opt[0] + (status === opt[0] ? ' on' : '');
+        btn.textContent = opt[1]; btn.title = opt[2];
+        btn.setAttribute('role', 'radio'); btn.setAttribute('aria-checked', status === opt[0] ? 'true' : 'false'); btn.setAttribute('aria-label', opt[2]);
+        btn.onclick = function() { S.attDraft[slot][a.id] = opt[0]; S._attDirty = S._attDirty || {}; S._attDirty[slot] = true; render(); };
+        seg.appendChild(btn);
       });
-      row.appendChild(toggle);
+      row.appendChild(seg);
       panel.appendChild(row);
     });
 
     const saved = S._attSaved && S._attSaved[slot];
     const closeBtn = document.createElement('button');
-    closeBtn.textContent = saved ? '✓ Lista cerrada — guardar cambios' : 'Cerrar sesión y guardar';
-    const grad = saved ? 'linear-gradient(135deg,#1e8449,#27ae60)' : 'linear-gradient(135deg,#2980b9,#3498db)';
-    closeBtn.style.cssText = 'margin-top:10px;width:100%;padding:10px;border-radius:10px;border:none;background:' + grad + ';color:#fff;font-weight:700;font-size:0.85rem;cursor:pointer';
+    // «Cerrar sesión» se confundía con salir de la app: ahora dice lo que hace
+    const dirty = !!(S._attDirty && S._attDirty[slot]);
+    const idleTxt = saved ? (dirty ? 'Guardar cambios' : '✓ Asistencia guardada') : 'Guardar asistencia';
+    closeBtn.textContent = idleTxt;
+    closeBtn.className = 'btn btn-primary att-save' + (saved && !dirty ? ' done' : '');
     closeBtn.onclick = function() {
       closeBtn.disabled = true; closeBtn.textContent = 'Guardando…';
       const finalMap = {};
@@ -9217,14 +9249,16 @@ function buildCoachAttendance() {
       dbGetSession(S.attSelDate).then(function(freshSess) {
         const freshId = freshSess && freshSess[slot] && freshSess[slot]._id;
         if (!freshId) {
-          alert('Esta sesión ya no existe (fue editada o borrada desde otra pantalla). Recargá la pestaña de Asistencia e intentá de nuevo.');
-          closeBtn.disabled = false; closeBtn.textContent = 'Cerrar sesión y guardar';
+          showToast('Esta sesión ya no existe (se editó o borró en otra pantalla). Recarga Asistencia e inténtalo de nuevo.', 'error');
+          closeBtn.disabled = false; closeBtn.textContent = idleTxt;
           return;
         }
         return dbSaveAttendanceBulk(freshId, finalMap).then(function(res) {
-          if (!res) { alert('Error al guardar. Reintentá.'); closeBtn.disabled = false; closeBtn.textContent = 'Cerrar sesión y guardar'; return; }
+          if (!res) { showToast('No se guardó la asistencia. Reintenta.', 'error'); closeBtn.disabled = false; closeBtn.textContent = idleTxt; return; }
           S.attDraft[slot] = finalMap;
           S._attSaved = S._attSaved || {}; S._attSaved[slot] = true;
+          if (S._attDirty) S._attDirty[slot] = false;
+          showToast('✓ Asistencia guardada', 'success');
           render();
         });
       });
