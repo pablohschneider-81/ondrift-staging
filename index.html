@@ -1027,6 +1027,11 @@
   .ap-card .ap-msg { border-left: 0; border-radius: 10px; padding: 8px 10px 8px 26px; position: relative; background: rgba(255,255,255,0.7); box-shadow: 0 4px 12px -8px rgba(3,105,161,0.35); }
   .ap-card .ap-msg::before { content: ""; position: absolute; left: 10px; top: 13px; width: 8px; height: 8px; border-radius: 50%; background: var(--mc); }
   .ap-card .ap-ttl span { font-weight: 700; }
+  .cs-editing { display: flex; align-items: center; gap: 10px; padding: 10px 12px; margin: -4px 0 12px; border-radius: 14px; background: #FEF3C7; box-shadow: 0 6px 16px -10px rgba(180,83,9,0.5); font-size: 0.86rem; color: #78350F; }
+  .cs-editing span { flex: 1; min-width: 0; }
+  .cs-editing small { display: block; font-size: 0.72rem; color: #92400E; }
+  .cs-editing button { border: 0; border-radius: 10px; padding: 8px 12px; background: #fff; color: #92400E; font: inherit; font-weight: 800; font-size: 0.8rem; cursor: pointer; }
+  .cs-clear { flex: none; align-self: center; border: 0; background: none; color: var(--text2); font: inherit; font-size: 0.8rem; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 8px; }
   .att-day { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
   .att-day .nb { width: 40px; height: 40px; border-radius: 12px; border: 0; background: rgba(255,255,255,0.75); box-shadow: 0 4px 12px -8px rgba(3,105,161,0.5); font-size: 1.2rem; color: var(--text2); cursor: pointer; flex: none; }
   .att-day .dl { position: relative; flex: 1; display: flex; align-items: baseline; justify-content: center; gap: 6px; height: 40px; line-height: 40px; border-radius: 12px; background: rgba(255,255,255,0.75); box-shadow: 0 4px 12px -8px rgba(3,105,161,0.5); cursor: pointer; }
@@ -6031,7 +6036,8 @@ const CHANGELOG = [
     + '<li><b>Historial › Fuerza</b>, en hoja de sala: una fila por nadador con el <b>1RM</b> de cada ejercicio (media de las 2 mejores series de las últimas 4 semanas) y el <b>sugerido</b> debajo, calculado sobre el <b>TM</b> (90 % del 1RM por defecto, editable) y redondeado a lo que se puede cargar. Toca un nadador para ver su última serie y su peso corporal.</li>'
     + '<li><b>Carga › RPE</b> de hoy: arriba <b>Para revisar</b> (±2 o más sobre el objetivo en algún turno, cansado o agotado, con nota o RPE que no cuadra con la asistencia); el resto, y los pendientes, en fichas compactas. Toca cualquiera para comentar.</li>'
     + '<li><b>Historial › Entrenos</b>: las sesiones programadas por adelantado van plegadas arriba; cada día muestra su <b>RPE real</b> y cuántos respondieron junto al objetivo, y la papelera pasa dentro del día abierto.</li>'
-    + '<li><b>Asistencia</b>: cambia de día con ‹ › u «Hoy»; todos cuentan como presentes y marcas solo las faltas (✕ ausente, J justificada), que se resaltan. Arriba ves el recuento y el botón dice <b>Guardar asistencia</b> (antes «Cerrar sesión», que se confundía con salir).</li></ul>' },
+    + '<li><b>Asistencia</b>: cambia de día con ‹ › u «Hoy»; todos cuentan como presentes y marcas solo las faltas (✕ ausente, J justificada), que se resaltan. Arriba ves el recuento y el botón dice <b>Guardar asistencia</b> (antes «Cerrar sesión», que se confundía con salir).</li>'
+    + '<li><b>Crear sesión</b>: al editar con el lápiz ves <b>qué sesión</b> estás cambiando y puedes cancelar; el botón dice «Guardar cambios». Cada bloque trae un ejemplo y «Vaciar el formulario» queda debajo, en pequeño.</li></ul>' },
   { v: 40, date: '2026-12-04', role: 'athlete', text: '<div class="nt">Ondrift 5.0 · Tu Inicio y Mi RPE, nuevos</div><ul>'
     + '<li><b>Inicio</b>: el anillo es tu <b>sesión de hoy</b>, con un tramo por bloque en su color y la serie debajo. Si tienes fondo, sus metros salen aparte.</li>'
     + '<li>Si te falta el <b>check-in</b>, va lo primero. Tu <b>asistencia</b> está justo debajo de la sesión.</li>'
@@ -6864,8 +6870,24 @@ function makeGrowTextarea(value, placeholder) {
 function buildCoachSession() {
   const d = document.createElement('div');
   const st = document.createElement('div');
-  st.className = 'cs-title'; st.textContent = 'Crear sesión';
+  const editing = S.editingFrom;
+  st.className = 'cs-title'; st.textContent = editing ? 'Editar sesión' : 'Crear sesión';
   d.appendChild(st);
+  // 5.0: al abrir con el lápiz se ve qué estás editando y se puede salir sin tocar nada
+  if (editing) {
+    const eb = document.createElement('div'); eb.className = 'cs-editing';
+    const ed0 = dateObj(editing.date);
+    eb.innerHTML = '<span><b>Editando</b> ' + DAYS_ES[ed0.getDay()] + ' ' + ed0.getDate() + ' ' + MONTHS_ES[ed0.getMonth()].substring(0, 3).toLowerCase()
+      + ' · ' + ({ am: 'Mañana', pm: 'Tarde', fis: 'Físico', unica: 'Única' })[editing.slot] + '<small>Al guardar se reemplaza esa sesión</small></span>';
+    const cx = document.createElement('button'); cx.textContent = 'Cancelar';
+    cx.onclick = function() {
+      S.sessionTitle=''; S.sessionRPE=6; S.sessionDuration=80; S.sessionPhase='Ligero'; S.sessionDate=todayStr();
+      S.alphaPhase=null; S.pullText=''; S.pushText=''; S.lowerText='';
+      S.warmUp=''; S.preSet=''; S.mainSet=''; S.mainSetFondo=''; S.coolDown=''; S.packDays=1; S.editingFrom=null;
+      S.tab = 6; render();
+    };
+    eb.appendChild(cx); d.appendChild(eb);
+  }
   // Rediseño C: los datos de la sesión van juntos en una tarjeta; cada bloque de la serie, en la suya
   const fc = document.createElement('div'); fc.className = 'card cs-form'; d.appendChild(fc);
 
@@ -6993,7 +7015,8 @@ function buildCoachSession() {
       const m = metersLabel(S[sec.key]);
       if (m) mstat.textContent = '→ ' + m;
       const bh = document.createElement('div'); bh.className = 'cs-bh'; bh.append(lbl, mstat); blk.appendChild(bh);
-      const ta = makeGrowTextarea(S[sec.key], sec.key === 'mainSet' ? 'Ej: 8×50 progresivo c/1\'00"' : '');
+      const ph = { warmUp: 'Ej: 400 nado variado', preSet: 'Ej: 8×25 sprint c/40"', mainSet: 'Ej: 8×50 progresivo c/1\'00"', mainSetFondo: 'Ej: 3×600 umbral c/8\'30"', coolDown: 'Ej: 200 suave' };
+      const ta = makeGrowTextarea(S[sec.key], ph[sec.key] || '');
       ta.oninput = e => { S[sec.key] = e.target.value; autoGrow(e.target); updateMeters(d); blk.classList.toggle('empty', !e.target.value.trim()); };
       ta.dataset.key = sec.key;
       ta.rows = Math.max(2, (S[sec.key] || '').split('\n').length); // bloques compactos: sin filas vacías de sobra
@@ -7046,9 +7069,9 @@ function buildCoachSession() {
   // Actions
   const actions = document.createElement('div'); actions.className = 'actions-row';
   const clearBtn = document.createElement('button');
-  clearBtn.className = 'btn btn-secondary'; clearBtn.textContent = 'Limpiar';
+  clearBtn.className = 'cs-clear'; clearBtn.textContent = 'Vaciar el formulario';   // 5.0: secundario, no al nivel de publicar
   clearBtn.onclick = () => {
-    showConfirm('¿Borrar sesión?', 'Se perderán todos los campos cargados en el editor.', () => {
+    showConfirm('¿Vaciar el formulario?', 'Se borra lo escrito en el editor. Las sesiones ya publicadas no se tocan.', () => {
       S.sessionTitle=''; S.sessionRPE=6; S.sessionDuration=80; S.sessionPhase='Ligero'; S.sessionDate=todayStr();
       S.alphaPhase=null; S.pullText=''; S.pushText=''; S.lowerText='';
       S.warmUp=''; S.preSet=''; S.mainSet=''; S.mainSetFondo=''; S.coolDown=''; S.packDays=1; S.editingFrom=null;
@@ -7058,7 +7081,7 @@ function buildCoachSession() {
   actions.appendChild(clearBtn);
 
   const pubBtn = document.createElement('button');
-  pubBtn.className = 'btn btn-primary cs-pub'; pubBtn.textContent = 'Guardar y publicar sesión';
+  pubBtn.className = 'btn btn-primary cs-pub'; pubBtn.textContent = editing ? 'Guardar cambios' : 'Guardar y publicar sesión';
   const publishNow = function() {
     // Defensa en profundidad: nunca dejar salir un RPE/duración fuera de rango
     // hacia Supabase (los CHECK constraints de la tabla exigen RPE 1–10 y
@@ -7158,7 +7181,7 @@ function buildCoachSession() {
         { okText: 'Reemplazar' });
     });
   };
-  actions.appendChild(pubBtn);
+  actions.appendChild(pubBtn);   // column-reverse: «Vaciar» (añadido antes) queda debajo
   d.appendChild(actions);
   requestAnimationFrame(function(){ d.querySelectorAll('textarea.ta-grow').forEach(autoGrow); });
   return d;
