@@ -1073,6 +1073,8 @@
   .cs-in { display: flex; align-items: center; gap: 5px; font-size: 0.75rem; font-weight: 700; color: var(--text2); }
   .cs-in input::-webkit-outer-spin-button, .cs-in input::-webkit-inner-spin-button, .cs-det .bw input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
   .cs-in input, .cs-det .bw input { -moz-appearance: textfield; }
+  .cs-in { white-space: nowrap; }
+  .cs-in.tm { padding-right: 8px; margin-right: 2px; border-right: 1px solid rgba(15,23,42,0.1); }
   .cs-in input { width: 46px !important; padding: 6px 4px !important; text-align: center; font-weight: 800; margin: 0 !important; }
   .cs-sheet { padding: 8px 12px !important; overflow-x: auto; }
   .cs-h, .cs-r { display: grid; grid-template-columns: minmax(104px, 1fr) repeat(var(--n), minmax(58px, 64px)); align-items: center; column-gap: 4px; }
@@ -4627,17 +4629,19 @@ function buildCoachStrength() {
 
   if (S.coachStrReps === undefined) S.coachStrReps = 6;
   if (S.coachStrRir === undefined) S.coachStrRir = 2;
+  if (S.coachStrTm === undefined) S.coachStrTm = 90;   // Training Max: % del 1RM sobre el que se calcula el sugerido
   S.coachStrBwInput = S.coachStrBwInput || {};
 
   // 5.0 «Hoja de sala»: una fila por nadador, 1RM (máximo) + sugerido por ejercicio. El peso corporal
   // y la última serie van en el detalle (toca la fila), no a la vista de todos.
   const tgt = document.createElement('div'); tgt.className = 'card cs-obj';
-  tgt.innerHTML = '<span class="l">Objetivo<small>el sugerido se calcula contra esto</small></span>';
-  [['coachStrReps', 'reps'], ['coachStrRir', 'RIR']].forEach(function (f) {
+  tgt.innerHTML = '<span class="l">Objetivo</span>';
+  [['coachStrTm', '%\u00a0TM'], ['coachStrReps', 'reps'], ['coachStrRir', 'RIR']].forEach(function (f) {
     const lab = document.createElement('label'); lab.className = 'cs-in';
     const inp = document.createElement('input'); inp.type = 'number'; inp.inputMode = 'numeric'; inp.value = S[f[0]];
-    inp.setAttribute('aria-label', f[1] === 'reps' ? 'Repeticiones objetivo' : 'RIR objetivo');
-    inp.onchange = function (e) { S[f[0]] = Number(e.target.value); render(); };  // recalcula al salir del campo
+    inp.setAttribute('aria-label', f[1] === 'reps' ? 'Repeticiones objetivo' : (f[1] === 'RIR' ? 'RIR objetivo' : 'Training Max, % del 1RM'));
+    if (f[0] === 'coachStrTm') { inp.min = 50; inp.max = 100; lab.classList.add('tm'); }
+    inp.onchange = function (e) { let v = Number(e.target.value); if (f[0] === 'coachStrTm') v = Math.min(100, Math.max(50, v || 90)); S[f[0]] = v; render(); };  // recalcula al salir del campo
     lab.appendChild(inp); lab.appendChild(document.createTextNode(f[1])); tgt.appendChild(lab);
   });
   d.appendChild(tgt);
@@ -4651,7 +4655,7 @@ function buildCoachStrength() {
 
   const sheet = document.createElement('div'); sheet.className = 'card cs-sheet';
   sheet.style.setProperty('--n', exs.length);
-  let hh = '<div class="cs-h"><span>1RM · sugerido</span>' + exs.map(function (ex) { return '<span>' + escapeHtml(sh(ex.name)) + '</span>'; }).join('') + '</div>';
+  let hh = '<div class="cs-h"><span>1RM → sugerido</span>' + exs.map(function (ex) { return '<span>' + escapeHtml(sh(ex.name)) + '</span>'; }).join('') + '</div>';
   sheet.innerHTML = hh;
 
   (DATA.coachStrAthletes || []).forEach(function (a) {
@@ -4679,7 +4683,7 @@ function buildCoachStrength() {
       const top = est.slice(0, 2);
       const e1 = top.reduce(function (t, x) { return t + x.v; }, 0) / top.length, bestS = top[0].q;
       const old = !pool.length;
-      const sugEff = e1 / (1 + (R + r) / 30);
+      const sugEff = e1 * (S.coachStrTm / 100) / (1 + (R + r) / 30);   // sugerido sobre el TM, no sobre el 1RM
       const sug = needsBw ? roundDown(sugEff - bw, 1.25) : roundDown(sugEff, 2.5);   // pull-up: lastre
       return { ex: ex, s: s, best: bestS, old: old, e1: e1, rel: bw != null ? e1 / bw : null, sug: sug, bwEx: needsBw };
     });
@@ -4692,7 +4696,7 @@ function buildCoachStrength() {
         if (c.none) return '<div class="v na"><b>—</b></div>';
         if (c.noBw) return '<div class="v na"><b>falta peso</b></div>';
         const sg = c.bwEx ? (c.sug <= 0 ? 'PC' : '+' + fmt(c.sug)) : fmt(c.sug);
-        return '<div class="v' + (c.old ? ' old' : '') + '"' + (c.old ? ' title="Sin series en 4 semanas: dato antiguo"' : '') + '><b>' + Math.round(c.e1) + (c.old ? '*' : '') + '</b><small>→ ' + sg + '</small></div>';
+        return '<div class="v' + (c.old ? ' old' : '') + '"' + (c.old ? ' title="Sin series en 4 semanas: dato antiguo"' : '') + '><b>' + Math.round(c.e1) + '</b><small>→ ' + sg + '</small></div>';
       }).join('');
     row.onclick = function (e) { if (e.target.closest('.cs-det')) return; S.cstrOpen = S.cstrOpen === a.id ? null : a.id; render(); };
     row.onkeydown = function (e) { if ((e.key === 'Enter' || e.key === ' ') && !e.target.closest('.cs-det')) { e.preventDefault(); row.onclick(e); } };
@@ -4703,10 +4707,10 @@ function buildCoachStrength() {
         + '<div class="g">' + calc.map(function (c) {
           return '<div><b>' + escapeHtml(c.ex.name) + '</b>'
             + (c.s ? 'últ ' + fmt(c.s.load_kg) + '×' + c.s.reps + (c.s.rir != null ? ' · RIR ' + c.s.rir : '') : 'sin dato')
-            + (c.e1 ? '<br>1RM ' + fmt(Math.round(c.e1 * 10) / 10) + ' kg' + (c.rel != null ? ' · ' + c.rel.toFixed(2).replace('.', ',') + '×' : '')
+            + (c.e1 ? '<br>1RM ' + fmt(Math.round(c.e1 * 10) / 10) + ' kg · TM ' + fmt(Math.round(c.e1 * S.coachStrTm / 10) / 10) + ' kg' + (c.rel != null ? ' · ' + c.rel.toFixed(2).replace('.', ',') + '×' : '')
               + (c.best && c.best !== c.s ? '<br><small>mejor serie: ' + fmt(c.best.load_kg) + '×' + c.best.reps + ' · ' + formatDateLabel(c.best.date).replace(/^\S+\s/, '') + '</small>' : '')
-              + (c.old ? '<br><small>* sin series en 4 semanas</small>' : '') : '')
-            + (c.bwEx && c.e1 ? '<br><small>1RM con peso corporal; sugerido = lastre</small>' : '') + '</div>';
+              + (c.old ? '<br><small>sin series en 4 semanas: dato antiguo</small>' : '') : '')
+            + '</div>';
         }).join('') + '</div>';
       // peso corporal: se guarda al salir del campo (o con Intro)
       const bwRow = document.createElement('div'); bwRow.className = 'bw';
@@ -4741,9 +4745,6 @@ function buildCoachStrength() {
     sheet.appendChild(row);
   });
   d.appendChild(sheet);
-  const leg = document.createElement('div'); leg.className = 'cs-leg';
-  leg.innerHTML = 'Número grande = <b>1RM estimado: media de sus 2 mejores series de las últimas 4 semanas</b> (kg; * = sin series en 4 semanas, dato antiguo). <b>→</b> = sugerido para ' + R + ' reps a RIR ' + r + ', redondeado hacia abajo (2,5 kg; lastre 1,25 kg). En dominadas el 1RM incluye el peso corporal y el sugerido es el lastre (<b>PC</b> = solo peso corporal). Toca un nadador para ver su última serie y su peso.';
-  d.appendChild(leg);
 
   return d;
 }
@@ -6021,7 +6022,7 @@ const CHANGELOG = [
     + '<li>Junto a la media de cada día ves el <b>objetivo</b> que pusiste (obj X).</li>'
     + '<li><b>Escuadra</b>: la etiqueta de cada nadador va con el color de su nivel. <b>Dolor</b> sale en rojo.</li>'
     + '<li>Tus nadadores tienen un <b>Inicio</b> y un <b>Mi RPE</b> nuevos: ahora el objetivo no lo ven hasta después de guardar, para que no influya en el RPE que eligen.</li>'
-    + '<li><b>Historial › Fuerza</b>, en hoja de sala: una fila por nadador con el <b>1RM</b> de cada ejercicio (media de las 2 mejores series de las últimas 4 semanas) y el <b>sugerido</b> debajo, redondeado a lo que se puede cargar. Toca un nadador para ver su última serie y su peso corporal (ya no sale a la vista de todos).</li>'
+    + '<li><b>Historial › Fuerza</b>, en hoja de sala: una fila por nadador con el <b>1RM</b> de cada ejercicio (media de las 2 mejores series de las últimas 4 semanas) y el <b>sugerido</b> debajo, calculado sobre el <b>TM</b> (90 % del 1RM por defecto, editable) y redondeado a lo que se puede cargar. Toca un nadador para ver su última serie y su peso corporal (ya no sale a la vista de todos).</li>'
     + '<li><b>Carga › RPE</b> de hoy: arriba <b>Para revisar</b> (±2 o más sobre el objetivo en algún turno, cansado o agotado, con nota o RPE que no cuadra con la asistencia); el resto, y los pendientes, en fichas compactas. Toca cualquiera para comentar.</li>'
     + '<li><b>Historial › Entrenos</b>: las sesiones programadas por adelantado van plegadas arriba; cada día muestra su <b>RPE real</b> y cuántos respondieron junto al objetivo, y la papelera pasa dentro del día abierto.</li>'
     + '<li><b>Asistencia</b>: cambia de día con ‹ › u «Hoy»; todos cuentan como presentes y marcas solo las faltas (✕ ausente, J justificada), que se resaltan. Arriba ves el recuento y el botón dice <b>Guardar asistencia</b> (antes «Cerrar sesión», que se confundía con salir).</li></ul>' },
