@@ -1027,6 +1027,21 @@
   .ap-card .ap-msg { border-left: 0; border-radius: 10px; padding: 8px 10px 8px 26px; position: relative; background: rgba(255,255,255,0.7); box-shadow: 0 4px 12px -8px rgba(3,105,161,0.35); }
   .ap-card .ap-msg::before { content: ""; position: absolute; left: 10px; top: 13px; width: 8px; height: 8px; border-radius: 50%; background: var(--mc); }
   .ap-card .ap-ttl span { font-weight: 700; }
+  .hist-meta { flex-wrap: wrap; row-gap: 2px; align-items: center; }
+  .hist-real { font-weight: 700; color: var(--text2); }
+  .hist-real b { font-weight: 800; }
+  .hist-real.good b { color: #047857; } .hist-real.warn b { color: #B45309; } .hist-real.bad b { color: #BE123C; }
+  .hist-real.none { color: var(--text3); font-weight: 600; }
+  .hist-row.today { box-shadow: 0 0 0 2px rgba(2,132,199,0.55), 0 8px 22px -12px rgba(3,105,161,0.5) !important; }
+  .hist-row.fut { opacity: 0.85; }
+  .hist-fut { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 10px 14px; margin-bottom: 10px; border-radius: 14px; border: 1px dashed rgba(2,132,199,0.45); background: rgba(255,255,255,0.55); font: inherit; color: var(--text); cursor: pointer; }
+  .hist-fut .ic { color: #0284C7; display: flex; }
+  .hist-fut b { display: block; font-size: 0.88rem; }
+  .hist-fut small { font-size: 0.72rem; color: var(--text2); }
+  .hist-fut .ar { margin-left: auto; color: var(--text2); }
+  .hist-subt { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text2); margin: 6px 4px 8px; }
+  .hist-foot { display: flex; justify-content: flex-end; margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--line); }
+  .hist-del { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 10px; border: 1px solid rgba(225,29,72,0.35); background: rgba(255,241,242,0.8); color: #BE123C; font: inherit; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
   .cs-obj { display: flex; align-items: center; gap: 10px; padding: 10px 14px !important; margin-bottom: 12px; }
   .cs-obj .l { flex: 1; font-weight: 800; font-size: 0.9rem; color: var(--text); line-height: 1.2; }
   .cs-obj .l small { display: block; font-weight: 600; font-size: 0.68rem; color: var(--text3); }
@@ -6005,7 +6020,8 @@ const CHANGELOG = [
     + '<li>Tus nadadores tienen un <b>Inicio</b> y un <b>Mi RPE</b> nuevos: ahora el objetivo no lo ven hasta después de guardar, para que no influya en el RPE que eligen.</li>'
     + '<li><b>Historial › Fuerza</b>, en hoja de sala: una fila por nadador con el <b>1RM</b> de cada ejercicio (media de las 2 mejores series de las últimas 4 semanas) y el <b>sugerido</b> debajo, redondeado a lo que se puede cargar. Toca un nadador para ver su última serie y su peso corporal (ya no sale a la vista de todos).</li>'
     + '<li><b>Escuadra › ACWR por atleta</b>: una tabla con una fila por nadador (zona, ACWR, RPE, monotonía y asistencia del mes) y arriba el reparto del equipo por zonas. Toca una fila para ver el detalle.</li>'
-    + '<li><b>Carga › RPE</b> de hoy: arriba <b>Para revisar</b> (±2 o más sobre el objetivo en algún turno, cansado o agotado, con nota o RPE que no cuadra con la asistencia); el resto, y los pendientes, en fichas compactas. Toca cualquiera para comentar.</li></ul>' },
+    + '<li><b>Carga › RPE</b> de hoy: arriba <b>Para revisar</b> (±2 o más sobre el objetivo en algún turno, cansado o agotado, con nota o RPE que no cuadra con la asistencia); el resto, y los pendientes, en fichas compactas. Toca cualquiera para comentar.</li>'
+    + '<li><b>Historial › Entrenos</b>: las sesiones programadas por adelantado van plegadas arriba; cada día muestra su <b>RPE real</b> y cuántos respondieron junto al objetivo, y la papelera pasa dentro del día abierto.</li></ul>' },
   { v: 40, date: '2026-12-04', role: 'athlete', text: '<div class="nt">Ondrift 5.0 · Tu Inicio y Mi RPE, nuevos</div><ul>'
     + '<li><b>Inicio</b>: el anillo es tu <b>sesión de hoy</b>, con un tramo por bloque en su color y la serie debajo. Si tienes fondo, sus metros salen aparte.</li>'
     + '<li>Si te falta el <b>check-in</b>, va lo primero. Tu <b>asistencia</b> está justo debajo de la sesión.</li>'
@@ -9296,7 +9312,9 @@ function buildCoachHistorial() {
     d.appendChild(e); return d;
   }
 
-  sessions.forEach(function(s) {
+  const todayH = todayStr();
+  const athsH = getAthletes();
+  const renderRow = function(s) {
     const dt = dateObj(s.date);
     const hdrSlots = daySlots(s.data);
     const first = hdrSlots.length > 0 ? hdrSlots[0].sess : { title: 'Sin título', phase: '—' };
@@ -9312,7 +9330,18 @@ function buildCoachHistorial() {
       ? escapeHtml(first.title) + ' <span style="font-size:0.7rem;color:var(--gold);font-weight:700">+ ' + escapeHtml(hdrSlots[1].sess.title) + ' (2x)</span>'
       : escapeHtml(first.title || 'Sin título');
     const targetStr = hdrSlots.map(function(sl){ return sl.sess.targetRPE; }).join(' / ') || '—';
-    info.innerHTML = '<div class="hist-title">' + titleStr + '</div><div class="hist-meta"><span class="tag">' + escapeHtml(first.phase) + '</span>' + (first.alphaPhase ? '<span class="tag">' + escapeHtml(first.alphaPhase) + '</span>' : '') + '<span>RPE obj: ' + targetStr + '</span></div>';
+    // 5.0: RPE real del día (media y respuestas) junto al objetivo, solo en días ya pasados o hoy
+    let realStr = '';
+    if (s.date <= todayH) {
+      const dr = getDayRPE(s.date) || {}; let sm = 0, n = 0, resp = 0;
+      athsH.forEach(function(a) { if (dr[a]) { resp++; rpeSubmissions(dr[a]).forEach(function(sub) { sm += sub.data.rpe || 0; n++; }); } });
+      const tgtAvg = apMean(hdrSlots.map(function(sl) { return sl.sess.targetRPE; }).filter(Boolean));
+      if (n) { const avg = sm / n, dc = tgtAvg != null ? deltaClass(Math.round(avg - tgtAvg)) : '';
+        realStr = '<span class="hist-real ' + dc + '"><b>' + apFmt(avg, 1) + '</b> real · ' + resp + '/' + athsH.length + '</span>'; }
+      else realStr = '<span class="hist-real none">sin RPE</span>';
+    }
+    info.innerHTML = '<div class="hist-title">' + titleStr + '</div><div class="hist-meta"><span class="tag">' + escapeHtml(first.phase) + '</span>' + (first.alphaPhase ? '<span class="tag">' + escapeHtml(first.alphaPhase) + '</span>' : '') + '<span>obj ' + targetStr + '</span>' + realStr + '</div>';
+    if (s.date === todayH) row.classList.add('today');
     const arrow = document.createElement('span'); arrow.style.color = 'var(--text2)'; arrow.textContent = S.histSessionOpen[s.date] ? '▲' : '▼';
 
     // Cargar un slot concreto en el formulario de edición
@@ -9383,7 +9412,7 @@ function buildCoachHistorial() {
     const actions = document.createElement('div');
     actions.style.cssText = 'display:flex;align-items:center;gap:4px;flex-shrink:0;';
     editBtns.forEach(function(eb){ actions.appendChild(eb); });
-    actions.append(delBtn, arrow);
+    actions.append(arrow);   // 5.0: la papelera ya no va en la fila cerrada; está dentro, al final del día
     header.append(dateBlock, info, actions);
     header.onclick = function() { S.histSessionOpen[s.date] = !S.histSessionOpen[s.date]; render(); };
     row.appendChild(header);
@@ -9461,10 +9490,29 @@ function buildCoachHistorial() {
           }
         }
       });
+      const foot = document.createElement('div'); foot.className = 'hist-foot';
+      delBtn.className = 'hist-del';
+      delBtn.innerHTML = delBtn.innerHTML + '<span>' + (hdrSlots.length > 1 ? 'Borrar el día entero' : 'Borrar este entreno') + '</span>';
+      foot.appendChild(delBtn);
+      body.appendChild(foot);
       row.appendChild(body);
     }
-    d.appendChild(row);
-  });
+    return row;
+  };
+  // 5.0: las sesiones publicadas por adelantado van agrupadas y plegadas arriba; luego las hechas
+  const fut = sessions.filter(function(s) { return s.date > todayH; }).sort(function(a, b) { return a.date.localeCompare(b.date); });
+  const done = sessions.filter(function(s) { return s.date <= todayH; });
+  if (fut.length) {
+    const fh = document.createElement('button'); fh.className = 'hist-fut' + (S.histFutOpen ? ' open' : '');
+    fh.setAttribute('aria-expanded', S.histFutOpen ? 'true' : 'false');
+    const f0 = dateObj(fut[0].date), f1 = dateObj(fut[fut.length - 1].date);
+    fh.innerHTML = '<span class="ic">' + ICO_B.timer + '</span><span><b>Programadas · ' + fut.length + '</b><small>' + f0.getDate() + (fut.length > 1 ? '–' + f1.getDate() : '') + ' ' + MONTHS_ES[f1.getMonth()].substring(0, 3).toLowerCase() + ' · publicadas por adelantado</small></span><span class="ar">' + (S.histFutOpen ? '▲' : '▼') + '</span>';
+    fh.onclick = function() { S.histFutOpen = !S.histFutOpen; render(); };
+    d.appendChild(fh);
+    if (S.histFutOpen) fut.forEach(function(s) { const r = renderRow(s); r.classList.add('fut'); d.appendChild(r); });
+  }
+  if (done.length && fut.length) { const dh = document.createElement('div'); dh.className = 'hist-subt'; dh.textContent = 'Hechas · ' + done.length; d.appendChild(dh); }
+  done.forEach(function(s) { d.appendChild(renderRow(s)); });
   return d;
 }
 
