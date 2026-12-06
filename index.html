@@ -4670,13 +4670,13 @@ async function dbLoadAthleteStrength(name) {
     DATA.strengthEx ? Promise.resolve(DATA.strengthEx)
                     : sbFetch('strength_exercises?select=id,name,uses_bodyweight&order=id'),
     sbFetch('strength_sets?athlete_id=eq.' + id + '&date=eq.' + today + '&set_num=eq.1&select=exercise_id,load_kg,reps,rir'),
-    sbFetch('v_strength_estimation_athlete?select=exercise,date,rm_est&order=date.asc')
+    sbFetch('v_strength_estimation_athlete?select=*&order=date.asc')   // * : relative_strength existe desde 5.0 (vista nueva) y no rompe con la antigua
   ]);
   DATA.strengthEx = ex || [];
   const tmap = {}; (todayRows || []).forEach(function (r) { tmap[r.exercise_id] = { load: r.load_kg, reps: r.reps, rir: r.rir }; });
   DATA.athStrToday = tmap;
   const trend = {}, trendD = {}; (trendRows || []).forEach(function (r) { (trend[r.exercise] = trend[r.exercise] || []).push(r.rm_est);
-    (trendD[r.exercise] = trendD[r.exercise] || []).push({ d: r.date, v: Number(r.rm_est) }); });
+    (trendD[r.exercise] = trendD[r.exercise] || []).push({ d: r.date, v: Number(r.rm_est), r: r.relative_strength != null ? Number(r.relative_strength) : null }); });
   DATA.athStrTrend = trend; DATA.athStrTrendD = trendD;
 }
 
@@ -10034,7 +10034,8 @@ function apLoad(name) {
 }
 function apStrength() {
   // 5.0: fichas por ejercicio. El progreso compara la MEJOR estimación de las 2 primeras semanas con la de las 2 últimas
-  // (no primero vs último: un día flojo al empezar inflaba la subida). Sin peso corporal a propósito (menores).
+  // (no primero vs último: un día flojo al empezar inflaba la subida). No se muestra el peso corporal (menores);
+  // en ejercicios con peso corporal el progreso es % de fuerza relativa.
   const trD = DATA.athStrTrendD || {}, tr = DATA.athStrTrend || {};
   const names = Object.keys(tr).filter(function (k) { return (tr[k] || []).length; });
   if (!names.length) return '<div class="ap-block"><div class="ap-ttl">Mi fuerza</div>' + apMsg('info', 'Los días de físico, apunta peso, repeticiones y RIR en <b>Fuerza</b>: aquí verás subir tu 1RM.') + '</div>';
@@ -10046,21 +10047,27 @@ function apStrength() {
     const v = pts.map(function (p) { return p.v; }), d0 = pts[0].d, d1 = pts[pts.length - 1].d;
     const span = d0 && d1 ? dd(d0, d1) : 0;
     let pct = null, gain = null, now = Math.max.apply(null, v.slice(-3));
+    // Con peso corporal (dominadas): el % sale de la fuerza RELATIVA (1RM / peso), para que crecer no cuente como progreso
+    const rel = pts.every(function (p) { return p.r != null && isFinite(p.r); });
     if (span >= 21) {
-      const a = Math.max.apply(null, pts.filter(function (p) { return dd(d0, p.d) <= 14; }).map(function (p) { return p.v; }));
-      const b = Math.max.apply(null, pts.filter(function (p) { return dd(p.d, d1) <= 14; }).map(function (p) { return p.v; }));
-      gain = b - a; pct = a > 0 ? Math.round(100 * gain / a) : null; now = b;
-      if (pct != null && gain >= 0.5 && (!best || pct > best.pct)) best = { k: k, pct: pct, gain: gain, since: d0 };
+      const f = function (p) { return rel ? p.r : p.v; };
+      const first = pts.filter(function (p) { return dd(d0, p.d) <= 14; }), last = pts.filter(function (p) { return dd(p.d, d1) <= 14; });
+      const a = Math.max.apply(null, first.map(f)), b = Math.max.apply(null, last.map(f));
+      pct = a > 0 ? Math.round(100 * (b - a) / a) : null;
+      now = Math.max.apply(null, last.map(function (p) { return p.v; }));
+      gain = rel ? (pct != null ? pct : 0) : b - a;
+      if (pct != null && (rel ? pct >= 1 : gain >= 0.5) && (!best || pct > best.pct)) best = { k: k, pct: pct, since: d0 };
     } else young++;
-    const W = 120, H = 38, mn = Math.min.apply(null, v), mx = Math.max.apply(null, v), sp = (mx - mn) || 1;
+    const cv = rel ? pts.map(function (p) { return p.r; }) : v;   // la curva sigue la misma métrica que el %
+    const W = 120, H = 38, mn = Math.min.apply(null, cv), mx = Math.max.apply(null, cv), sp = (mx - mn) || 1;
     const X = function (i) { return 3 + i * (W - 6) / Math.max(v.length - 1, 1); }, Y = function (val) { return H - 5 - (val - mn) / sp * (H - 12); };
-    const line = v.map(function (val, i) { return (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(val).toFixed(1); }).join(' ');
+    const line = cv.map(function (val, i) { return (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(val).toFixed(1); }).join(' ');
     const up = gain == null || gain >= 0, col = up ? '#059669' : '#D97706', gid = 'apsg' + n;
     const svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + col + '" stop-opacity=".28"/><stop offset="1" stop-color="' + col + '" stop-opacity="0"/></linearGradient></defs>'
       + (v.length > 1 ? '<path d="' + line + ' L' + X(v.length - 1).toFixed(1) + ' ' + H + ' L3 ' + H + ' Z" fill="url(#' + gid + ')"/><path d="' + line + '" fill="none" stroke="' + col + '" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>' : '')
       + '</svg>';
     tiles += '<div class="ap-st"><span class="n">' + escapeHtml(k) + '</span><b>' + Math.round(now) + '<small> kg</small></b>'
-      + (gain != null && Math.abs(gain) >= 0.5 ? '<span class="d ' + (up ? 'up' : 'dn') + '">' + (up ? '▲ +' : '▼ −') + apFmt(Math.abs(gain), 1) + ' kg</span>' : '<span class="d nn">' + (span >= 21 ? 'estable' : v.length + ' registro' + (v.length === 1 ? '' : 's')) + '</span>')
+      + (gain != null && Math.abs(gain) >= (rel ? 1 : 0.5) ? '<span class="d ' + (up ? 'up' : 'dn') + '"' + (rel ? ' title="Fuerza relativa a tu peso"' : '') + '>' + (up ? '▲ +' : '▼ −') + (rel ? Math.abs(gain) + ' %' : apFmt(Math.abs(gain), 1) + ' kg') + '</span>' : '<span class="d nn">' + (span >= 21 ? 'estable' : v.length + ' registro' + (v.length === 1 ? '' : 's')) + '</span>')
       + svg + '</div>';
   });
   let head = '';
