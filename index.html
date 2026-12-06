@@ -1086,6 +1086,8 @@
   .cs-r .nm { display: flex; align-items: center; gap: 7px; min-width: 0; font-weight: 700; font-size: 0.84rem; color: var(--text); }
   .cs-r .nm i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
   .cs-r .nm span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cs-r .v .u { font-size: 0.56rem; font-weight: 800; letter-spacing: 0.04em; color: var(--text3); margin-left: 2px; vertical-align: 1px; }
+  .cs-r .v small .u { margin: 0 2px 0 0; color: #0369A1; opacity: 0.7; }
   .cs-r .nm small.bw { display: block; font-size: 0.7rem; font-weight: 700; color: var(--text2); font-variant-numeric: tabular-nums; }
   .cs-r .nm small.bw.no { color: #B45309; }
   .cs-r .nm em { display: block; font-style: normal; font-size: 0.66rem; font-weight: 800; }
@@ -4657,7 +4659,7 @@ function buildCoachStrength() {
 
   const sheet = document.createElement('div'); sheet.className = 'card cs-sheet';
   sheet.style.setProperty('--n', exs.length);
-  let hh = '<div class="cs-h"><span>1RM → sugerido</span>' + exs.map(function (ex) { return '<span>' + escapeHtml(sh(ex.name)) + '</span>'; }).join('') + '</div>';
+  let hh = '<div class="cs-h"><span>Nadador</span>' + exs.map(function (ex) { return '<span>' + escapeHtml(sh(ex.name)) + '</span>'; }).join('') + '</div>';
   sheet.innerHTML = hh;
 
   (DATA.coachStrAthletes || []).forEach(function (a) {
@@ -4694,13 +4696,13 @@ function buildCoachStrength() {
     row.setAttribute('role', 'button'); row.tabIndex = 0;
     row.setAttribute('aria-expanded', S.cstrOpen === a.id ? 'true' : 'false');
     row.innerHTML = '<div class="nm"><i style="background:' + h72.color + '"></i><span>' + escapeHtml(a.name)
-      + '<small class="bw' + (bw == null ? ' no' : '') + '">' + (bw != null ? fmt(bw) + ' kg' : 'sin peso') + '</small>'
+      + (bw == null && exs.some(function (ex) { return ex.uses_bodyweight; }) ? '<small class="bw no">sin peso</small>' : '')
       + (alert ? '<em style="color:' + h72.color + '">' + escapeHtml(h72.title) + '</em>' : '') + '</span></div>'
       + calc.map(function (c) {
         if (c.none) return '<div class="v na"><b>—</b></div>';
         if (c.noBw) return '<div class="v na"><b>falta peso</b></div>';
         const sg = c.bwEx ? (c.sug <= 0 ? 'PC' : '+' + fmt(c.sug)) : fmt(c.sug);
-        return '<div class="v' + (c.old ? ' old' : '') + '"' + (c.old ? ' title="Sin series en 4 semanas: dato antiguo"' : '') + '><b>' + Math.round(c.e1) + '</b><small>→ ' + sg + '</small></div>';
+        return '<div class="v' + (c.old ? ' old' : '') + '"' + (c.old ? ' title="Sin series en 4 semanas: dato antiguo"' : '') + '><b>' + Math.round(c.e1) + '<span class="u">RM</span></b><small><span class="u">sug</span> ' + sg + '</small></div>';
       }).join('');
     row.onclick = function (e) { if (e.target.closest('.cs-det')) return; S.cstrOpen = S.cstrOpen === a.id ? null : a.id; render(); };
     row.onkeydown = function (e) { if ((e.key === 'Enter' || e.key === ' ') && !e.target.closest('.cs-det')) { e.preventDefault(); row.onclick(e); } };
@@ -6026,7 +6028,7 @@ const CHANGELOG = [
     + '<li>Junto a la media de cada día ves el <b>objetivo</b> que pusiste (obj X).</li>'
     + '<li><b>Escuadra</b>: la etiqueta de cada nadador va con el color de su nivel. <b>Dolor</b> sale en rojo.</li>'
     + '<li>Tus nadadores tienen un <b>Inicio</b> y un <b>Mi RPE</b> nuevos: ahora el objetivo no lo ven hasta después de guardar, para que no influya en el RPE que eligen.</li>'
-    + '<li><b>Historial › Fuerza</b>, en hoja de sala: una fila por nadador con el <b>1RM</b> de cada ejercicio (media de las 2 mejores series de las últimas 4 semanas) y el <b>sugerido</b> debajo, calculado sobre el <b>TM</b> (90 % del 1RM por defecto, editable) y redondeado a lo que se puede cargar. Bajo cada nombre ves su peso corporal; toca la fila para ver su última serie o cambiar el peso.</li>'
+    + '<li><b>Historial › Fuerza</b>, en hoja de sala: una fila por nadador con el <b>1RM</b> de cada ejercicio (media de las 2 mejores series de las últimas 4 semanas) y el <b>sugerido</b> debajo, calculado sobre el <b>TM</b> (90 % del 1RM por defecto, editable) y redondeado a lo que se puede cargar. Toca un nadador para ver su última serie y su peso corporal.</li>'
     + '<li><b>Carga › RPE</b> de hoy: arriba <b>Para revisar</b> (±2 o más sobre el objetivo en algún turno, cansado o agotado, con nota o RPE que no cuadra con la asistencia); el resto, y los pendientes, en fichas compactas. Toca cualquiera para comentar.</li>'
     + '<li><b>Historial › Entrenos</b>: las sesiones programadas por adelantado van plegadas arriba; cada día muestra su <b>RPE real</b> y cuántos respondieron junto al objetivo, y la papelera pasa dentro del día abierto.</li>'
     + '<li><b>Asistencia</b>: cambia de día con ‹ › u «Hoy»; todos cuentan como presentes y marcas solo las faltas (✕ ausente, J justificada), que se resaltan. Arriba ves el recuento y el botón dice <b>Guardar asistencia</b> (antes «Cerrar sesión», que se confundía con salir).</li></ul>' },
