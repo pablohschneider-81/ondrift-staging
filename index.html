@@ -10060,10 +10060,14 @@ function buildAttendanceCardB() {
     const attBlock = function(lbl, p, n, extra) {
       return '<div style="flex:1;' + (extra || '') + '"><div style="font-size:0.62rem;font-weight:800;letter-spacing:1.5px;color:#475569;text-transform:uppercase;margin-bottom:4px">' + lbl + '</div>' +
         '<div style="font-size:1.6rem;font-weight:900;color:' + attColOf(p) + '">' + (p == null ? '—' : Math.round(p) + '%') + '</div>' +
+        // barra de progreso: da volumen a la tarjeta, como el anillo de carga y la semana
+        '<div style="height:6px;border-radius:99px;margin:6px 0 5px;background:rgba(15,23,42,0.07);box-shadow:inset 0 1px 2px rgba(15,23,42,0.08);overflow:hidden"><div style="height:100%;width:' + Math.max(0, Math.min(100, p || 0)) + '%;border-radius:99px;background:linear-gradient(90deg,' + attColOf(p) + '99,' + attColOf(p) + ');box-shadow:0 1px 4px ' + attColOf(p) + '55"></div></div>' +
         '<div style="font-size:0.62rem;color:#475569;font-weight:600;margin-top:1px">' + (n ? n + (n === 1 ? ' sesión' : ' sesiones') : 'sin sesiones') + '</div></div>';
     };
     const attCard = document.createElement('div');
-    attCard.style.cssText = 'display:flex;gap:16px;background:rgba(255,255,255,0.55);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,0.8);border-radius:14px;padding:14px 16px;margin-bottom:14px;box-shadow:0 2px 12px rgba(100,140,180,0.12)';
+    // misma tarjeta de cristal que "Esta semana" (antes era plana, sin el relieve del resto)
+    attCard.className = 'card';
+    attCard.style.cssText = 'display:flex;gap:16px;padding:14px 16px;margin-bottom:14px';
     attCard.innerHTML = attBlock('Asistencia · mes', att.pct_month, att.n_month) +
       attBlock('Asistencia · total', att.pct_total, att.n_total, 'border-left:1px solid rgba(100,140,180,0.2);padding-left:16px;');
     return attCard;
