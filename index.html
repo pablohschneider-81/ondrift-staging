@@ -1027,6 +1027,40 @@
   .ap-card .ap-msg { border-left: 0; border-radius: 10px; padding: 8px 10px 8px 26px; position: relative; background: rgba(255,255,255,0.7); box-shadow: 0 4px 12px -8px rgba(3,105,161,0.35); }
   .ap-card .ap-msg::before { content: ""; position: absolute; left: 10px; top: 13px; width: 8px; height: 8px; border-radius: 50%; background: var(--mc); }
   .ap-card .ap-ttl span { font-weight: 700; }
+  .cs-obj { display: flex; align-items: center; gap: 10px; padding: 10px 14px !important; margin-bottom: 12px; }
+  .cs-obj .l { flex: 1; font-weight: 800; font-size: 0.9rem; color: var(--text); line-height: 1.2; }
+  .cs-obj .l small { display: block; font-weight: 600; font-size: 0.68rem; color: var(--text3); }
+  .cs-in { display: flex; align-items: center; gap: 5px; font-size: 0.75rem; font-weight: 700; color: var(--text2); }
+  .cs-in input::-webkit-outer-spin-button, .cs-in input::-webkit-inner-spin-button, .cs-det .bw input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .cs-in input, .cs-det .bw input { -moz-appearance: textfield; }
+  .cs-in input { width: 46px !important; padding: 6px 4px !important; text-align: center; font-weight: 800; margin: 0 !important; }
+  .cs-sheet { padding: 8px 12px !important; overflow-x: auto; }
+  .cs-h, .cs-r { display: grid; grid-template-columns: minmax(104px, 1fr) repeat(var(--n), minmax(58px, 64px)); align-items: center; column-gap: 4px; }
+  .cs-h { font-size: 0.6rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text3); padding: 4px 0 6px; border-bottom: 1px solid rgba(15,23,42,0.08); }
+  .cs-h span:not(:first-child) { text-align: right; }
+  .cs-r { padding: 8px 0; border-bottom: 1px solid rgba(15,23,42,0.06); cursor: pointer; }
+  .cs-r:last-child { border-bottom: 0; }
+  .cs-r.open { background: rgba(255,255,255,0.45); margin: 0 -12px; padding: 8px 12px; }
+  .cs-r .nm { display: flex; align-items: center; gap: 7px; min-width: 0; font-weight: 700; font-size: 0.84rem; color: var(--text); }
+  .cs-r .nm i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+  .cs-r .nm span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cs-r .nm em { display: block; font-style: normal; font-size: 0.66rem; font-weight: 800; }
+  .cs-r .v { text-align: right; line-height: 1.1; }
+  .cs-r .v b { display: block; font-size: 1.05rem; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
+  .cs-r .v small { font-size: 0.72rem; font-weight: 800; color: #0369A1; font-variant-numeric: tabular-nums; }
+  .cs-r .v.na b { font-size: 0.72rem; color: var(--text3); font-weight: 700; }
+  .cs-det { grid-column: 1 / -1; margin-top: 8px; padding: 10px; border-radius: 12px; background: rgba(255,255,255,0.8); font-size: 0.74rem; color: var(--text2); cursor: default; }
+  .cs-det .h72 { display: flex; align-items: baseline; gap: 6px; margin-bottom: 8px; }
+  .cs-det .h72 i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+  .cs-det .h72 b { color: var(--text); }
+  .cs-det .g { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; }
+  .cs-det .g b { display: block; font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text3); }
+  .cs-det .g small { color: var(--text3); }
+  .cs-det .bw { display: flex; align-items: center; gap: 8px; margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(15,23,42,0.08); }
+  .cs-det .bw input { width: 70px !important; padding: 6px 8px !important; margin: 0 !important; text-align: right; }
+  .cs-det .bw .st { color: var(--text3); }
+  .cs-leg { font-size: 0.7rem; color: var(--text2); line-height: 1.4; margin: 2px 6px 16px; }
+  .cs-leg b { color: var(--text); }
   .ap-sbest { display: flex; align-items: center; gap: 12px; padding: 10px 12px; margin-bottom: 10px; border-radius: 14px;
     background: linear-gradient(135deg, rgba(209,250,229,0.95), rgba(204,251,241,0.75)); box-shadow: 0 8px 20px -12px rgba(5,150,105,0.55); }
   .ap-sbest b { font-size: 2rem; font-weight: 800; color: #047857; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
@@ -4541,120 +4575,112 @@ function buildCoachStrength() {
   if (S.coachStrRir === undefined) S.coachStrRir = 2;
   S.coachStrBwInput = S.coachStrBwInput || {};
 
-  // Objetivo próxima semana
-  const tgt = document.createElement('div'); tgt.className = 'card'; tgt.style.marginBottom = '16px';
-  tgt.innerHTML = '<div class="card-title">Objetivo próxima semana</div>'
-    + '<div class="card-sub">La carga sugerida se calcula contra esto.</div>';
-  const trow = document.createElement('div'); trow.style.cssText = 'display:flex;gap:10px;margin-top:10px';
-  [['coachStrReps', 'Reps'], ['coachStrRir', 'RIR']].forEach(function (f) {
-    const wrap = document.createElement('div'); wrap.style.flex = '1';
-    const lbl = document.createElement('div'); lbl.className = 'field-label'; lbl.textContent = f[1];
+  // 5.0 «Hoja de sala»: una fila por nadador, 1RM (máximo) + sugerido por ejercicio. El peso corporal
+  // y la última serie van en el detalle (toca la fila), no a la vista de todos.
+  const tgt = document.createElement('div'); tgt.className = 'card cs-obj';
+  tgt.innerHTML = '<span class="l">Objetivo<small>el sugerido se calcula contra esto</small></span>';
+  [['coachStrReps', 'reps'], ['coachStrRir', 'RIR']].forEach(function (f) {
+    const lab = document.createElement('label'); lab.className = 'cs-in';
     const inp = document.createElement('input'); inp.type = 'number'; inp.inputMode = 'numeric'; inp.value = S[f[0]];
+    inp.setAttribute('aria-label', f[1] === 'reps' ? 'Repeticiones objetivo' : 'RIR objetivo');
     inp.onchange = function (e) { S[f[0]] = Number(e.target.value); render(); };  // recalcula al salir del campo
-    wrap.appendChild(lbl); wrap.appendChild(inp); trow.appendChild(wrap);
+    lab.appendChild(inp); lab.appendChild(document.createTextNode(f[1])); tgt.appendChild(lab);
   });
-  tgt.appendChild(trow);
   d.appendChild(tgt);
 
   const R = S.coachStrReps, r = S.coachStrRir;
+  const exs = DATA.strengthEx || [];
+  // Redondeo a lo que se puede cargar, hacia abajo (conservador): barra 2,5 kg; lastre 1,25 kg
+  const roundDown = function (v, step) { return Math.floor(v / step + 1e-9) * step; };
+  const fmt = function (v) { return String(Math.round(v * 100) / 100).replace('.', ','); };
+  const sh = function (n) { return n.replace(/ press$/i, ''); };
+
+  const sheet = document.createElement('div'); sheet.className = 'card cs-sheet';
+  sheet.style.setProperty('--n', exs.length);
+  let hh = '<div class="cs-h"><span>1RM · sugerido</span>' + exs.map(function (ex) { return '<span>' + escapeHtml(sh(ex.name)) + '</span>'; }).join('') + '</div>';
+  sheet.innerHTML = hh;
 
   (DATA.coachStrAthletes || []).forEach(function (a) {
     const bwSaved = DATA.coachStrBw[a.id];
     const bwTyped = S.coachStrBwInput[a.id];
-    // Mientras escribís el peso, se usa YA para el cálculo (falta peso / 1RM / sugerido)
-    // sin esperar a que toques "kg" — ese botón solo lo deja guardado para la próxima vez.
+    // Mientras escribís el peso, se usa YA para el cálculo; se guarda al salir del campo
     const bwHasTyped = bwTyped !== undefined && bwTyped !== '' && !isNaN(Number(bwTyped));
     const bw = bwHasTyped ? Number(bwTyped) : bwSaved;
-    const card = document.createElement('div'); card.className = 'card'; card.style.marginBottom = '12px';
-
-    // cabecera + peso corporal
-    const head = document.createElement('div'); head.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px';
-    const nm = document.createElement('div'); nm.className = 'card-title'; nm.style.cssText = 'margin:0;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap'; nm.textContent = a.name;
-    head.appendChild(nm);
-    const bwWrap = document.createElement('div'); bwWrap.style.cssText = 'display:flex;align-items:center;gap:6px';
-    // El peso se guarda solo al salir del campo (o con Intro) y queda hasta que se cambie:
-    // antes había que tocar "kg" y, si no, se perdía al recargar.
-    const bwIn = document.createElement('input'); bwIn.type = 'number'; bwIn.inputMode = 'decimal';
-    bwIn.placeholder = 'peso'; bwIn.style.cssText = 'width:70px;text-align:right';
-    bwIn.setAttribute('aria-label', 'Peso corporal de ' + a.name + ' en kg');
-    bwIn.value = (S.coachStrBwInput[a.id] !== undefined) ? S.coachStrBwInput[a.id] : (bwSaved != null ? bwSaved : '');
-    bwIn.oninput = function (e) { S.coachStrBwInput[a.id] = e.target.value; };
-    const bwState = document.createElement('span'); bwState.style.cssText = 'font-size:0.75rem;color:var(--text3);min-width:22px';
-    bwState.textContent = 'kg';
-    let bwSaving = false;
-    function saveBw() {
-      const raw = S.coachStrBwInput[a.id];
-      if (raw === undefined) return;                       // no se tocó
-      const v = Number(String(raw).replace(',', '.'));
-      if (raw === '' || isNaN(v)) { S.coachStrBwInput[a.id] = undefined; render(); return; }
-      if (v < 20 || v > 200) { showToast('El peso debe estar entre 20 y 200 kg', 'error'); return; }
-      if (bwSaved != null && Number(bwSaved) === v) { S.coachStrBwInput[a.id] = undefined; render(); return; }
-      if (bwSaving) return; bwSaving = true; bwState.textContent = '…';
-      dbSaveBodyweight(a.id, Math.round(v * 10) / 10).then(function (res) {
-        bwSaving = false;
-        if (!res) { bwState.textContent = '⚠'; showToast('No se guardó el peso. Reintenta', 'error'); return; }
-        S.coachStrBwInput[a.id] = undefined;
-        showToast('✓ Peso de ' + a.name + ' guardado', 'success');
-        render();
-      });
-    }
-    bwIn.onblur = saveBw;
-    bwIn.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); bwIn.blur(); } };
-    bwWrap.appendChild(bwIn); bwWrap.appendChild(bwState); head.appendChild(bwWrap);
-    card.appendChild(head);
-
-    // Sugerencia de 72 h: punto de color + título + motivo
-    const hint = document.createElement('div');
-    hint.style.cssText = 'display:flex;align-items:baseline;gap:8px;margin:-4px 0 10px;font-size:0.8rem;color:var(--text2);min-width:0';
     let h72;
     if (DATA.allHistLoaded && DATA.teamWellHist) h72 = gymHint72(a.name);
     else h72 = { color: '#9aa7b4', title: S._gym72Failed ? 'Sugerencia de 72 h no disponible' : 'Calculando las últimas 72 h…', why: '' };
-    const dot = document.createElement('span');
-    dot.style.cssText = 'width:10px;height:10px;border-radius:50%;flex-shrink:0;background:' + h72.color;
-    dot.setAttribute('aria-hidden', 'true');
-    const ht = document.createElement('span'); ht.style.cssText = 'min-width:0;line-height:1.35';
-    ht.innerHTML = '<strong style="color:var(--text)">' + escapeHtml(h72.title) + '</strong>' + (h72.why ? ' · ' + escapeHtml(h72.why) : '');
-    hint.appendChild(dot); hint.appendChild(ht);
-    card.appendChild(hint);
+    const alert = h72.title && h72.title !== 'Normal' && h72.color !== '#9aa7b4' && h72.color !== '#30a46c';
 
-    // tabla de ejercicios
-    (DATA.strengthEx || []).forEach(function (ex) {
+    const calc = exs.map(function (ex) {
       const s = DATA.coachStrLatest[a.id + '|' + ex.id];
-      const row = document.createElement('div');
-      row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 0;border-top:1px solid rgba(100,150,190,0.15);font-size:0.82rem';
-
-      let lastTxt = '<span style="color:var(--text3)">sin dato</span>';
-      let rmTxt = '—', relTxt = '', sugTxt = '—';
-
-      if (s) {
-        lastTxt = s.load_kg + '×' + s.reps + (s.rir != null ? ' · RIR ' + s.rir : '');
-        const needsBw = ex.uses_bodyweight;
-        if (needsBw && bw == null) {
-          rmTxt = '<span style="color:var(--text3)">falta peso</span>';
-          sugTxt = '—';
-        } else {
-          const eff = needsBw ? s.load_kg + bw : s.load_kg;
-          const e1 = e1rmAdj(eff, s.reps, s.rir || 0);
-          rmTxt = e1.toFixed(0) + ' kg';
-          if (bw != null) relTxt = ' · ' + (e1 / bw).toFixed(2) + '×';
-          const sugEff = e1 / (1 + (R + r) / 30);
-          const sug = needsBw ? sugEff - bw : sugEff;          // pull-up: descuenta el peso corporal
-          sugTxt = (sug <= 0 ? 'peso corp. (asistir)' : '<strong style="color:var(--accent2)">' + sug.toFixed(1) + ' kg</strong>');
-        }
-      }
-
-      row.innerHTML =
-        '<div style="flex:1;min-width:0"><div style="font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + ex.name + '</div>'
-        + '<div style="font-size:0.72rem;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">últ: ' + lastTxt + '</div></div>'
-        + '<div style="text-align:right;min-width:54px;flex-shrink:0"><div style="font-size:0.62rem;letter-spacing:.5px;text-transform:uppercase;color:var(--text3)">1RM' + relTxt + '</div>'
-        + '<div style="font-family:monospace;font-weight:700;color:var(--text)">' + rmTxt + '</div></div>'
-        + '<div style="text-align:right;min-width:70px;flex-shrink:0"><div style="font-size:0.62rem;letter-spacing:.5px;text-transform:uppercase;color:var(--text3)">sugerido</div>'
-        + '<div style="font-family:monospace">' + sugTxt + '</div></div>';
-      card.appendChild(row);
+      if (!s) return { ex: ex, none: true };
+      const needsBw = ex.uses_bodyweight;
+      if (needsBw && bw == null) return { ex: ex, s: s, noBw: true };
+      const eff = needsBw ? s.load_kg + bw : s.load_kg;
+      const e1 = e1rmAdj(eff, s.reps, s.rir || 0);
+      const sugEff = e1 / (1 + (R + r) / 30);
+      const sug = needsBw ? roundDown(sugEff - bw, 1.25) : roundDown(sugEff, 2.5);   // pull-up: lastre
+      return { ex: ex, s: s, e1: e1, rel: bw != null ? e1 / bw : null, sug: sug, bwEx: needsBw };
     });
 
-    d.appendChild(card);
+    const row = document.createElement('div'); row.className = 'cs-r' + (S.cstrOpen === a.id ? ' open' : '');
+    row.setAttribute('role', 'button'); row.tabIndex = 0;
+    row.setAttribute('aria-expanded', S.cstrOpen === a.id ? 'true' : 'false');
+    row.innerHTML = '<div class="nm"><i style="background:' + h72.color + '"></i><span>' + escapeHtml(a.name) + (alert ? '<em style="color:' + h72.color + '">' + escapeHtml(h72.title) + '</em>' : '') + '</span></div>'
+      + calc.map(function (c) {
+        if (c.none) return '<div class="v na"><b>—</b></div>';
+        if (c.noBw) return '<div class="v na"><b>falta peso</b></div>';
+        const sg = c.bwEx ? (c.sug <= 0 ? 'PC' : '+' + fmt(c.sug)) : fmt(c.sug);
+        return '<div class="v"><b>' + Math.round(c.e1) + '</b><small>→ ' + sg + '</small></div>';
+      }).join('');
+    row.onclick = function (e) { if (e.target.closest('.cs-det')) return; S.cstrOpen = S.cstrOpen === a.id ? null : a.id; render(); };
+    row.onkeydown = function (e) { if ((e.key === 'Enter' || e.key === ' ') && !e.target.closest('.cs-det')) { e.preventDefault(); row.onclick(e); } };
+
+    if (S.cstrOpen === a.id) {
+      const det = document.createElement('div'); det.className = 'cs-det';
+      det.innerHTML = (h72.title ? '<div class="h72"><i style="background:' + h72.color + '"></i><b>' + escapeHtml(h72.title) + '</b>' + (h72.why ? ' · ' + escapeHtml(h72.why) : '') + '</div>' : '')
+        + '<div class="g">' + calc.map(function (c) {
+          return '<div><b>' + escapeHtml(c.ex.name) + '</b>'
+            + (c.s ? 'últ ' + fmt(c.s.load_kg) + '×' + c.s.reps + (c.s.rir != null ? ' · RIR ' + c.s.rir : '') : 'sin dato')
+            + (c.e1 ? '<br>1RM ' + fmt(Math.round(c.e1 * 10) / 10) + ' kg' + (c.rel != null ? ' · ' + c.rel.toFixed(2).replace('.', ',') + '×' : '') : '')
+            + (c.bwEx && c.e1 ? '<br><small>1RM con peso corporal; sugerido = lastre</small>' : '') + '</div>';
+        }).join('') + '</div>';
+      // peso corporal: se guarda al salir del campo (o con Intro)
+      const bwRow = document.createElement('div'); bwRow.className = 'bw';
+      bwRow.appendChild(document.createTextNode('Peso corporal '));
+      const bwIn = document.createElement('input'); bwIn.type = 'number'; bwIn.inputMode = 'decimal'; bwIn.placeholder = 'kg';
+      bwIn.setAttribute('aria-label', 'Peso corporal de ' + a.name + ' en kg');
+      bwIn.value = (S.coachStrBwInput[a.id] !== undefined) ? S.coachStrBwInput[a.id] : (bwSaved != null ? bwSaved : '');
+      bwIn.oninput = function (e) { S.coachStrBwInput[a.id] = e.target.value; };
+      const bwState = document.createElement('span'); bwState.className = 'st'; bwState.textContent = 'kg · solo lo ves tú';
+      let bwSaving = false;
+      function saveBw() {
+        const raw = S.coachStrBwInput[a.id];
+        if (raw === undefined) return;
+        const v = Number(String(raw).replace(',', '.'));
+        if (raw === '' || isNaN(v)) { S.coachStrBwInput[a.id] = undefined; render(); return; }
+        if (v < 20 || v > 200) { showToast('El peso debe estar entre 20 y 200 kg', 'error'); return; }
+        if (bwSaved != null && Number(bwSaved) === v) { S.coachStrBwInput[a.id] = undefined; render(); return; }
+        if (bwSaving) return; bwSaving = true; bwState.textContent = 'guardando…';
+        dbSaveBodyweight(a.id, Math.round(v * 10) / 10).then(function (res) {
+          bwSaving = false;
+          if (!res) { bwState.textContent = '⚠ no se guardó'; showToast('No se guardó el peso. Reintenta', 'error'); return; }
+          S.coachStrBwInput[a.id] = undefined;
+          showToast('✓ Peso de ' + a.name + ' guardado', 'success');
+          render();
+        });
+      }
+      bwIn.onblur = saveBw;
+      bwIn.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); bwIn.blur(); } };
+      bwRow.appendChild(bwIn); bwRow.appendChild(bwState); det.appendChild(bwRow);
+      row.appendChild(det);
+    }
+    sheet.appendChild(row);
   });
+  d.appendChild(sheet);
+  const leg = document.createElement('div'); leg.className = 'cs-leg';
+  leg.innerHTML = 'Número grande = <b>1RM estimado</b> (kg). <b>→</b> = sugerido para ' + R + ' reps a RIR ' + r + ', redondeado hacia abajo (2,5 kg; lastre 1,25 kg). En dominadas el 1RM incluye el peso corporal y el sugerido es el lastre (<b>PC</b> = solo peso corporal). Toca un nadador para ver su última serie y su peso.';
+  d.appendChild(leg);
 
   return d;
 }
@@ -5931,7 +5957,8 @@ const CHANGELOG = [
     + '<li><b>Carga › RPE</b>: el historial va <b>por semanas</b>, con la media, el objetivo y cuántos respondieron. Solo se abre la semana más reciente; toca otra para verla.</li>'
     + '<li>Junto a la media de cada día ves el <b>objetivo</b> que pusiste (obj X).</li>'
     + '<li><b>Escuadra</b>: la etiqueta de cada nadador va con el color de su nivel. <b>Dolor</b> sale en rojo.</li>'
-    + '<li>Tus nadadores tienen un <b>Inicio</b> y un <b>Mi RPE</b> nuevos: ahora el objetivo no lo ven hasta después de guardar, para que no influya en el RPE que eligen.</li></ul>' },
+    + '<li>Tus nadadores tienen un <b>Inicio</b> y un <b>Mi RPE</b> nuevos: ahora el objetivo no lo ven hasta después de guardar, para que no influya en el RPE que eligen.</li>'
+    + '<li><b>Historial › Fuerza</b>, en hoja de sala: una fila por nadador con el <b>1RM</b> de cada ejercicio y el <b>sugerido</b> debajo, redondeado a lo que se puede cargar. Toca un nadador para ver su última serie y su peso corporal (ya no sale a la vista de todos).</li></ul>' },
   { v: 40, date: '2026-12-04', role: 'athlete', text: '<div class="nt">Ondrift 5.0 · Tu Inicio y Mi RPE, nuevos</div><ul>'
     + '<li><b>Inicio</b>: el anillo es tu <b>sesión de hoy</b>, con un tramo por bloque en su color y la serie debajo. Si tienes fondo, sus metros salen aparte.</li>'
     + '<li>Si te falta el <b>check-in</b>, va lo primero. Tu <b>asistencia</b> está justo debajo de la sesión.</li>'
