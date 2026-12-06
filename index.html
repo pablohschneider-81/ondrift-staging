@@ -1086,6 +1086,8 @@
   .cs-r .nm { display: flex; align-items: center; gap: 7px; min-width: 0; font-weight: 700; font-size: 0.84rem; color: var(--text); }
   .cs-r .nm i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
   .cs-r .nm span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cs-r .nm small.bw { display: block; font-size: 0.7rem; font-weight: 700; color: var(--text2); font-variant-numeric: tabular-nums; }
+  .cs-r .nm small.bw.no { color: #B45309; }
   .cs-r .nm em { display: block; font-style: normal; font-size: 0.66rem; font-weight: 800; }
   .cs-r .v { text-align: right; line-height: 1.1; }
   .cs-r .v b { display: block; font-size: 1.05rem; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
@@ -4691,7 +4693,9 @@ function buildCoachStrength() {
     const row = document.createElement('div'); row.className = 'cs-r' + (S.cstrOpen === a.id ? ' open' : '');
     row.setAttribute('role', 'button'); row.tabIndex = 0;
     row.setAttribute('aria-expanded', S.cstrOpen === a.id ? 'true' : 'false');
-    row.innerHTML = '<div class="nm"><i style="background:' + h72.color + '"></i><span>' + escapeHtml(a.name) + (alert ? '<em style="color:' + h72.color + '">' + escapeHtml(h72.title) + '</em>' : '') + '</span></div>'
+    row.innerHTML = '<div class="nm"><i style="background:' + h72.color + '"></i><span>' + escapeHtml(a.name)
+      + '<small class="bw' + (bw == null ? ' no' : '') + '">' + (bw != null ? fmt(bw) + ' kg' : 'sin peso') + '</small>'
+      + (alert ? '<em style="color:' + h72.color + '">' + escapeHtml(h72.title) + '</em>' : '') + '</span></div>'
       + calc.map(function (c) {
         if (c.none) return '<div class="v na"><b>—</b></div>';
         if (c.noBw) return '<div class="v na"><b>falta peso</b></div>';
@@ -4719,7 +4723,7 @@ function buildCoachStrength() {
       bwIn.setAttribute('aria-label', 'Peso corporal de ' + a.name + ' en kg');
       bwIn.value = (S.coachStrBwInput[a.id] !== undefined) ? S.coachStrBwInput[a.id] : (bwSaved != null ? bwSaved : '');
       bwIn.oninput = function (e) { S.coachStrBwInput[a.id] = e.target.value; };
-      const bwState = document.createElement('span'); bwState.className = 'st'; bwState.textContent = 'kg · solo lo ves tú';
+      const bwState = document.createElement('span'); bwState.className = 'st'; bwState.textContent = 'kg';
       let bwSaving = false;
       function saveBw() {
         const raw = S.coachStrBwInput[a.id];
@@ -6022,7 +6026,7 @@ const CHANGELOG = [
     + '<li>Junto a la media de cada día ves el <b>objetivo</b> que pusiste (obj X).</li>'
     + '<li><b>Escuadra</b>: la etiqueta de cada nadador va con el color de su nivel. <b>Dolor</b> sale en rojo.</li>'
     + '<li>Tus nadadores tienen un <b>Inicio</b> y un <b>Mi RPE</b> nuevos: ahora el objetivo no lo ven hasta después de guardar, para que no influya en el RPE que eligen.</li>'
-    + '<li><b>Historial › Fuerza</b>, en hoja de sala: una fila por nadador con el <b>1RM</b> de cada ejercicio (media de las 2 mejores series de las últimas 4 semanas) y el <b>sugerido</b> debajo, calculado sobre el <b>TM</b> (90 % del 1RM por defecto, editable) y redondeado a lo que se puede cargar. Toca un nadador para ver su última serie y su peso corporal (ya no sale a la vista de todos).</li>'
+    + '<li><b>Historial › Fuerza</b>, en hoja de sala: una fila por nadador con el <b>1RM</b> de cada ejercicio (media de las 2 mejores series de las últimas 4 semanas) y el <b>sugerido</b> debajo, calculado sobre el <b>TM</b> (90 % del 1RM por defecto, editable) y redondeado a lo que se puede cargar. Bajo cada nombre ves su peso corporal; toca la fila para ver su última serie o cambiar el peso.</li>'
     + '<li><b>Carga › RPE</b> de hoy: arriba <b>Para revisar</b> (±2 o más sobre el objetivo en algún turno, cansado o agotado, con nota o RPE que no cuadra con la asistencia); el resto, y los pendientes, en fichas compactas. Toca cualquiera para comentar.</li>'
     + '<li><b>Historial › Entrenos</b>: las sesiones programadas por adelantado van plegadas arriba; cada día muestra su <b>RPE real</b> y cuántos respondieron junto al objetivo, y la papelera pasa dentro del día abierto.</li>'
     + '<li><b>Asistencia</b>: cambia de día con ‹ › u «Hoy»; todos cuentan como presentes y marcas solo las faltas (✕ ausente, J justificada), que se resaltan. Arriba ves el recuento y el botón dice <b>Guardar asistencia</b> (antes «Cerrar sesión», que se confundía con salir).</li></ul>' },
