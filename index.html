@@ -2007,6 +2007,17 @@
   .comp-a-r.open .t span { color: #b91c1c; } .comp-a-r.ok .t span { color: #15803d; }
   .comp-a-r button { flex: none; height: 34px; padding: 0 12px; border-radius: 10px; border: none; font: inherit; font-size: 0.8rem; font-weight: 800; color: #fff; cursor: pointer; background: linear-gradient(135deg,#c0392b,#e74c3c); box-shadow: 0 4px 10px rgba(192,57,43,0.28); }
   .comp-a-r.ok button { background: linear-gradient(135deg,#1e8449,#27ae60); box-shadow: 0 4px 10px rgba(30,132,73,0.28); }
+  /* Estado de hoy dentro de «Esta semana» */
+  .week-a .wk-today { grid-column: 1 / -1; display: flex; flex-wrap: wrap; row-gap: 6px; align-items: center; gap: 5px; margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(15,23,42,0.07); }
+  .wk-today .lb { flex: none; font-size: 0.62rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #475569; margin: 0 1px 0 2px; }
+  .wk-tag { flex: 0 1 auto; min-width: 0; display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 0 8px; border-radius: 999px; border: 1.5px solid rgba(29,78,216,0.35); background: #fff; font: inherit; cursor: pointer; box-shadow: 0 2px 6px rgba(29,78,216,0.08); }
+  .wk-tag i { width: 9px; height: 9px; border-radius: 50%; border: 2px solid #1D4ED8; border-right-color: transparent; }
+  .wk-tag i { flex: none; } .wk-tag b { font-size: 0.7rem; font-weight: 800; color: #0F172A; white-space: nowrap; } .wk-tag span { white-space: nowrap; }
+  .wk-tag span { font-size: 0.68rem; font-weight: 800; color: #1D4ED8; }
+  .wk-tag.done { border-color: rgba(16,185,129,0.4); background: #ECFDF5; box-shadow: none; }
+  .wk-tag.done svg { width: 13px; height: 13px; color: #059669; }
+  .wk-tag.done span { color: #047857; }
+  .wk-tag span:empty { display: none; }
   .rz-tight .rz-head { margin-bottom: 8px; }
   .rz-tight .rz-head .pack-toggle.rz-day .pack-btn { height: 34px; }
   .rz-tight .rz-sh { margin: 0 2px 6px; }
@@ -5885,7 +5896,8 @@ const CHANGELOG = [
     + '<li><b>Mi RPE</b> en una sola pantalla: elige tu RPE del 1 al 10 y cómo te has sentido. <b>Molestias</b> y <b>comentario</b> se abren solo si los necesitas.</li>'
     + '<li>El <b>RPE objetivo</b> lo ves al guardar, no antes: así eliges lo que de verdad has sentido.</li>'
     + '<li>Tus gráficas de RPE (<b>últimas sesiones</b> y <b>frente al objetivo</b>) están ahora en Mi RPE, debajo de Guardar. La <b>calculadora de ritmos</b>, en Sesión.</li>'
-    + '<li>Las competiciones próximas, juntas en una sola tarjeta, con el botón para inscribirte.</li></ul>' },
+    + '<li>Las competiciones próximas, juntas en una sola tarjeta, con el botón para inscribirte.</li>'
+    + '<li>Lo que te falta hoy (check-in y RPE de cada turno) está dentro de <b>Esta semana</b>: tócalo para ir directo.</li></ul>' },
   { v: 39, date: '2026-12-02', text: '<div class="nt">Carga (ACWR) estable durante el d\u00eda</div><ul>' + '<li>El d\u00eda de hoy solo entra en la carga cuando ya hay RPE de hoy. Antes, por la ma\u00f1ana, un d\u00eda a\u00fan sin entrenar contaba como cero y la carga sal\u00eda m\u00e1s baja de lo real.</li></ul>' },
   { v: 38, date: '2026-11-30', role: 'athlete', text: '<div class="nt">Tu Inicio, m\u00e1s claro</div><ul>' + '<li>Quitamos la tarjeta de <b>Carga 7d</b> (en UA): ahora ves tus metros, tus sesiones y tus <b>\u00faltimos 5 RPE</b> m\u00e1s grandes y f\u00e1ciles de leer.</li></ul>' },
   { v: 37, date: '2026-11-30', role: 'coach', text: '<div class="nt">Crear sesi\u00f3n, renovada</div><ul>' + '<li><b>Crear sesi\u00f3n</b> tiene nuevo dise\u00f1o: los datos de la sesi\u00f3n en una tarjeta y cada bloque de la serie en la suya. <b>Main Set (Grupo)</b> se marca en azul y <b>Main Set (Fondo)</b> en \u00e1mbar.</li>' + '<li>Abajo ves el <b>volumen planificado</b> y la intensidad mientras escribes.</li>' + '<li>En <b>Historial</b> y en la sesi\u00f3n del nadador, cada bloque va en su tarjeta con sus metros; Grupo en azul y Fondo en \u00e1mbar.</li>' + '<li>Los botones principales pasan a un azul m\u00e1s sobrio.</li></ul>' },
@@ -9734,6 +9746,7 @@ function buildWeekStripA() {
     cell.innerHTML = letters[i] + '<i class="' + cls.trim() + '">' + val + '</i>';
     grid.appendChild(cell);
   }
+  grid.appendChild(buildHoyListB(true));
   wrap.appendChild(grid);
   return wrap;
 }
@@ -10202,15 +10215,23 @@ function buildSeriesB() {
   return wrap;
 }
 // Estado de hoy en fichas: check-in y un RPE por turno
-function buildHoyListB() {
+function buildHoyListB(inWeek) {
   const today = todayStr();
   const w = todayWellness(S.athleteName);
   const rpeEntry = normRPE(getDayRPE(today)[S.athleteName]);
   const slots = daySlots(getSession(today));
-  const grid = document.createElement('div'); grid.className = 'hx-chips';
+  const grid = document.createElement('div'); grid.className = inWeek ? 'wk-today' : 'hx-chips';
+  if (inWeek) grid.innerHTML = '<span class="lb">Hoy</span>';
   const add = function(lb, val, done, on) {
-    const c = document.createElement('button'); c.type = 'button'; c.className = 'hx-chip' + (done ? ' done' : ' todo');
-    c.innerHTML = '<span class="ic">' + (done ? ICO_B.check : '') + '</span><b>' + lb + '</b><span class="v">' + val + '</span>';
+    const c = document.createElement('button'); c.type = 'button';
+    if (inWeek) {
+      // 5.0: dentro de «Esta semana», como etiquetas pequeñas (antes, fichas grandes sueltas debajo)
+      c.className = 'wk-tag' + (done ? ' done' : '');
+      c.innerHTML = (done ? ICO_B.check : '<i></i>') + '<b>' + lb + '</b>' + (done ? '<span>' + (val === 'Listo' ? '' : val.replace(/^RPE /, '')) + '</span>' : '<span>falta</span>');
+    } else {
+      c.className = 'hx-chip' + (done ? ' done' : ' todo');
+      c.innerHTML = '<span class="ic">' + (done ? ICO_B.check : '') + '</span><b>' + lb + '</b><span class="v">' + val + '</span>';
+    }
     c.onclick = on; grid.appendChild(c);
   };
   add('Check-in', w ? 'Listo' : 'Falta', !!w, function() { const el = document.getElementById('hx-checkin'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
@@ -10275,8 +10296,7 @@ function buildAthleteInicio() {
   d.appendChild(buildTodayRingB());
   // La asistencia va arriba: es de lo que más mira el nadador (y su entrenador)
   const attTop = buildAttendanceCardB(); if (attTop) d.appendChild(attTop);
-  d.appendChild(buildWeekStripA());
-  d.appendChild(buildHoyListB());
+  d.appendChild(buildWeekStripA()); // lleva dentro el estado de hoy (check-in y RPE por turno)
   if (!ckPending) { const wc = buildWellnessCheckin(); wc.id = 'hx-checkin'; d.appendChild(wc); }
   d.appendChild(buildAthleteProgress());
 
