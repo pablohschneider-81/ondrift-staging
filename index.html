@@ -1667,6 +1667,22 @@
   .hx-acwr small { font-size: 0.64rem; font-weight: 800; letter-spacing: 0.12em; color: #475569; }
   .hx-acwr b { font-size: 2.1rem; font-weight: 800; letter-spacing: -0.03em; color: #0F172A; line-height: 1.05; font-variant-numeric: tabular-nums; }
   .hx-acwr .in span { font-size: 0.78rem; font-weight: 800; color: var(--ac); }
+  .hx-load { display: flex; align-items: center; gap: 14px; margin-top: 4px; }
+  .hx-load .hx-acwr { width: 104px; height: 104px; margin: 0; flex: none; }
+  .hx-load .hx-acwr::before { inset: 11px; }
+  .hx-load .hx-acwr small { font-size: 0.56rem; }
+  .hx-load .hx-acwr b { font-size: 1.45rem; }
+  .hx-load-r { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .hx-load-r .t { font-size: 1rem; font-weight: 800; color: var(--ac); }
+  .hx-load-r .m { font-size: 0.78rem; font-weight: 700; color: #0F172A; line-height: 1.3; }
+  .hx-load-r .m.ok { color: #047857; }
+  .hx-load-r .n { font-size: 0.72rem; color: #475569; }
+  .hx-wk { display: flex; align-items: flex-end; gap: 6px; height: 46px; margin-top: 6px; }
+  .hx-wk .b { flex: 1; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-end; height: 100%; }
+  .hx-wk .b i { display: block; border-radius: 4px 4px 2px 2px; background: rgba(2,132,199,0.28); min-height: 3px; }
+  .hx-wk .b.now i { background: linear-gradient(180deg, #22D3EE, #0284C7); }
+  .hx-wk .b em { font-style: normal; font-size: 0.6rem; color: #475569; text-align: center; margin-top: 2px; font-weight: 600; }
+  .hx-wk .b.now em { color: #0369A1; font-weight: 800; }
   .hx-ua { text-align: center; font-size: 0.74rem; color: #475569; margin-top: 6px; font-variant-numeric: tabular-nums; }
   .hx-hero .hero-cta { display: flex !important; align-items: center; justify-content: center; gap: 10px; margin-top: 16px !important; min-height: 52px; font-size: 1rem !important;
     background: var(--gel-shine), var(--gel) !important; }
@@ -5897,7 +5913,8 @@ const CHANGELOG = [
     + '<li>El <b>RPE objetivo</b> lo ves al guardar, no antes: así eliges lo que de verdad has sentido.</li>'
     + '<li>Tus gráficas de RPE (<b>últimas sesiones</b> y <b>frente al objetivo</b>) están ahora en Mi RPE, debajo de Guardar. La <b>calculadora de ritmos</b>, en Sesión.</li>'
     + '<li>Las competiciones próximas, juntas en una sola tarjeta, con el botón para inscribirte.</li>'
-    + '<li>Lo que te falta hoy (check-in y RPE de cada turno) está dentro de <b>Esta semana</b>: tócalo para ir directo.</li></ul>' },
+    + '<li>Lo que te falta hoy (check-in y RPE de cada turno) está dentro de <b>Esta semana</b>: tócalo para ir directo.</li>'
+    + '<li>Tu carga, en un solo sitio: el ACWR y tus <b>4 últimas semanas</b> juntos en Inicio (antes «Mi carga» estaba repetida en Tu progreso).</li></ul>' },
   { v: 39, date: '2026-12-02', text: '<div class="nt">Carga (ACWR) estable durante el d\u00eda</div><ul>' + '<li>El d\u00eda de hoy solo entra en la carga cuando ya hay RPE de hoy. Antes, por la ma\u00f1ana, un d\u00eda a\u00fan sin entrenar contaba como cero y la carga sal\u00eda m\u00e1s baja de lo real.</li></ul>' },
   { v: 38, date: '2026-11-30', role: 'athlete', text: '<div class="nt">Tu Inicio, m\u00e1s claro</div><ul>' + '<li>Quitamos la tarjeta de <b>Carga 7d</b> (en UA): ahora ves tus metros, tus sesiones y tus <b>\u00faltimos 5 RPE</b> m\u00e1s grandes y f\u00e1ciles de leer.</li></ul>' },
   { v: 37, date: '2026-11-30', role: 'coach', text: '<div class="nt">Crear sesi\u00f3n, renovada</div><ul>' + '<li><b>Crear sesi\u00f3n</b> tiene nuevo dise\u00f1o: los datos de la sesi\u00f3n en una tarjeta y cada bloque de la serie en la suya. <b>Main Set (Grupo)</b> se marca en azul y <b>Main Set (Fondo)</b> en \u00e1mbar.</li>' + '<li>Abajo ves el <b>volumen planificado</b> y la intensidad mientras escribes.</li>' + '<li>En <b>Historial</b> y en la sesi\u00f3n del nadador, cada bloque va en su tarjeta con sus metros; Grupo en azul y Fondo en \u00e1mbar.</li>' + '<li>Los botones principales pasan a un azul m\u00e1s sobrio.</li></ul>' },
@@ -9953,12 +9970,16 @@ function apWellness(name) {
   else msg = apMsg('note', 'Estás en tu línea: ' + todayV + '/20, tu media es ' + apFmt(base, 1) + '.');
   return '<div class="ap-block"><div class="ap-ttl">Mi bienestar <span>14 días</span></div>' + svg + msg + '</div>';
 }
-function apLoad(name) {
+function apLoadWeeks(name) {
   const hist = DATA.athleteHist[name] || [];
   const t = todayStr();
   const weeks = [0, 0, 0, 0];   // 0 = esta semana (últimos 7 días)
   hist.forEach(function (h) { const days = Math.round((new Date(t + 'T12:00:00') - new Date(h.date + 'T12:00:00')) / 86400000);
     const w = Math.floor(days / 7); if (w >= 0 && w < 4) weeks[w] += (h.rpe || 0) * (h.duration || 80); });
+  return weeks;
+}
+function apLoad(name) {
+  const weeks = apLoadWeeks(name);
   const max = Math.max.apply(null, weeks.concat([1]));
   const W = 300, H = 92, bw = 46, gap = (W - 4 * bw) / 5;
   let bars = '';
@@ -10017,7 +10038,7 @@ function buildAthleteProgress() {
   }
   const st = document.createElement('div'); st.className = 'section-title'; st.textContent = 'Tu progreso'; wrap.appendChild(st);
   const card = document.createElement('div'); card.className = 'card ap-card';
-  card.innerHTML = apStreak(name) + apWellness(name) + apLoad(name) + apStrength();
+  card.innerHTML = apStreak(name) + apWellness(name) + apStrength()   /* 5.0: «Mi carga» se unifica con el ACWR en la tarjeta de Inicio */;
   wrap.appendChild(card);
   return wrap;
 }
@@ -10165,14 +10186,20 @@ function buildTodayRingB() {
   // ACWR dentro de la misma tarjeta, en lenguaje del atleta
   const a = acwrStateB(S.athleteName);
   const parts = acwrPartsB(S.athleteName);
-  html += '<div class="hx-div"><span>Tu carga · ACWR</span></div>';
-  html += '<div class="hx-acwr" style="--ac:' + a.col + '"><svg viewBox="0 0 150 150" aria-hidden="true"><defs><linearGradient id="acg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#5EEAD4"/><stop offset="1" stop-color="' + a.col + '"/></linearGradient></defs>' +
-    '<circle cx="75" cy="75" r="62" fill="none" stroke="rgba(224,242,254,.9)" stroke-width="11"/>' +
-    '<circle cx="75" cy="75" r="62" fill="none" stroke="url(#acg)" stroke-width="11" stroke-linecap="round" stroke-dasharray="389.6" stroke-dashoffset="' + (389.6 * (1 - a.frac)).toFixed(1) + '" transform="rotate(-90 75 75)"' + (a.frac <= 0 ? ' opacity="0"' : '') + '/></svg>' +
-    '<div class="in"><small>ACWR</small><b>' + (a.r != null ? a.r.toFixed(2) : (a.cal ? a.cal.days + '/14' : '—')) + '</b><span>' + a.title + '</span></div></div>';
-  html += '<div class="hx-pill' + (a.ok ? ' ok' : '') + '" style="margin-top:10px">' + (a.ok ? '<span class="ck ok">' + ICO_B.check + '</span>' : '') + a.pill + '</div>';
-  // Sin UA para el nadador: no le dicen nada. Solo la nota en su idioma (calibrando / qué hacer)
-  if (a.note) html += '<div class="hx-ua">' + a.note + '</div>';
+  html += '<div class="hx-div"><span>Tu carga</span></div>';
+  // 5.0: una sola lectura de carga — anillo ACWR pequeño + 4 semanas (antes «Mi carga» en Tu progreso)
+  const wk = apLoadWeeks(S.athleteName), wmax = Math.max.apply(null, wk.concat([1]));
+  const bars = [3, 2, 1, 0].map(function(w) {
+    return '<span class="b' + (w === 0 ? ' now' : '') + '"><i style="height:' + Math.max(4, Math.round(100 * wk[w] / wmax)) + '%"></i><em>' + (w === 0 ? 'esta' : '−' + w) + '</em></span>';
+  }).join('');
+  html += '<div class="hx-load" style="--ac:' + a.col + '">' +
+    '<div class="hx-acwr"><svg viewBox="0 0 150 150" aria-hidden="true"><defs><linearGradient id="acg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#5EEAD4"/><stop offset="1" stop-color="' + a.col + '"/></linearGradient></defs>' +
+    '<circle cx="75" cy="75" r="62" fill="none" stroke="rgba(224,242,254,.9)" stroke-width="13"/>' +
+    '<circle cx="75" cy="75" r="62" fill="none" stroke="url(#acg)" stroke-width="13" stroke-linecap="round" stroke-dasharray="389.6" stroke-dashoffset="' + (389.6 * (1 - a.frac)).toFixed(1) + '" transform="rotate(-90 75 75)"' + (a.frac <= 0 ? ' opacity="0"' : '') + '/></svg>' +
+    '<div class="in"><small>ACWR</small><b>' + (a.r != null ? a.r.toFixed(2) : (a.cal ? a.cal.days + '/14' : '—')) + '</b></div></div>' +
+    '<div class="hx-load-r"><b class="t">' + a.title + '</b><span class="m' + (a.ok ? ' ok' : '') + '">' + a.pill + '</span>' +
+    (a.note ? '<span class="n">' + a.note + '</span>' : '') +
+    '<div class="hx-wk" role="img" aria-label="Tu carga de las últimas 4 semanas (RPE × minutos)">' + bars + '</div></div></div>';
   card.innerHTML = html;
   if (s) {
     const done = rpeEntry && rpeEntry[s.slot];
