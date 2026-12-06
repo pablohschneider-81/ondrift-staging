@@ -1016,9 +1016,20 @@
   .ap-ttl span { font-size: 0.68rem; font-weight: 600; color: var(--text3); }
   .ap-msg { margin-top: 6px; padding: 7px 10px; border-left: 3px solid; border-radius: 6px; background: rgba(255,255,255,0.55); font-size: 0.8rem; line-height: 1.4; color: var(--text2); }
   .ap-msg b { color: var(--text); }
-  .ap-streak { display: flex; align-items: center; gap: 10px; }
-  .ap-streak b { font-size: 1.8rem; font-weight: 800; color: #0a84ff; line-height: 1; }
-  .ap-streak span { font-size: 0.8rem; color: var(--text2); }
+  .ap-streak { display: flex; align-items: center; gap: 12px; }
+  .ap-streak > b { font-size: 2rem; font-weight: 800; color: #0369A1; line-height: 1; font-variant-numeric: tabular-nums; min-width: 28px; text-align: center; }
+  .ap-streak > div { flex: 1; min-width: 0; }
+  .ap-streak span { display: block; font-size: 0.8rem; font-weight: 600; color: var(--text2); }
+  .ap-dots { display: flex; gap: 4px; margin-top: 6px; }
+  .ap-dots i { flex: 1; max-width: 22px; height: 8px; border-radius: 4px; background: rgba(2,132,199,0.12); }
+  .ap-dots i.half { background: linear-gradient(90deg, #22D3EE 50%, rgba(2,132,199,0.12) 50%); }
+  .ap-dots i.full { background: linear-gradient(90deg, #22D3EE, #0284C7); }
+  .ap-card .ap-msg { border-left: 0; border-radius: 10px; padding: 8px 10px 8px 26px; position: relative; background: rgba(255,255,255,0.7); box-shadow: 0 4px 12px -8px rgba(3,105,161,0.35); }
+  .ap-card .ap-msg::before { content: ""; position: absolute; left: 10px; top: 13px; width: 8px; height: 8px; border-radius: 50%; background: var(--mc); }
+  .ap-card .ap-ttl span { font-weight: 700; }
+  .ap-str .d { font-size: 0.7rem; font-weight: 800; padding: 2px 7px; border-radius: 999px; margin-left: 6px; }
+  .ap-str .d.up { color: #047857; background: #D1FAE5; }
+  .ap-str .d.dn { color: #B45309; background: #FEF3C7; }
   .ap-str { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 4px 0; }
   .ap-str b { display: block; font-size: 0.82rem; color: var(--text); }
   .ap-str small { font-size: 0.72rem; color: var(--text3); }
@@ -5914,7 +5925,8 @@ const CHANGELOG = [
     + '<li>Tus gráficas de RPE (<b>últimas sesiones</b> y <b>frente al objetivo</b>) están ahora en Mi RPE, debajo de Guardar. La <b>calculadora de ritmos</b>, en Sesión.</li>'
     + '<li>Las competiciones próximas, juntas en una sola tarjeta, con el botón para inscribirte.</li>'
     + '<li>Lo que te falta hoy (check-in y RPE de cada turno) está dentro de <b>Esta semana</b>: tócalo para ir directo.</li>'
-    + '<li>Tu carga, en un solo sitio: el ACWR y tus <b>4 últimas semanas</b> juntos en Inicio (antes «Mi carga» estaba repetida en Tu progreso).</li></ul>' },
+    + '<li>Tu carga, en un solo sitio: el ACWR y tus <b>4 últimas semanas</b> juntos en Inicio (antes «Mi carga» estaba repetida en Tu progreso).</li>'
+    + '<li><b>Tu progreso</b>, renovado: tu racha con tus 10 últimos entrenos de un vistazo, bienestar con tu media y la subida de fuerza marcada en verde.</li></ul>' },
   { v: 39, date: '2026-12-02', text: '<div class="nt">Carga (ACWR) estable durante el d\u00eda</div><ul>' + '<li>El d\u00eda de hoy solo entra en la carga cuando ya hay RPE de hoy. Antes, por la ma\u00f1ana, un d\u00eda a\u00fan sin entrenar contaba como cero y la carga sal\u00eda m\u00e1s baja de lo real.</li></ul>' },
   { v: 38, date: '2026-11-30', role: 'athlete', text: '<div class="nt">Tu Inicio, m\u00e1s claro</div><ul>' + '<li>Quitamos la tarjeta de <b>Carga 7d</b> (en UA): ahora ves tus metros, tus sesiones y tus <b>\u00faltimos 5 RPE</b> m\u00e1s grandes y f\u00e1ciles de leer.</li></ul>' },
   { v: 37, date: '2026-11-30', role: 'coach', text: '<div class="nt">Crear sesi\u00f3n, renovada</div><ul>' + '<li><b>Crear sesi\u00f3n</b> tiene nuevo dise\u00f1o: los datos de la sesi\u00f3n en una tarjeta y cada bloque de la serie en la suya. <b>Main Set (Grupo)</b> se marca en azul y <b>Main Set (Fondo)</b> en \u00e1mbar.</li>' + '<li>Abajo ves el <b>volumen planificado</b> y la intensidad mientras escribes.</li>' + '<li>En <b>Historial</b> y en la sesi\u00f3n del nadador, cada bloque va en su tarjeta con sus metros; Grupo en azul y Fondo en \u00e1mbar.</li>' + '<li>Los botones principales pasan a un azul m\u00e1s sobrio.</li></ul>' },
@@ -9930,8 +9942,8 @@ function buildTeamMessageComposer() {
 function apMean(a) { return a.length ? a.reduce(function (x, y) { return x + y; }, 0) / a.length : null; }
 function apFmt(n, dec) { return String(Math.round(n * Math.pow(10, dec || 0)) / Math.pow(10, dec || 0)).replace('.', ','); }
 function apMsg(kind, html) {
-  const c = { good: '#1e8449', warn: '#c0392b', info: '#0a84ff', note: '#4a6a8a' }[kind] || '#4a6a8a';
-  return '<div class="ap-msg" style="border-left-color:' + c + '">' + html + '</div>';
+  const c = { good: '#10B981', warn: '#E11D48', info: '#0284C7', note: '#94A3B8' }[kind] || '#94A3B8';
+  return '<div class="ap-msg" style="border-left-color:' + c + ';--mc:' + c + '">' + html + '</div>';
 }
 function apWellness(name) {
   const hist = DATA.athleteWellHist[name] || [];
@@ -9950,9 +9962,12 @@ function apWellness(name) {
   const W = 300, H = 80, P = 10, y = function (v) { return P + (H - 2 * P) * (1 - (v - lo) / ((hi - lo) || 1)); }, x = function (i) { return P + i * (W - 2 * P) / 13; };
   let path = '', dots = '';
   pts.forEach(function (p, i) { if (p.v == null) return; path += (path ? ' L' : 'M') + x(i).toFixed(1) + ' ' + y(p.v).toFixed(1);
-    dots += '<circle cx="' + x(i).toFixed(1) + '" cy="' + y(p.v).toFixed(1) + '" r="' + (i === 13 ? 4.5 : 3) + '" fill="' + (i === 13 ? wellCompColor(p.v) : '#0a84ff') + '"/>'; });
-  const baseLine = base != null ? '<line x1="' + P + '" x2="' + (W - P) + '" y1="' + y(base).toFixed(1) + '" y2="' + y(base).toFixed(1) + '" stroke="rgba(74,106,134,0.55)" stroke-dasharray="4 4"/><text x="' + (W - P) + '" y="' + (y(base) - 4).toFixed(1) + '" text-anchor="end" font-size="9" fill="#4a6a8a">tu media ' + apFmt(base, 1) + '</text>' : '';
-  const svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" height="' + H + '" role="img" aria-label="Tu bienestar de los últimos 14 días">' + baseLine + (path ? '<path d="' + path + '" fill="none" stroke="#0a84ff" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>' : '') + dots + '</svg>';
+    dots += '<circle cx="' + x(i).toFixed(1) + '" cy="' + y(p.v).toFixed(1) + '" r="' + (i === 13 ? 5 : 2.6) + '" fill="' + (i === 13 ? wellCompColor(p.v) : '#0284C7') + '"' + (i === 13 ? ' stroke="#fff" stroke-width="2"' : '') + '/>'; });
+  // 5.0: área bajo la línea (solo del primer al último punto con dato)
+  const ix = pts.map(function (p, i) { return p.v != null ? i : -1; }).filter(function (i) { return i >= 0; });
+  const area = ix.length > 1 ? '<path d="' + path + ' L' + x(ix[ix.length - 1]).toFixed(1) + ' ' + (H - 2) + ' L' + x(ix[0]).toFixed(1) + ' ' + (H - 2) + ' Z" fill="url(#apwg)"/>' : '';
+  const baseLine = base != null ? '<line x1="' + P + '" x2="' + (W - P) + '" y1="' + y(base).toFixed(1) + '" y2="' + y(base).toFixed(1) + '" stroke="rgba(71,85,105,0.5)" stroke-dasharray="4 4"/><text x="' + (W - P) + '" y="' + (y(base) - 4).toFixed(1) + '" text-anchor="end" font-size="9" font-weight="700" fill="#475569">tu media ' + apFmt(base, 1) + '</text>' : '';
+  const svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" height="' + H + '" role="img" aria-label="Tu bienestar de los últimos 14 días"><defs><linearGradient id="apwg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22D3EE" stop-opacity=".35"/><stop offset="1" stop-color="#22D3EE" stop-opacity="0"/></linearGradient></defs>' + area + baseLine + (path ? '<path d="' + path + '" fill="none" stroke="#0284C7" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>' : '') + dots + '</svg>';
   // mensaje
   let msg;
   const last3 = [0, 1, 2].map(function (i) { return byDate[dateOffsetA(t, -i)]; });
@@ -9962,11 +9977,10 @@ function apWellness(name) {
   else if (base == null) msg = apMsg('info', 'Llevas <b>' + n + '</b> check-in' + (n === 1 ? '' : 's') + '. Con <b>7</b>, tu entrenador podrá compararte contigo mismo.');
   else if (below >= 2) msg = apMsg('warn', 'Llevas <b>' + below + ' días</b> por debajo de tu media. Cuéntaselo a tu entrenador: puede ajustar el entreno.');
   else if (todayV != null && todayV >= base + 2) msg = apMsg('good', 'Hoy llegas <b>' + apFmt(todayV - base, 1) + ' puntos por encima</b> de tu media.');
-  else if (todayV == null && daySlots(DATA.sessions && DATA.sessions[t]).length) msg = apMsg('note', 'Aún no has hecho el check-in de hoy.');
-  else if (todayV == null) { const lastD = Object.keys(byDate).filter(function (d) { return byDate[d] != null; }).sort().pop();
+  else if (todayV == null) {   /* 5.0: sin «aún no has hecho el check-in»: ya lo dicen el check-in y Esta semana */ const lastD = Object.keys(byDate).filter(function (d) { return byDate[d] != null; }).sort().pop();
     const lv = byDate[lastD], df = lv - base;
     msg = df <= -2 ? apMsg('warn', 'Tu último check-in (' + formatDateLabel(lastD) + ') fue <b>' + apFmt(-df, 1) + ' puntos por debajo</b> de tu media. Aprovecha el descanso de hoy.')
-      : apMsg(df >= 2 ? 'good' : 'note', 'Último check-in (' + formatDateLabel(lastD) + '): <b>' + lv + '/20</b>, tu media es ' + apFmt(base, 1) + '. Hoy descansas.'); }
+      : apMsg(df >= 2 ? 'good' : 'note', 'Último check-in (' + formatDateLabel(lastD) + '): <b>' + lv + '/20</b>, tu media es ' + apFmt(base, 1) + '.'); }
   else msg = apMsg('note', 'Estás en tu línea: ' + todayV + '/20, tu media es ' + apFmt(base, 1) + '.');
   return '<div class="ap-block"><div class="ap-ttl">Mi bienestar <span>14 días</span></div>' + svg + msg + '</div>';
 }
@@ -10011,8 +10025,9 @@ function apStrength() {
     const v = tr[k].map(Number), first = v[0], last = v[v.length - 1], diff = last - first;
     const W = 120, H = 30, mn = Math.min.apply(null, v), mx = Math.max.apply(null, v), sp = (mx - mn) || 1;
     const path = v.map(function (val, i) { return (i ? 'L' : 'M') + (4 + i * (W - 8) / Math.max(v.length - 1, 1)).toFixed(1) + ' ' + (H - 4 - (val - mn) / sp * (H - 8)).toFixed(1); }).join(' ');
-    rows += '<div class="ap-str"><div><b>' + escapeHtml(k) + '</b><small>' + Math.round(last) + ' kg' + (v.length > 1 ? ' · ' + (diff >= 0 ? '+' : '−') + apFmt(Math.abs(diff), 1) + ' kg' : '') + '</small></div>'
-      + '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" aria-hidden="true"><path d="' + path + '" fill="none" stroke="' + (diff >= 0 ? '#1e8449' : '#d97706') + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>';
+    const ly = (H - 4 - (last - mn) / sp * (H - 8)).toFixed(1), col = diff >= 0 ? '#059669' : '#D97706';
+    rows += '<div class="ap-str"><div><b>' + escapeHtml(k) + '</b><small>' + Math.round(last) + ' kg' + (v.length > 1 && Math.abs(diff) >= 0.5 ? '<span class="d ' + (diff >= 0 ? 'up' : 'dn') + '">' + (diff >= 0 ? '+' : '−') + apFmt(Math.abs(diff), 1) + ' kg</span>' : '') + '</small></div>'
+      + '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" aria-hidden="true"><path d="' + path + '" fill="none" stroke="' + col + '" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>' + (v.length > 1 ? '<circle cx="' + (W - 4) + '" cy="' + ly + '" r="3.2" fill="' + col + '"/>' : '') + '</svg></div>';
     if (v.length > 1 && (!best || diff > best.diff)) best = { k: k, diff: diff };
   });
   const msg = best && best.diff > 0 ? apMsg('good', 'Tu <b>' + escapeHtml(best.k) + '</b> ha subido <b>' + apFmt(best.diff, 1) + ' kg</b> desde que lo registras.')
@@ -10027,7 +10042,10 @@ function apStreak(name) {
   for (let i = 1; i < 28; i++) { const ds = dateOffsetA(t, -i); if (!daySlots(DATA.sessions && DATA.sessions[ds]).length) continue; if (rpeD[ds] && wD[ds]) streak++; else break; }
   const yd = dateOffsetA(t, -1); const ySlots = daySlots(DATA.sessions && DATA.sessions[yd]).length;
   const missingY = ySlots > 0 && !rpeD[yd];
-  let html = '<div class="ap-streak"><b>' + streak + '</b><span>entreno' + (streak === 1 ? '' : 's') + ' seguidos con check-in y RPE</span></div>';
+  // 5.0: últimos 10 días de entreno (antiguo → ayer): lleno = check-in + RPE, medio = solo uno
+  const td = []; for (let i = 1; i < 28 && td.length < 10; i++) { const ds = dateOffsetA(t, -i); if (daySlots(DATA.sessions && DATA.sessions[ds]).length) td.push(ds); }
+  const dots = td.reverse().map(function (ds) { const k = (rpeD[ds] ? 1 : 0) + (wD[ds] ? 1 : 0); return '<i class="' + (k === 2 ? 'full' : k ? 'half' : '') + '"></i>'; }).join('');
+  let html = '<div class="ap-streak"><b>' + streak + '</b><div><span>entreno' + (streak === 1 ? '' : 's') + ' seguidos con check-in y RPE</span>' + (td.length ? '<div class="ap-dots" role="img" aria-label="Tus últimos ' + td.length + ' entrenos">' + dots + '</div>' : '') + '</div></div>';
   if (missingY) html += apMsg('warn', 'No has puesto el <b>RPE de ayer</b>. Ponlo ahora en <b>Mi RPE</b>: si no, tu carga sale mal.');
   return html;
 }
