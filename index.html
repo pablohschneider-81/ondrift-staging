@@ -1126,6 +1126,16 @@
 <style id="rpe-lista">
   /* ---------- RPE de hoy: lista con botón ⋯ ---------- */
   .rpe-list { padding: 2px 14px; }
+  .rpe-subt { display: flex; align-items: center; gap: 7px; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text2); margin: 4px 4px 6px; }
+  .rpe-subt i { width: 8px; height: 8px; border-radius: 50%; background: #0f9d58; }
+  .rpe-subt.warn i { background: #d97706; }
+  .rpe-why { font-weight: 800; color: #B45309; }
+  .rpe-chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 6px; padding: 10px !important; margin-bottom: 14px; }
+  .rpe-chip.pend .rpe-circle { background: rgba(148,163,184,0.25); color: #64748B; }
+  .rpe-chip { display: flex; align-items: center; gap: 3px; min-width: 0; padding: 5px 8px 5px 5px; border-radius: 999px; border: 0; background: rgba(255,255,255,0.75); box-shadow: 0 2px 8px -5px rgba(3,105,161,0.4); font: inherit; cursor: pointer; position: relative; }
+  .rpe-chip .rpe-circle { width: 24px; height: 24px; font-size: 0.72rem; flex: none; }
+  .rpe-chip .n { margin-left: 4px; font-size: 0.76rem; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rpe-chip .cd { position: absolute; top: 3px; right: 6px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
   .rpe-row { display: flex; align-items: center; gap: 10px; padding: 11px 0; border-bottom: 1px solid var(--line); }
   .rpe-row:last-child { border-bottom: 0; }
   .rpe-circles { display: flex; gap: 4px; flex: none; }
@@ -5994,7 +6004,8 @@ const CHANGELOG = [
     + '<li><b>Escuadra</b>: la etiqueta de cada nadador va con el color de su nivel. <b>Dolor</b> sale en rojo.</li>'
     + '<li>Tus nadadores tienen un <b>Inicio</b> y un <b>Mi RPE</b> nuevos: ahora el objetivo no lo ven hasta después de guardar, para que no influya en el RPE que eligen.</li>'
     + '<li><b>Historial › Fuerza</b>, en hoja de sala: una fila por nadador con el <b>1RM</b> de cada ejercicio (media de las 2 mejores series de las últimas 4 semanas) y el <b>sugerido</b> debajo, redondeado a lo que se puede cargar. Toca un nadador para ver su última serie y su peso corporal (ya no sale a la vista de todos).</li>'
-    + '<li><b>Escuadra › ACWR por atleta</b>: una tabla con una fila por nadador (zona, ACWR, RPE, monotonía y asistencia del mes) y arriba el reparto del equipo por zonas. Toca una fila para ver el detalle.</li></ul>' },
+    + '<li><b>Escuadra › ACWR por atleta</b>: una tabla con una fila por nadador (zona, ACWR, RPE, monotonía y asistencia del mes) y arriba el reparto del equipo por zonas. Toca una fila para ver el detalle.</li>'
+    + '<li><b>Carga › RPE</b> de hoy: arriba <b>Para revisar</b> (±2 o más sobre el objetivo en algún turno, cansado o agotado, con nota o RPE que no cuadra con la asistencia); el resto, y los pendientes, en fichas compactas. Toca cualquiera para comentar.</li></ul>' },
   { v: 40, date: '2026-12-04', role: 'athlete', text: '<div class="nt">Ondrift 5.0 · Tu Inicio y Mi RPE, nuevos</div><ul>'
     + '<li><b>Inicio</b>: el anillo es tu <b>sesión de hoy</b>, con un tramo por bloque en su color y la serie debajo. Si tienes fondo, sus metros salen aparte.</li>'
     + '<li>Si te falta el <b>check-in</b>, va lo primero. Tu <b>asistencia</b> está justo debajo de la sesión.</li>'
@@ -7193,7 +7204,7 @@ function buildCoachRPE() {
   // Lista: RPE, nombre y estado, desvío y un botón ⋯ con las acciones
   const targetLbl = todaySlots.map(function(s) { return s.sess.targetRPE; }).filter(Boolean).join(' / ');
   const MORE_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>';
-  const answeredRows = [], pendingRows = [];
+  const answeredRows = [], pendingRows = [], okChips = [];
   // Asistencia de hoy (mañana y tarde) para marcar los RPE que no cuadran con ella
   const attToday = attendanceToday(today, todaySlots);
   athletes.forEach(function(name) {
@@ -7218,28 +7229,52 @@ function buildCoachRPE() {
       const lastSub = subs[subs.length - 1].data;
       const fat = FATIGUE.find(function(f) { return f.v === lastSub.fatigue; }) || FATIGUE[0];
       const slotMap = normDay(session) || {};
-      let deltaSum = 0, deltaCount = 0;
+      let deltaSum = 0, deltaCount = 0, worst = 0, worstSlot = null;   // worst: el turno más desviado (la media de 2 turnos escondía un −3)
       subs.forEach(function(sub) {
         const target = slotMap[sub.slot] ? slotMap[sub.slot].targetRPE : null;
-        if (target) { deltaSum += sub.data.rpe - target; deltaCount++; }
+        if (target) { const dv = sub.data.rpe - target; deltaSum += dv; deltaCount++; if (Math.abs(dv) > Math.abs(worst)) { worst = dv; worstSlot = sub.slot; } }
       });
-      const delta = deltaCount > 0 ? Math.round(deltaSum / deltaCount) : 0;
+      const avgD = deltaCount > 0 ? Math.round(deltaSum / deltaCount) : 0;
+      const delta = Math.abs(worst) >= 2 ? worst : avgD;   // si un turno se desvía ≥2, se muestra ese
       const deltaStr = deltaCount > 0 ? (delta > 0 ? '+' + delta : delta < 0 ? '' + delta : '=') : '';
       const dClass = deltaCount > 0 ? deltaClass(delta) : '';
       const note = lastSub.note ? '<small class="rpe-note">“' + escapeHtml(lastSub.note) + '”</small>' : '';
-      answeredRows.push('<div class="rpe-row"><div class="rpe-circles">' + circles + '</div>' +
+      // 5.0: a revisar si se desvía ≥2 del objetivo, llega cansado/agotado, dejó nota o el RPE no cuadra con la asistencia
+      const why = [];
+      if (deltaCount > 0 && Math.abs(worst) >= 2) why.push((subs.length > 1 ? (SLOT_LABEL[worstSlot] || '') + ' ' : '') + (worst > 0 ? '+' : '−') + Math.abs(worst) + ' vs objetivo');
+      const tired = lastSub.fatigue >= 4;   // ya se ve en la etiqueta de fatiga, no se repite
+      if (lastSub.note) why.push('nota');
+      if (bad.length) why.push('asistencia');
+      const sev = Math.abs(worst) * 2 + (lastSub.fatigue >= 4 ? lastSub.fatigue - 2 : 0) + (lastSub.note ? 1 : 0) + (bad.length ? 3 : 0);
+      if (!why.length && !tired) {
+        okChips.push('<button class="rpe-chip" data-more-ath="' + escapeHtml(name) + '" aria-label="' + escapeHtml(name) + ', RPE ' + subs.map(function(x) { return x.data.rpe; }).join(' y ') + ', ' + fat.label + '">'
+          + subs.map(function(sub) { return '<span class="rpe-circle" style="' + rpeCircleStyle(sub.data.rpe) + '">' + sub.data.rpe + '</span>'; }).join('')
+          + '<span class="n">' + escapeHtml(shortAthleteName(name)) + '</span>' + (hasComment ? '<i class="cd" title="Tiene comentario"></i>' : '') + '</button>');
+        return;
+      }
+      answeredRows.push({ sev: sev, html: '<div class="rpe-row"><div class="rpe-circles">' + circles + '</div>' +
         '<div class="rpe-nm">' + escapeHtml(name) + cdot + '<small><span style="color:' + fat.color + ';font-weight:600">' + fat.label + '</span>' +
-        (targetLbl ? ' · objetivo ' + targetLbl : '') + '</small>' + note
+        (why.length ? ' · <b class="rpe-why">' + why.join(' · ') + '</b>' : '') + '</small>' + note
         + (bad.length ? '<small class="rpe-warn">\u26a0 RPE de ' + bad.join(' y de ') + '</small>' : '') + '</div>' +
-        '<span class="delta ' + dClass + '">' + deltaStr + '</span>' + moreBtn + '</div>');
+        '<span class="delta ' + dClass + '">' + deltaStr + '</span>' + moreBtn + '</div>' });
     } else {
-      pendingRows.push('<div class="rpe-row"><div class="rpe-circles"><span class="rpe-circle rpe-empty">–</span></div>' +
-        '<div class="rpe-nm">' + escapeHtml(name) + cdot + '<small class="pending">Sin respuesta</small></div>' + moreBtn + '</div>');
+      pendingRows.push('<button class="rpe-chip pend" data-more-ath="' + escapeHtml(name) + '" aria-label="' + escapeHtml(name) + ', sin respuesta"><span class="rpe-circle">–</span><span class="n">' + escapeHtml(shortAthleteName(name)) + '</span>' + (hasComment ? '<i class="cd" title="Tiene comentario"></i>' : '') + '</button>');
     }
   });
-  if (answeredRows.length) {
-    const list = document.createElement('div'); list.className = 'card rpe-list'; list.innerHTML = answeredRows.join('');
-    d.appendChild(list);
+  if (answeredRows.length || okChips.length) {
+    if (answeredRows.length) {
+      answeredRows.sort(function(a, b) { return b.sev - a.sev; });
+      const rt = document.createElement('div'); rt.className = 'rpe-subt warn'; rt.innerHTML = '<i></i>Para revisar · ' + answeredRows.length;
+      d.appendChild(rt);
+      const list = document.createElement('div'); list.className = 'card rpe-list'; list.innerHTML = answeredRows.map(function(r) { return r.html; }).join('');
+      d.appendChild(list);
+    }
+    if (okChips.length) {
+      const ot = document.createElement('div'); ot.className = 'rpe-subt ok'; ot.innerHTML = '<i></i>En objetivo' + (targetLbl ? ' (' + targetLbl + ' ±1)' : '') + ' · ' + okChips.length;
+      d.appendChild(ot);
+      const grid = document.createElement('div'); grid.className = 'card rpe-chips'; grid.innerHTML = okChips.join('');
+      d.appendChild(grid);
+    }
   } else {
     const none = document.createElement('div'); none.className = 'card'; none.innerHTML = '<div class="card-sub">Todavía nadie registró su RPE hoy.</div>';
     d.appendChild(none);
@@ -7247,7 +7282,7 @@ function buildCoachRPE() {
   if (pendingRows.length) {
     const pt = document.createElement('div'); pt.className = 'section-title'; pt.textContent = 'Pendientes · ' + pendingRows.length;
     d.appendChild(pt);
-    const plist = document.createElement('div'); plist.className = 'card rpe-list'; plist.innerHTML = pendingRows.join('');
+    const plist = document.createElement('div'); plist.className = 'card rpe-chips'; plist.innerHTML = pendingRows.join('');
     d.appendChild(plist);
   }
 
