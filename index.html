@@ -1048,6 +1048,7 @@
   .cs-r .v { text-align: right; line-height: 1.1; }
   .cs-r .v b { display: block; font-size: 1.05rem; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
   .cs-r .v small { font-size: 0.72rem; font-weight: 800; color: #0369A1; font-variant-numeric: tabular-nums; }
+  .cs-r .v.old b { color: var(--text3); }
   .cs-r .v.na b { font-size: 0.72rem; color: var(--text3); font-weight: 700; }
   .cs-det { grid-column: 1 / -1; margin-top: 8px; padding: 10px; border-radius: 12px; background: rgba(255,255,255,0.8); font-size: 0.74rem; color: var(--text2); cursor: default; }
   .cs-det .h72 { display: flex; align-items: baseline; gap: 6px; margin-bottom: 8px; }
@@ -4351,8 +4352,11 @@ async function dbLoadCoachStrength() {
   ]);
   DATA.strengthEx = ex || [];
   DATA.coachStrAthletes = aths || [];
-  const latest = {}; (sets || []).forEach(function (r) { const k = r.athlete_id + '|' + r.exercise_id; if (!latest[k]) latest[k] = r; });
+  const latest = {}, recent = {}, lim = dateOffsetA(todayStr(), -28);
+  (sets || []).forEach(function (r) { const k = r.athlete_id + '|' + r.exercise_id; if (!latest[k]) latest[k] = r;
+    if (r.date >= lim) (recent[k] = recent[k] || []).push(r); });
   DATA.coachStrLatest = latest;
+  DATA.coachStrRecent = recent;   // 5.0: series de 28 días para el mejor 1RM
   const bw = {}; (bws || []).forEach(function (r) { if (!(r.athlete_id in bw)) bw[r.athlete_id] = r.weight_kg; });
   DATA.coachStrBw = bw;
 }
@@ -4616,11 +4620,15 @@ function buildCoachStrength() {
       if (!s) return { ex: ex, none: true };
       const needsBw = ex.uses_bodyweight;
       if (needsBw && bw == null) return { ex: ex, s: s, noBw: true };
-      const eff = needsBw ? s.load_kg + bw : s.load_kg;
-      const e1 = e1rmAdj(eff, s.reps, s.rir || 0);
+      // 1RM = el MEJOR estimado de las últimas 4 semanas (no la última serie: un día flojo lo hundía).
+      // Dominadas con el peso corporal actual. Sin series en 28 días: la última, marcada como antigua.
+      const pool = (DATA.coachStrRecent && DATA.coachStrRecent[a.id + '|' + ex.id]) || [];
+      let e1 = null, bestS = null;
+      (pool.length ? pool : [s]).forEach(function (q) { const v = e1rmAdj(needsBw ? q.load_kg + bw : q.load_kg, q.reps, q.rir || 0); if (e1 == null || v > e1) { e1 = v; bestS = q; } });
+      const old = !pool.length;
       const sugEff = e1 / (1 + (R + r) / 30);
       const sug = needsBw ? roundDown(sugEff - bw, 1.25) : roundDown(sugEff, 2.5);   // pull-up: lastre
-      return { ex: ex, s: s, e1: e1, rel: bw != null ? e1 / bw : null, sug: sug, bwEx: needsBw };
+      return { ex: ex, s: s, best: bestS, old: old, e1: e1, rel: bw != null ? e1 / bw : null, sug: sug, bwEx: needsBw };
     });
 
     const row = document.createElement('div'); row.className = 'cs-r' + (S.cstrOpen === a.id ? ' open' : '');
@@ -4631,7 +4639,7 @@ function buildCoachStrength() {
         if (c.none) return '<div class="v na"><b>—</b></div>';
         if (c.noBw) return '<div class="v na"><b>falta peso</b></div>';
         const sg = c.bwEx ? (c.sug <= 0 ? 'PC' : '+' + fmt(c.sug)) : fmt(c.sug);
-        return '<div class="v"><b>' + Math.round(c.e1) + '</b><small>→ ' + sg + '</small></div>';
+        return '<div class="v' + (c.old ? ' old' : '') + '"' + (c.old ? ' title="Sin series en 4 semanas: dato antiguo"' : '') + '><b>' + Math.round(c.e1) + (c.old ? '*' : '') + '</b><small>→ ' + sg + '</small></div>';
       }).join('');
     row.onclick = function (e) { if (e.target.closest('.cs-det')) return; S.cstrOpen = S.cstrOpen === a.id ? null : a.id; render(); };
     row.onkeydown = function (e) { if ((e.key === 'Enter' || e.key === ' ') && !e.target.closest('.cs-det')) { e.preventDefault(); row.onclick(e); } };
@@ -4642,7 +4650,9 @@ function buildCoachStrength() {
         + '<div class="g">' + calc.map(function (c) {
           return '<div><b>' + escapeHtml(c.ex.name) + '</b>'
             + (c.s ? 'últ ' + fmt(c.s.load_kg) + '×' + c.s.reps + (c.s.rir != null ? ' · RIR ' + c.s.rir : '') : 'sin dato')
-            + (c.e1 ? '<br>1RM ' + fmt(Math.round(c.e1 * 10) / 10) + ' kg' + (c.rel != null ? ' · ' + c.rel.toFixed(2).replace('.', ',') + '×' : '') : '')
+            + (c.e1 ? '<br>1RM ' + fmt(Math.round(c.e1 * 10) / 10) + ' kg' + (c.rel != null ? ' · ' + c.rel.toFixed(2).replace('.', ',') + '×' : '')
+              + (c.best && c.best !== c.s ? '<br><small>mejor: ' + fmt(c.best.load_kg) + '×' + c.best.reps + ' · ' + formatDateLabel(c.best.date).replace(/^\S+\s/, '') + '</small>' : '')
+              + (c.old ? '<br><small>* sin series en 4 semanas</small>' : '') : '')
             + (c.bwEx && c.e1 ? '<br><small>1RM con peso corporal; sugerido = lastre</small>' : '') + '</div>';
         }).join('') + '</div>';
       // peso corporal: se guarda al salir del campo (o con Intro)
@@ -4679,7 +4689,7 @@ function buildCoachStrength() {
   });
   d.appendChild(sheet);
   const leg = document.createElement('div'); leg.className = 'cs-leg';
-  leg.innerHTML = 'Número grande = <b>1RM estimado</b> (kg). <b>→</b> = sugerido para ' + R + ' reps a RIR ' + r + ', redondeado hacia abajo (2,5 kg; lastre 1,25 kg). En dominadas el 1RM incluye el peso corporal y el sugerido es el lastre (<b>PC</b> = solo peso corporal). Toca un nadador para ver su última serie y su peso.';
+  leg.innerHTML = 'Número grande = <b>mejor 1RM estimado de las últimas 4 semanas</b> (kg; * = sin series en 4 semanas, dato antiguo). <b>→</b> = sugerido para ' + R + ' reps a RIR ' + r + ', redondeado hacia abajo (2,5 kg; lastre 1,25 kg). En dominadas el 1RM incluye el peso corporal y el sugerido es el lastre (<b>PC</b> = solo peso corporal). Toca un nadador para ver su última serie y su peso.';
   d.appendChild(leg);
 
   return d;
@@ -5958,7 +5968,7 @@ const CHANGELOG = [
     + '<li>Junto a la media de cada día ves el <b>objetivo</b> que pusiste (obj X).</li>'
     + '<li><b>Escuadra</b>: la etiqueta de cada nadador va con el color de su nivel. <b>Dolor</b> sale en rojo.</li>'
     + '<li>Tus nadadores tienen un <b>Inicio</b> y un <b>Mi RPE</b> nuevos: ahora el objetivo no lo ven hasta después de guardar, para que no influya en el RPE que eligen.</li>'
-    + '<li><b>Historial › Fuerza</b>, en hoja de sala: una fila por nadador con el <b>1RM</b> de cada ejercicio y el <b>sugerido</b> debajo, redondeado a lo que se puede cargar. Toca un nadador para ver su última serie y su peso corporal (ya no sale a la vista de todos).</li></ul>' },
+    + '<li><b>Historial › Fuerza</b>, en hoja de sala: una fila por nadador con el <b>mejor 1RM de las últimas 4 semanas</b> de cada ejercicio y el <b>sugerido</b> debajo, redondeado a lo que se puede cargar. Toca un nadador para ver su última serie y su peso corporal (ya no sale a la vista de todos).</li></ul>' },
   { v: 40, date: '2026-12-04', role: 'athlete', text: '<div class="nt">Ondrift 5.0 · Tu Inicio y Mi RPE, nuevos</div><ul>'
     + '<li><b>Inicio</b>: el anillo es tu <b>sesión de hoy</b>, con un tramo por bloque en su color y la serie debajo. Si tienes fondo, sus metros salen aparte.</li>'
     + '<li>Si te falta el <b>check-in</b>, va lo primero. Tu <b>asistencia</b> está justo debajo de la sesión.</li>'
