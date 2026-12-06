@@ -1027,6 +1027,21 @@
   .ap-card .ap-msg { border-left: 0; border-radius: 10px; padding: 8px 10px 8px 26px; position: relative; background: rgba(255,255,255,0.7); box-shadow: 0 4px 12px -8px rgba(3,105,161,0.35); }
   .ap-card .ap-msg::before { content: ""; position: absolute; left: 10px; top: 13px; width: 8px; height: 8px; border-radius: 50%; background: var(--mc); }
   .ap-card .ap-ttl span { font-weight: 700; }
+  .ap-sbest { display: flex; align-items: center; gap: 12px; padding: 10px 12px; margin-bottom: 10px; border-radius: 14px;
+    background: linear-gradient(135deg, rgba(209,250,229,0.95), rgba(204,251,241,0.75)); box-shadow: 0 8px 20px -12px rgba(5,150,105,0.55); }
+  .ap-sbest b { font-size: 2rem; font-weight: 800; color: #047857; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .ap-sbest b small { font-size: 1rem; }
+  .ap-sbest span { font-size: 0.82rem; color: #065F46; line-height: 1.3; }
+  .ap-sbest em { display: block; font-style: normal; font-size: 0.68rem; color: #047857; opacity: .8; margin-top: 2px; }
+  .ap-sgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; }
+  .ap-st { position: relative; display: flex; flex-direction: column; gap: 2px; padding: 9px 10px 0; border-radius: 12px; overflow: hidden;
+    background: rgba(255,255,255,0.75); box-shadow: 0 6px 16px -10px rgba(3,105,161,0.4); }
+  .ap-st .n { font-size: 0.7rem; font-weight: 800; color: #475569; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ap-st > b { font-size: 1.35rem; font-weight: 800; color: #0F172A; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .ap-st > b small { font-size: 0.7rem; color: #64748B; font-weight: 700; }
+  .ap-st .d { align-self: flex-start; font-size: 0.66rem; font-weight: 800; padding: 2px 6px; border-radius: 999px; }
+  .ap-st .d.up { color: #047857; background: #D1FAE5; } .ap-st .d.dn { color: #B45309; background: #FEF3C7; } .ap-st .d.nn { color: #475569; background: #F1F5F9; }
+  .ap-st svg { display: block; width: calc(100% + 20px); height: 34px; margin: 4px -10px 0; }
   .ap-str .d { font-size: 0.7rem; font-weight: 800; padding: 2px 7px; border-radius: 999px; margin-left: 6px; }
   .ap-str .d.up { color: #047857; background: #D1FAE5; }
   .ap-str .d.dn { color: #B45309; background: #FEF3C7; }
@@ -4660,8 +4675,9 @@ async function dbLoadAthleteStrength(name) {
   DATA.strengthEx = ex || [];
   const tmap = {}; (todayRows || []).forEach(function (r) { tmap[r.exercise_id] = { load: r.load_kg, reps: r.reps, rir: r.rir }; });
   DATA.athStrToday = tmap;
-  const trend = {}; (trendRows || []).forEach(function (r) { (trend[r.exercise] = trend[r.exercise] || []).push(r.rm_est); });
-  DATA.athStrTrend = trend;
+  const trend = {}, trendD = {}; (trendRows || []).forEach(function (r) { (trend[r.exercise] = trend[r.exercise] || []).push(r.rm_est);
+    (trendD[r.exercise] = trendD[r.exercise] || []).push({ d: r.date, v: Number(r.rm_est) }); });
+  DATA.athStrTrend = trend; DATA.athStrTrendD = trendD;
 }
 
 async function dbSaveStrengthSet(name, exerciseId, load, reps, rir, sessionId) {
@@ -5926,7 +5942,7 @@ const CHANGELOG = [
     + '<li>Las competiciones próximas, juntas en una sola tarjeta, con el botón para inscribirte.</li>'
     + '<li>Lo que te falta hoy (check-in y RPE de cada turno) está dentro de <b>Esta semana</b>: tócalo para ir directo.</li>'
     + '<li>Tu carga, en un solo sitio: el ACWR y tus <b>4 últimas semanas</b> juntos en Inicio (antes «Mi carga» estaba repetida en Tu progreso).</li>'
-    + '<li><b>Tu progreso</b>, renovado: tu racha con tus 10 últimos entrenos de un vistazo, bienestar con tu media y la subida de fuerza marcada en verde.</li></ul>' },
+    + '<li><b>Tu progreso</b>, renovado: tu racha con tus 10 últimos entrenos de un vistazo, bienestar con tu media y <b>Mi fuerza</b> con una ficha por ejercicio y tu mayor subida en %, comparando tus mejores marcas (no un día suelto).</li></ul>' },
   { v: 39, date: '2026-12-02', text: '<div class="nt">Carga (ACWR) estable durante el d\u00eda</div><ul>' + '<li>El d\u00eda de hoy solo entra en la carga cuando ya hay RPE de hoy. Antes, por la ma\u00f1ana, un d\u00eda a\u00fan sin entrenar contaba como cero y la carga sal\u00eda m\u00e1s baja de lo real.</li></ul>' },
   { v: 38, date: '2026-11-30', role: 'athlete', text: '<div class="nt">Tu Inicio, m\u00e1s claro</div><ul>' + '<li>Quitamos la tarjeta de <b>Carga 7d</b> (en UA): ahora ves tus metros, tus sesiones y tus <b>\u00faltimos 5 RPE</b> m\u00e1s grandes y f\u00e1ciles de leer.</li></ul>' },
   { v: 37, date: '2026-11-30', role: 'coach', text: '<div class="nt">Crear sesi\u00f3n, renovada</div><ul>' + '<li><b>Crear sesi\u00f3n</b> tiene nuevo dise\u00f1o: los datos de la sesi\u00f3n en una tarjeta y cada bloque de la serie en la suya. <b>Main Set (Grupo)</b> se marca en azul y <b>Main Set (Fondo)</b> en \u00e1mbar.</li>' + '<li>Abajo ves el <b>volumen planificado</b> y la intensidad mientras escribes.</li>' + '<li>En <b>Historial</b> y en la sesi\u00f3n del nadador, cada bloque va en su tarjeta con sus metros; Grupo en azul y Fondo en \u00e1mbar.</li>' + '<li>Los botones principales pasan a un azul m\u00e1s sobrio.</li></ul>' },
@@ -10017,22 +10033,40 @@ function apLoad(name) {
   return '<div class="ap-block"><div class="ap-ttl">Mi carga <span>4 semanas · RPE × minutos</span></div>' + svg + msg + '</div>';
 }
 function apStrength() {
-  const tr = DATA.athStrTrend || {};
+  // 5.0: fichas por ejercicio. El progreso compara la MEJOR estimación de las 2 primeras semanas con la de las 2 últimas
+  // (no primero vs último: un día flojo al empezar inflaba la subida). Sin peso corporal a propósito (menores).
+  const trD = DATA.athStrTrendD || {}, tr = DATA.athStrTrend || {};
   const names = Object.keys(tr).filter(function (k) { return (tr[k] || []).length; });
   if (!names.length) return '<div class="ap-block"><div class="ap-ttl">Mi fuerza</div>' + apMsg('info', 'Los días de físico, apunta peso, repeticiones y RIR en <b>Fuerza</b>: aquí verás subir tu 1RM.') + '</div>';
-  let rows = '', best = null;
-  names.forEach(function (k) {
-    const v = tr[k].map(Number), first = v[0], last = v[v.length - 1], diff = last - first;
-    const W = 120, H = 30, mn = Math.min.apply(null, v), mx = Math.max.apply(null, v), sp = (mx - mn) || 1;
-    const path = v.map(function (val, i) { return (i ? 'L' : 'M') + (4 + i * (W - 8) / Math.max(v.length - 1, 1)).toFixed(1) + ' ' + (H - 4 - (val - mn) / sp * (H - 8)).toFixed(1); }).join(' ');
-    const ly = (H - 4 - (last - mn) / sp * (H - 8)).toFixed(1), col = diff >= 0 ? '#059669' : '#D97706';
-    rows += '<div class="ap-str"><div><b>' + escapeHtml(k) + '</b><small>' + Math.round(last) + ' kg' + (v.length > 1 && Math.abs(diff) >= 0.5 ? '<span class="d ' + (diff >= 0 ? 'up' : 'dn') + '">' + (diff >= 0 ? '+' : '−') + apFmt(Math.abs(diff), 1) + ' kg</span>' : '') + '</small></div>'
-      + '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" aria-hidden="true"><path d="' + path + '" fill="none" stroke="' + col + '" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>' + (v.length > 1 ? '<circle cx="' + (W - 4) + '" cy="' + ly + '" r="3.2" fill="' + col + '"/>' : '') + '</svg></div>';
-    if (v.length > 1 && (!best || diff > best.diff)) best = { k: k, diff: diff };
+  const dd = function (a, b) { return Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / 86400000); };
+  let tiles = '', best = null, young = 0;
+  names.forEach(function (k, n) {
+    const pts = (trD[k] && trD[k].length ? trD[k] : tr[k].map(function (v) { return { d: null, v: Number(v) }; })).filter(function (p) { return isFinite(p.v); });
+    if (!pts.length) return;
+    const v = pts.map(function (p) { return p.v; }), d0 = pts[0].d, d1 = pts[pts.length - 1].d;
+    const span = d0 && d1 ? dd(d0, d1) : 0;
+    let pct = null, gain = null, now = Math.max.apply(null, v.slice(-3));
+    if (span >= 21) {
+      const a = Math.max.apply(null, pts.filter(function (p) { return dd(d0, p.d) <= 14; }).map(function (p) { return p.v; }));
+      const b = Math.max.apply(null, pts.filter(function (p) { return dd(p.d, d1) <= 14; }).map(function (p) { return p.v; }));
+      gain = b - a; pct = a > 0 ? Math.round(100 * gain / a) : null; now = b;
+      if (pct != null && gain >= 0.5 && (!best || pct > best.pct)) best = { k: k, pct: pct, gain: gain, since: d0 };
+    } else young++;
+    const W = 120, H = 38, mn = Math.min.apply(null, v), mx = Math.max.apply(null, v), sp = (mx - mn) || 1;
+    const X = function (i) { return 3 + i * (W - 6) / Math.max(v.length - 1, 1); }, Y = function (val) { return H - 5 - (val - mn) / sp * (H - 12); };
+    const line = v.map(function (val, i) { return (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(val).toFixed(1); }).join(' ');
+    const up = gain == null || gain >= 0, col = up ? '#059669' : '#D97706', gid = 'apsg' + n;
+    const svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + col + '" stop-opacity=".28"/><stop offset="1" stop-color="' + col + '" stop-opacity="0"/></linearGradient></defs>'
+      + (v.length > 1 ? '<path d="' + line + ' L' + X(v.length - 1).toFixed(1) + ' ' + H + ' L3 ' + H + ' Z" fill="url(#' + gid + ')"/><path d="' + line + '" fill="none" stroke="' + col + '" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>' : '')
+      + '</svg>';
+    tiles += '<div class="ap-st"><span class="n">' + escapeHtml(k) + '</span><b>' + Math.round(now) + '<small> kg</small></b>'
+      + (gain != null && Math.abs(gain) >= 0.5 ? '<span class="d ' + (up ? 'up' : 'dn') + '">' + (up ? '▲ +' : '▼ −') + apFmt(Math.abs(gain), 1) + ' kg</span>' : '<span class="d nn">' + (span >= 21 ? 'estable' : v.length + ' registro' + (v.length === 1 ? '' : 's')) + '</span>')
+      + svg + '</div>';
   });
-  const msg = best && best.diff > 0 ? apMsg('good', 'Tu <b>' + escapeHtml(best.k) + '</b> ha subido <b>' + apFmt(best.diff, 1) + ' kg</b> desde que lo registras.')
-    : apMsg('note', 'Sigue registrando tus series a RIR 0: cada una ajusta tu 1RM.');
-  return '<div class="ap-block"><div class="ap-ttl">Mi fuerza <span>1RM estimado</span></div>' + rows + msg + '</div>';
+  let head = '';
+  if (best) head = '<div class="ap-sbest"><b>+' + best.pct + '<small>%</small></b><span>en <strong>' + escapeHtml(best.k) + '</strong> desde el ' + dateObj(best.since).getDate() + ' de ' + MONTHS_ES[dateObj(best.since).getMonth()].toLowerCase() + '<em>tu mejor marca actual vs. tus 2 primeras semanas</em></span></div>';
+  const msg = !best && young ? apMsg('note', 'Sigue registrando tus series a RIR 0: en <b>3 semanas</b> verás aquí cuánto has subido.') : '';
+  return '<div class="ap-block"><div class="ap-ttl">Mi fuerza <span>1RM estimado</span></div>' + head + '<div class="ap-sgrid">' + tiles + '</div>' + msg + '</div>';
 }
 function apStreak(name) {
   // Días de entreno seguidos (hacia atrás desde ayer) con check-in y RPE
