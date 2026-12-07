@@ -6048,7 +6048,8 @@ const CHANGELOG = [
     + '<li>En <b>Carga</b>, <b>Escuadra</b> va primero y es lo que se abre al tocar la pestaña.</li>'
     + '<li><b>Historial › Entrenos</b>: las sesiones programadas por adelantado van plegadas arriba; cada día muestra su <b>RPE real</b> y cuántos respondieron junto al objetivo, y la papelera pasa dentro del día abierto.</li>'
     + '<li><b>Asistencia</b>: cambia de día con ‹ › u «Hoy»; todos cuentan como presentes y marcas solo las faltas (✕ ausente, J justificada), que se resaltan. Arriba ves el recuento y el botón dice <b>Guardar asistencia</b> (antes «Cerrar sesión», que se confundía con salir).</li>'
-    + '<li><b>Crear sesión</b>: al editar con el lápiz ves <b>qué sesión</b> estás cambiando y puedes cancelar; el botón dice «Guardar cambios». Cada bloque trae un ejemplo y «Vaciar el formulario» queda debajo, en pequeño.</li></ul>' },
+    + '<li><b>Crear sesión</b>: al editar con el lápiz ves <b>qué sesión</b> estás cambiando y puedes cancelar; el botón dice «Guardar cambios». Cada bloque trae un ejemplo y «Vaciar el formulario» queda debajo, en pequeño.</li>'
+    + '<li><b>Inscripciones</b>: la tabla y el Excel nombran las pruebas en castellano (100 Libre, 200 Estilos…).</li></ul>' },
   { v: 40, date: '2026-12-04', role: 'athlete', text: '<div class="nt">Ondrift 5.0 · Tu Inicio y Mi RPE, nuevos</div><ul>'
     + '<li><b>Inicio</b>: el anillo es tu <b>sesión de hoy</b>, con un tramo por bloque en su color y la serie debajo. Si tienes fondo, sus metros salen aparte.</li>'
     + '<li>Si te falta el <b>check-in</b>, va lo primero. Tu <b>asistencia</b> está justo debajo de la sesión.</li>'
@@ -11840,7 +11841,7 @@ function buildCoachInscripcions() {
   const wrap = document.createElement('div'); wrap.className = 'insc-matrix-wrap';
   const scroll = document.createElement('div'); scroll.className = 'insc-matrix-scroll';
   let h = '<table class="insc-matrix"><thead><tr><th class="iname">Nadador</th>';
-  DATA.events.forEach(function(ev){ h += '<th>' + ev.code.replace(' ', '<br>') + '</th>'; });
+  DATA.events.forEach(function(ev){ h += '<th>' + ev.distance + '<br>' + escapeHtml(strokeEs(ev.stroke)) + '</th>'; });
   h += '<th>Σ</th></tr></thead><tbody>';
   athletes.forEach(function(a){
     const evs = byAthlete[a.id] || [];
@@ -11897,7 +11898,7 @@ function inscBuildWorkbook(comp, athletes, byAthlete, rows) {
   const when = comp.start ? (formatDateLabel(comp.start) + (comp.end && comp.end !== comp.start ? ' – ' + formatDateLabel(comp.end) : '')) : '';
   const title = [comp.name].concat(new Array(nCols - 1).fill(''));
   const sub = [[when, comp.location].filter(Boolean).join(' · ')].concat(new Array(nCols - 1).fill(''));
-  const header = ['Nadador', 'Año'].concat(evs.map(function(e){ return e.code; }), ['Total']);
+  const header = ['Nadador', 'Año'].concat(evs.map(function(e){ return e.distance + ' ' + strokeEs(e.stroke); }), ['Total']);
   const body = athletes.map(function(a){
     const mine = byAthlete[a.id] || [];
     return [a.name, a.birth_date ? Number(String(a.birth_date).slice(0, 4)) : '']
