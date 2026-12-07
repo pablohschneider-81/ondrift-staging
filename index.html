@@ -1135,7 +1135,8 @@
   .cmp-type { font-size:.64rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; padding:3px 8px; border-radius:99px; color:var(--text); background: color-mix(in srgb, var(--cc) 22%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cc) 45%, transparent); }
   .cmp-when { font-size:.7rem; font-weight:600; color:var(--text2); padding:3px 8px; border-radius:99px; background:rgba(255,255,255,.55); }
   .cmp-when.now { color:#fff; background:var(--cc); } .cmp-when.past { color:var(--text3); }
-  .cmp-sv { border:0; font-size:.72rem; font-weight:700; padding:3px 10px; border-radius:99px; background:rgba(245,179,1,.18); color:#8a5a00; }
+  .cmp-sv { border:1.5px solid #e0a800; font-size:.8rem; font-weight:700; padding:7px 14px; border-radius:99px; background:#ffe17a; color:#6b4300; box-shadow:0 4px 12px -8px rgba(180,120,0,.6); }
+  .cmp-sv:active { background:#ffd447; transform:scale(.97); }
   .cmp-map { display:inline-flex; align-items:center; gap:4px; font-size:.72rem; font-weight:600; color:var(--accent,#0a84ff); text-decoration:none; padding:3px 9px; border-radius:99px; background:rgba(10,132,255,.1); }
   .tm-head { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin:18px 0 8px; }
   .tm-n { font-size:.8rem; font-weight:700; color:var(--text3); margin-left:4px; }
@@ -8796,7 +8797,7 @@ function buildCalendar() {
         + (c.location ? '<div class="comp-sub">' + escapeHtml(c.location) + '</div>' : '')
         + '<div class="cmp-tags"><span class="cmp-type">' + escapeHtml(c.type) + '</span>' + when
         + (S.compSelMode ? '' : mapSquare)
-        + (isCoach && !S.compSelMode && SURVEY_COMP_TYPES.indexOf(c.type) !== -1 && c.end < tdS ? '<button class="cmp-sv" data-id="' + c.id + '">Encuestas</button>' : '')
+        + (isCoach && !S.compSelMode && SURVEY_COMP_TYPES.indexOf(c.type) !== -1 && c.end < tdS ? '<button class="cmp-sv" data-id="' + c.id + '">Ver encuestas ›</button>' : '')
         + (isCoach && !S.compSelMode ? '<button class="btn-del comp-del" data-idx="' + getCompetitions().indexOf(c) + '" style="padding:4px 10px;margin-left:auto">✕</button>' : '')
         + '</div>'
         + '</div>'
