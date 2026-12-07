@@ -4805,7 +4805,7 @@ async function dbSaveStrengthSet(name, exerciseId, load, reps, rir, sessionId) {
     body: JSON.stringify({
       athlete_id: id, exercise_id: exerciseId, date: todayStr(), set_num: 1,
       load_kg: load, reps: reps, rir: rir,
-      is_estimation: (Number(rir) === 0),   // solo la serie a RIR 0 alimenta el 1RM
+      is_estimation: (rir !== null && rir !== '' && Number(rir) <= 3),   // RIR 0-3 alimenta el 1RM (Epley con reps+RIR); sin RIR o RIR>3 no
       phase: 'intensification',
       session_id: sessionId || null          // enlaza la serie al entreno de físico del día
     })
@@ -4919,7 +4919,7 @@ function buildAthleteStrength() {
     // por qué una serie guardada puede no contar para el 1RM
     if (saved) {
       let why = '';
-      if (saved.rir !== 0) why = 'Esta serie no cuenta para tu 1RM: solo cuentan las series con RIR 0.';
+      if (saved.rir === '' || saved.rir == null || Number(saved.rir) > 3) why = 'Esta serie no cuenta para tu 1RM: pon el RIR (de 0 a 3).';
       else if (ex.uses_bodyweight && lastRm == null) why = 'Falta tu peso corporal para calcular el 1RM: pídeselo a tu entrenador.';
       if (why) {
         const whyEl = document.createElement('div'); whyEl.className = 'fz-why';
@@ -6045,6 +6045,7 @@ const CHANGELOG = [
     + '<li>Lo que te falta hoy (check-in y RPE de cada turno) está dentro de <b>Esta semana</b>: tócalo para ir directo.</li>'
     + '<li>Tu carga, en un solo sitio: el ACWR y tus <b>4 últimas semanas</b> juntos en Inicio (antes «Mi carga» estaba repetida en Tu progreso).</li>'
     + '<li><b>Tu progreso</b>, renovado: tu racha con tus 10 últimos entrenos de un vistazo, bienestar con tu media y <b>Mi fuerza</b> con una ficha por ejercicio y tu mayor subida en %, comparando tus mejores marcas (no un día suelto).</li>'
+    + '<li>Tu 1RM ya cuenta las series con <b>RIR de 0 a 3</b> (antes solo al fallo), sumando las reps que te quedaban.</li>'
     + '<li><b>Fuerza</b>, más limpia: tu 1RM y su tendencia arriba, y peso, reps, RIR y Guardar en una sola fila por ejercicio.</li></ul>' },
   { v: 39, date: '2026-12-02', text: '<div class="nt">Carga (ACWR) estable durante el d\u00eda</div><ul>' + '<li>El d\u00eda de hoy solo entra en la carga cuando ya hay RPE de hoy. Antes, por la ma\u00f1ana, un d\u00eda a\u00fan sin entrenar contaba como cero y la carga sal\u00eda m\u00e1s baja de lo real.</li></ul>' },
   { v: 38, date: '2026-11-30', role: 'athlete', text: '<div class="nt">Tu Inicio, m\u00e1s claro</div><ul>' + '<li>Quitamos la tarjeta de <b>Carga 7d</b> (en UA): ahora ves tus metros, tus sesiones y tus <b>\u00faltimos 5 RPE</b> m\u00e1s grandes y f\u00e1ciles de leer.</li></ul>' },
@@ -10264,7 +10265,7 @@ function apStrength() {
   });
   let head = '';
   if (best) head = '<div class="ap-sbest"><b>+' + best.pct + '<small>%</small></b><span>en <strong>' + escapeHtml(best.k) + '</strong> desde el ' + dateObj(best.since).getDate() + ' de ' + MONTHS_ES[dateObj(best.since).getMonth()].toLowerCase() + '<em>tu mejor marca actual vs. tus 2 primeras semanas</em></span></div>';
-  const msg = !best && young ? apMsg('note', 'Sigue registrando tus series a RIR 0: en <b>3 semanas</b> verás aquí cuánto has subido.') : '';
+  const msg = !best && young ? apMsg('note', 'Sigue registrando tus series con su RIR: en <b>3 semanas</b> verás aquí cuánto has subido.') : '';
   return '<div class="ap-block"><div class="ap-ttl">Mi fuerza <span>1RM estimado</span></div>' + head + '<div class="ap-sgrid">' + tiles + '</div>' + msg + '</div>';
 }
 function apStreak(name) {
