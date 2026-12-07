@@ -1156,6 +1156,13 @@
   .tm-acts { display:flex; gap:8px; margin-top:14px; padding-top:12px; border-top:1px dashed rgba(120,150,180,.3); }
   .tm-act { flex:1; border:1px solid rgba(120,150,180,.35); background:rgba(255,255,255,.6); border-radius:99px; padding:8px 10px; font-weight:600; font-size:.8rem; color:var(--text); }
   .tm-erase { all:unset; display:block; margin:12px auto 0; font-size:.74rem; color:#c0392b; text-decoration:underline; cursor:pointer; }
+  .sv-ban { padding:14px 16px; margin-bottom:14px; border-left:4px solid var(--gold,#f5b301) !important; }
+  .sv-k { font-size:.66rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:#b9770e; margin-bottom:4px; }
+  .sv-t { font-size:.92rem; color:var(--text); margin-bottom:12px; }
+  .sv-b { display:flex; gap:8px; align-items:center; }
+  .sv-go { border:0; border-radius:99px; padding:9px 16px; font-weight:700; font-size:.84rem; background:var(--gold,#f5b301); color:#1a1a1a; }
+  .sv-no { border:0; background:none; font-size:.8rem; color:var(--text2); text-decoration:underline; padding:6px; }
+  .sv-nc { font-size:.8rem; color:var(--text2); padding:10px 12px; margin-bottom:10px; border-radius:10px; background:rgba(120,150,180,.12); }
   .fz-top { display:flex; align-items:baseline; gap:8px; margin:0 2px 12px; } .fz-top b { font-size:1rem; } .fz-top span { font-size:.78rem; color:var(--text3); }
   .fz-c { margin-bottom:12px; padding:14px 14px 12px; } .fz-c.fz-done { box-shadow: inset 3px 0 0 rgba(39,174,96,.55), var(--glass-shadow); }
   .fz-h { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:10px; }
@@ -3211,6 +3218,9 @@ async function ensureSessionsLoaded() {
 // emocional inmediata, no en caliente.
 // Tipos con encuesta: los campeonatos importantes. Regional y Otros, no.
 const SURVEY_COMP_TYPES = ['Autonómico', 'Nacional', 'Internacional'];
+// «No competí»: se guarda una fila en results con esta prueba para no volver a pedirla.
+// La hoja de encuestas del entrenador la muestra aparte, no como respuesta.
+const SURVEY_NOT_COMPETED = 'No competí';
 async function dbGetPendingSurvey(name) {
   const athleteId = await dbAthleteId(name);
   if (!athleteId) return null;
@@ -3218,7 +3228,10 @@ async function dbGetPendingSurvey(name) {
   const limit = new Date(today); limit.setDate(limit.getDate() - 5);
   const limitS = limit.getFullYear()+'-'+String(limit.getMonth()+1).padStart(2,'0')+'-'+String(limit.getDate()).padStart(2,'0');
   const tiposFiltro = encodeURIComponent(SURVEY_COMP_TYPES.join(','));
-  const comps = await sbFetch('competitions?select=id,name,type,end_date&type=in.(' + tiposFiltro + ')&end_date=lte.' + limitS + '&order=end_date.desc');
+  // Solo competiciones terminadas hace 5-45 días: un nadador nuevo no recibe encuestas de campeonatos antiguos.
+  const old = new Date(today); old.setDate(old.getDate() - 45);
+  const oldS = old.getFullYear()+'-'+String(old.getMonth()+1).padStart(2,'0')+'-'+String(old.getDate()).padStart(2,'0');
+  const comps = await sbFetch('competitions?select=id,name,type,end_date&type=in.(' + tiposFiltro + ')&end_date=lte.' + limitS + '&end_date=gte.' + oldS + '&order=end_date.desc');
   if (!comps || comps.length === 0) return null;
   for (const c of comps) {
     const existing = await sbFetch('results?athlete_id=eq.' + athleteId + '&competition_id=eq.' + c.id + '&select=id&limit=1');
@@ -6073,6 +6086,7 @@ const CHANGELOG = [
     + '<li><b>Historial › Entrenos</b>: las sesiones programadas por adelantado van plegadas arriba; cada día muestra su <b>RPE real</b> y cuántos respondieron junto al objetivo, y la papelera pasa dentro del día abierto.</li>'
     + '<li><b>Asistencia</b>: cambia de día con ‹ › u «Hoy»; todos cuentan como presentes y marcas solo las faltas (✕ ausente, J justificada), que se resaltan. Arriba ves el recuento y el botón dice <b>Guardar asistencia</b> (antes «Cerrar sesión», que se confundía con salir).</li>'
     + '<li><b>Crear sesión</b>: al editar con el lápiz ves <b>qué sesión</b> estás cambiando y puedes cancelar; el botón dice «Guardar cambios». Cada bloque trae un ejemplo y «Vaciar el formulario» queda debajo, en pequeño.</li>'
+    + '<li>En la hoja de encuestas ves aparte a quien marcó <b>No competí</b>.</li>'
     + '<li><b>Historial › Encuestas</b>: solo salen las competiciones con encuesta (Autonómico, Nacional, Internacional); Regional y Otros, no.</li>'
     + '<li><b>Equipo</b>: lista limpia con la edad y solo los avisos que importan (sin PIN, sin fecha, menor sin consentimiento), resumen arriba y buscador. Al tocar un nadador: sus datos, PIN y baja, ahora con confirmación (antes la ✕ daba de baja sin preguntar).</li>'
     + '<li><b>Inscripciones</b>: la tabla y el Excel nombran las pruebas en castellano (100 Libre, 200 Estilos…).</li></ul>' },
@@ -6088,6 +6102,7 @@ const CHANGELOG = [
     + '<li>Tu carga, en un solo sitio: el ACWR y tus <b>4 últimas semanas</b> juntos en Inicio (antes «Mi carga» estaba repetida en Tu progreso).</li>'
     + '<li><b>Tu progreso</b>, renovado: tu racha con tus 10 últimos entrenos de un vistazo, bienestar con tu media y <b>Mi fuerza</b> con una ficha por ejercicio y tu mayor subida en %, comparando tus mejores marcas (no un día suelto).</li>'
     + '<li><b>Agenda</b>: cada competición con su fecha grande, cuántos días faltan y botón de Mapa; la leyenda solo enseña lo que hay ese mes.</li>'
+    + '<li><b>Encuesta de competición</b>: si no competiste, toca «No competí» y no te la volvemos a pedir. Solo te pedimos las de campeonatos de las últimas 6 semanas.</li>'
     + '<li><b>Inscripciones</b>: pruebas en castellano (Libre, Espalda, Braza, Mariposa, Estilos), resumen de lo enviado o pendiente de enviar y botón verde cuando ya está enviada.</li>'
     + '<li>Tu 1RM ya cuenta las series con <b>RIR de 0 a 3</b> (antes solo al fallo), sumando las reps que te quedaban.</li>'
     + '<li><b>Fuerza</b>, más limpia: tu 1RM y su tendencia arriba, y peso, reps, RIR y Guardar en una sola fila por ejercicio.</li></ul>' },
@@ -10672,13 +10687,21 @@ function buildAthleteInicio() {
   } else {
     const pend = DATA.pendingSurvey[S.athleteName];
     if (pend && S.resultFormCompId !== pend.id) {
-      const banner = document.createElement('div'); banner.className = 'card';
-      banner.style.cssText = 'padding:14px 16px;margin-bottom:14px;border:1px solid var(--gold);background:rgba(255,184,48,0.08)';
-      banner.innerHTML = '<div style="font-size:0.78rem;font-weight:700;color:var(--gold);margin-bottom:4px">Encuesta pendiente</div>'
-        + '<div style="font-size:0.85rem;color:var(--text);margin-bottom:10px">' + pend.name + ' (' + pend.type + ') — contanos cómo te fue</div>'
-        + '<button id="btn-open-result-form" style="font-size:0.8rem;padding:8px 14px;border-radius:8px;border:none;background:var(--gold);color:#1a1a1a;font-weight:700;cursor:pointer">Completar</button>';
+      const banner = document.createElement('div'); banner.className = 'card sv-ban';
+      banner.innerHTML = '<div class="sv-k">Encuesta de competición</div>'
+        + '<div class="sv-t">¿Cómo te fue en <b>' + escapeHtml(pend.name) + '</b>?</div>'
+        + '<div class="sv-b"><button class="sv-go" id="btn-open-result-form">Contestar · 1 min</button>'
+        + '<button class="sv-no" id="btn-not-competed">No competí</button></div>';
       d.appendChild(banner);
       banner.querySelector('#btn-open-result-form').onclick = function() { S.resultFormCompId = pend.id; render(); };
+      banner.querySelector('#btn-not-competed').onclick = function() {
+        showConfirm('¿No competiste en ' + escapeHtml(pend.name) + '?', 'No te volveremos a preguntar por esta competición.', function () {
+          dbSaveResult(S.athleteName, pend.id, { prueba: SURVEY_NOT_COMPETED }).then(function (ok) {
+            if (!ok) { showConfirm('No se pudo guardar', 'Error de conexión. Inténtalo de nuevo.', function () {}, { okText: 'Vale', okSafe: true }); return; }
+            DATA.pendingSurvey[S.athleteName] = undefined; render();
+          });
+        }, { okText: 'No competí', okSafe: true });
+      };
     } else if (pend && S.resultFormCompId === pend.id) {
       d.appendChild(buildResultForm(pend));
     }
@@ -11399,7 +11422,7 @@ function buildResultForm(comp) {
   wrap.querySelector('#rf-cancelar').onclick = function() { S.resultFormCompId = null; S._resultDraft = null; render(); };
   wrap.querySelector('#rf-guardar').onclick = function() {
     const prueba = wrap.querySelector('#rf-prueba').value.trim();
-    if (!prueba) { showConfirm('Falta la prueba', 'Indicá qué prueba nadaste (ej. 100m Crol).', function(){}); return; }
+    if (!prueba) { showConfirm('Falta la prueba', 'Indica qué prueba nadaste (ej. 100 libre).', function(){}, { okText: 'Vale', okSafe: true }); return; }
     const payload = {
       prueba: prueba,
       tiempo: wrap.querySelector('#rf-tiempo').value.trim() || null,
@@ -11411,7 +11434,7 @@ function buildResultForm(comp) {
       comentario: wrap.querySelector('#rf-comentario').value.trim() || null
     };
     dbSaveResult(S.athleteName, comp.id, payload).then(function(ok) {
-      if (!ok) { showConfirm('No se pudo guardar', 'Hubo un error de conexión. Intentá de nuevo.', function(){}); return; }
+      if (!ok) { showConfirm('No se pudo guardar', 'Error de conexión. Inténtalo de nuevo.', function(){}, { okText: 'Vale', okSafe: true }); return; }
       S.resultFormCompId = null; S._resultDraft = null;
       DATA.pendingSurvey[S.athleteName] = undefined; // forzar recheck (puede haber más de una pendiente)
       render();
@@ -12088,9 +12111,15 @@ function buildResultsSheet() {
 
   dbGetResultsByCompetition(compId).then(function(rows) {
     listWrap.innerHTML = '';
+    const noComp = rows.filter(function (r) { return r.prueba === SURVEY_NOT_COMPETED; });
+    rows = rows.filter(function (r) { return r.prueba !== SURVEY_NOT_COMPETED; });
     if (!rows.length) {
-      listWrap.innerHTML = '<div style="padding:16px 4px;color:var(--text2);font-size:0.85rem">Todavía nadie respondió la encuesta de esta competición.</div>';
-      return;
+      listWrap.innerHTML = '<div style="padding:16px 4px;color:var(--text2);font-size:0.85rem">Todavía nadie ha respondido la encuesta de esta competición.</div>';
+    }
+    if (noComp.length) {
+      const nc = document.createElement('div'); nc.className = 'sv-nc';
+      nc.innerHTML = '<b>No compitieron (' + noComp.length + '):</b> ' + noComp.map(function (r) { return escapeHtml(r.athletes ? r.athletes.name : '—'); }).join(', ');
+      listWrap.appendChild(nc);
     }
     rows.forEach(function(r) {
       const card = document.createElement('div'); card.className = 'card';
