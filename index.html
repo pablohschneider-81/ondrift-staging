@@ -5014,7 +5014,7 @@ function render() {
       S.lastCargaTab = S.tab;
       const t = document.createElement('div'); t.className = 'section-title'; t.textContent = 'Carga';
       const seg = document.createElement('div'); seg.className = 'seg-a'; seg.setAttribute('role', 'tablist');
-      [[1, 'RPE'], [2, 'Escuadra']].forEach(function(o) {
+      [[2, 'Escuadra'], [1, 'RPE']].forEach(function(o) {   // 5.0: Escuadra primero (la más usada)
         const b = document.createElement('button');
         b.className = S.tab === o[0] ? 'on' : ''; b.textContent = o[1];
         b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', S.tab === o[0] ? 'true' : 'false');
@@ -6035,6 +6035,7 @@ const CHANGELOG = [
     + '<li>Tus nadadores tienen un <b>Inicio</b> y un <b>Mi RPE</b> nuevos: ahora el objetivo no lo ven hasta después de guardar, para que no influya en el RPE que eligen.</li>'
     + '<li><b>Historial › Fuerza</b>, en hoja de sala: una fila por nadador con el <b>1RM</b> de cada ejercicio (media de las 2 mejores series de las últimas 4 semanas) y el <b>sugerido</b> debajo, calculado sobre el <b>TM</b> (90 % del 1RM por defecto, editable) y redondeado a lo que se puede cargar. Toca un nadador para ver su última serie y su peso corporal.</li>'
     + '<li><b>Carga › RPE</b> de hoy: arriba <b>Para revisar</b> (±2 o más sobre el objetivo en algún turno, cansado o agotado, con nota o RPE que no cuadra con la asistencia); el resto, y los pendientes, en fichas compactas. Toca cualquiera para comentar.</li>'
+    + '<li>En <b>Carga</b>, <b>Escuadra</b> va primero y es lo que se abre al tocar la pestaña.</li>'
     + '<li><b>Historial › Entrenos</b>: las sesiones programadas por adelantado van plegadas arriba; cada día muestra su <b>RPE real</b> y cuántos respondieron junto al objetivo, y la papelera pasa dentro del día abierto.</li>'
     + '<li><b>Asistencia</b>: cambia de día con ‹ › u «Hoy»; todos cuentan como presentes y marcas solo las faltas (✕ ausente, J justificada), que se resaltan. Arriba ves el recuento y el botón dice <b>Guardar asistencia</b> (antes «Cerrar sesión», que se confundía con salir).</li>'
     + '<li><b>Crear sesión</b>: al editar con el lápiz ves <b>qué sesión</b> estás cambiando y puedes cancelar; el botón dice «Guardar cambios». Cada bloque trae un ejemplo y «Vaciar el formulario» queda debajo, en pequeño.</li></ul>' },
@@ -6814,7 +6815,7 @@ function buildBottomNav() {
     const MORE = [{ tab: 3, icon: 'calend', label: 'Calendario' }, { tab: 4, icon: 'inscr', label: 'Inscripciones' }, { tab: 5, icon: 'equipo', label: 'Equipo' }, { tab: 8, icon: 'ayuda', label: 'Ayuda' }];
     const inMore = MORE.some(function(m) { return m.tab === S.tab; });
     nav.appendChild(mk('sesion', 'Sesión', S.tab === 0, go(0)));
-    nav.appendChild(mk('rpe', 'Carga', S.tab === 1 || S.tab === 2, go(S.lastCargaTab || 1)));
+    nav.appendChild(mk('rpe', 'Carga', S.tab === 1 || S.tab === 2, go(S.lastCargaTab || 2)));
     nav.appendChild(mk('historial', 'Historial', S.tab === 6, go(6)));
     nav.appendChild(mk('asistencia', 'Asistencia', S.tab === 7, go(7)));
     nav.appendChild(mk('mas', 'Más', inMore || S.navMore, function() { S.navMore = !S.navMore; render(); }, S.isAdmin && (S.pendingCoachCount > 0 || (S.newCoaches || []).length > 0)));
