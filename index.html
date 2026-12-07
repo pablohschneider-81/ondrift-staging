@@ -7109,7 +7109,7 @@ function buildCoachSession() {
     packNote.textContent = 'Se publica el ' + ds.slice(0, -1).join(', ') + ' y ' + ds[ds.length - 1]
       + '. Luego puedes ajustar cada semana con el l\u00e1piz.';
   };
-  [[1, 'Solo este d\u00eda'], [2, '+1 semana'], [3, '+2 semanas'], [4, '+3 semanas']].forEach(function(o) {
+  [[1, 'Este d\u00eda'], [2, '+1 sem'], [3, '+2 sem'], [4, '+3 sem']].forEach(function(o) {
     const n = o[0];
     const btn = document.createElement('button');
     btn.className = 'pack-btn' + (S.packDays === n ? ' active' : '');
