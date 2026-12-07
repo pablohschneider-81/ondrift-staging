@@ -1035,7 +1035,8 @@
   .cs-editing span { flex: 1; min-width: 0; }
   .cs-editing small { display: block; font-size: 0.72rem; color: #92400E; }
   .cs-editing button { border: 0; border-radius: 10px; padding: 8px 12px; background: #fff; color: #92400E; font: inherit; font-weight: 800; font-size: 0.8rem; cursor: pointer; }
-  .cs-clear { flex: none; align-self: center; border: 0; background: none; color: var(--text2); font: inherit; font-size: 0.8rem; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 8px; }
+  .cs-clear { flex: none; align-self: stretch; width: 100%; box-sizing: border-box; border: 1.5px solid #e0a800 !important; background: #ffe17a !important; color: #6b4300 !important; box-shadow: 0 4px 14px -8px rgba(180,120,0,0.6) !important; font: inherit; font-size: 0.92rem; font-weight: 700; cursor: pointer; padding: 13px 16px; border-radius: 999px; margin-top: 4px; }
+  .cs-clear:active { background: #ffd447 !important; transform: scale(0.98); }
   .att-day { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
   .att-day .nb { width: 40px; height: 40px; border-radius: 12px; border: 0; background: rgba(255,255,255,0.75); box-shadow: 0 4px 12px -8px rgba(3,105,161,0.5); font-size: 1.2rem; color: var(--text2); cursor: pointer; flex: none; }
   .att-day .dl { position: relative; flex: 1; display: flex; align-items: baseline; justify-content: center; gap: 6px; height: 40px; line-height: 40px; border-radius: 12px; background: rgba(255,255,255,0.75); box-shadow: 0 4px 12px -8px rgba(3,105,161,0.5); cursor: pointer; }
@@ -6087,7 +6088,7 @@ const CHANGELOG = [
     + '<li>En <b>Carga</b>, <b>Escuadra</b> va primero y es lo que se abre al tocar la pestaña.</li>'
     + '<li><b>Historial › Entrenos</b>: las sesiones programadas por adelantado van plegadas arriba; cada día muestra su <b>RPE real</b> y cuántos respondieron junto al objetivo, y la papelera pasa dentro del día abierto.</li>'
     + '<li><b>Asistencia</b>: cambia de día con ‹ › u «Hoy»; todos cuentan como presentes y marcas solo las faltas (✕ ausente, J justificada), que se resaltan. Arriba ves el recuento y el botón dice <b>Guardar asistencia</b> (antes «Cerrar sesión», que se confundía con salir).</li>'
-    + '<li><b>Crear sesión</b>: al editar con el lápiz ves <b>qué sesión</b> estás cambiando y puedes cancelar; el botón dice «Guardar cambios». Cada bloque trae un ejemplo y «Vaciar el formulario» queda debajo, en pequeño.</li>'
+    + '<li><b>Crear sesión</b>: al editar con el lápiz ves <b>qué sesión</b> estás cambiando y puedes cancelar; el botón dice «Guardar cambios». Cada bloque trae un ejemplo y «Vaciar el formulario» queda debajo como botón amarillo.</li>'
     + '<li>En la hoja de encuestas ves aparte a quien marcó <b>No competí</b>.</li>'
     + '<li><b>Encuestas</b>: ya no están en Historial. Están en cada competición del <b>Calendario</b>: botón «Encuestas» cuando ha terminado (solo Autonómico, Nacional e Internacional).</li>'
     + '<li><b>Equipo</b>: lista limpia con la edad y solo los avisos que importan (sin PIN, sin fecha, menor sin consentimiento), resumen arriba y buscador. Al tocar un nadador: sus datos, PIN y baja, ahora con confirmación (antes la ✕ daba de baja sin preguntar).</li>'
