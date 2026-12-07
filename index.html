@@ -563,6 +563,10 @@
 
   /* ── INSCRIPCIONS ── */
   .insc-deadline { margin-top:10px; display:inline-flex; align-items:center; gap:8px; background:rgba(243,156,18,0.12); border:1px solid rgba(243,156,18,0.4); color:var(--yellow); font-size:0.75rem; font-weight:600; padding:6px 12px; border-radius:20px; }
+  .insc-deadline.win-open { background:rgba(39,174,96,0.12); border-color:rgba(39,174,96,0.4); color:#1e8449; }
+  .btn-primary.insc-sent, .btn-primary.insc-sent:active { background: linear-gradient(180deg,#34c759,#1e9e48) !important; color:#fff !important; }
+  .insc-sum { margin-top:16px; font-size:.82rem; color:var(--text2); padding:10px 14px; border-radius:12px; background:rgba(39,174,96,.10); }
+  .insc-sum b { color:#1e8449; } .insc-sum.pend { background:rgba(243,156,18,.12); } .insc-sum.pend b { color:#b9770e; }
   .insc-deadline.win-before { background:rgba(52,152,219,0.1); border-color:var(--border); color:var(--text2); }
   .insc-deadline.win-after { background:rgba(231,76,60,0.1); border-color:rgba(231,76,60,0.4); color:var(--red2); }
   .insc-counter { font-size:0.8rem; font-weight:700; color:var(--accent2); background:rgba(52,152,219,0.12); border:1px solid var(--border); padding:5px 12px; border-radius:20px; }
@@ -6057,6 +6061,7 @@ const CHANGELOG = [
     + '<li>Tu carga, en un solo sitio: el ACWR y tus <b>4 últimas semanas</b> juntos en Inicio (antes «Mi carga» estaba repetida en Tu progreso).</li>'
     + '<li><b>Tu progreso</b>, renovado: tu racha con tus 10 últimos entrenos de un vistazo, bienestar con tu media y <b>Mi fuerza</b> con una ficha por ejercicio y tu mayor subida en %, comparando tus mejores marcas (no un día suelto).</li>'
     + '<li><b>Agenda</b>: cada competición con su fecha grande, cuántos días faltan y botón de Mapa; la leyenda solo enseña lo que hay ese mes.</li>'
+    + '<li><b>Inscripciones</b>: pruebas en castellano (Libre, Espalda, Braza, Mariposa, Estilos), resumen de lo enviado o pendiente de enviar y botón verde cuando ya está enviada.</li>'
     + '<li>Tu 1RM ya cuenta las series con <b>RIR de 0 a 3</b> (antes solo al fallo), sumando las reps que te quedaban.</li>'
     + '<li><b>Fuerza</b>, más limpia: tu 1RM y su tendencia arriba, y peso, reps, RIR y Guardar en una sola fila por ejercicio.</li></ul>' },
   { v: 39, date: '2026-12-02', text: '<div class="nt">Carga (ACWR) estable durante el d\u00eda</div><ul>' + '<li>El d\u00eda de hoy solo entra en la carga cuando ya hay RPE de hoy. Antes, por la ma\u00f1ana, un d\u00eda a\u00fan sin entrenar contaba como cero y la carga sal\u00eda m\u00e1s baja de lo real.</li></ul>' },
@@ -11578,6 +11583,10 @@ function inscEligibleComps() {
   const t = todayStr();
   return getCompetitions().filter(function(c){ return c.end >= t; });
 }
+// Los códigos de prueba están en catalán (federación); en pantalla, en castellano.
+const STROKE_ES = { 'LLIURE':'Libre', 'ESQUENA':'Espalda', 'BRAÇA':'Braza', 'PAPALLONA':'Mariposa', 'ESTILS':'Estilos' };
+function strokeEs(st) { return STROKE_ES[st] || (st ? st.charAt(0) + st.slice(1).toLowerCase() : ''); }
+function inscEvLabel(code) { const m = String(code || '').match(/^(\d+)\s+(.+)$/); return m ? m[1] + ' ' + strokeEs(m[2]).toLowerCase() : code; }
 function inscStrokeGroups() {
   const groups = [];
   DATA.events.forEach(function(ev){
@@ -11595,7 +11604,7 @@ function inscBanner(comp) {
   const div = document.createElement('div');
   if (st === 'open') {
     const left = Math.ceil((dateObj(comp.inscClose) - new Date()) / 86400000) + 1;
-    div.className = 'insc-deadline';
+    div.className = 'insc-deadline' + (left > 3 ? ' win-open' : '');
     div.textContent = 'Inscripción abierta · cierra el ' + inscFmtDate(comp.inscClose) + ' (' + Math.max(left,1) + (left===1?' día':' días') + ')';
   } else if (st === 'before') {
     div.className = 'insc-deadline win-before';
@@ -11609,7 +11618,7 @@ function inscBanner(comp) {
 function inscCompCard(comp) {
   const card = document.createElement('div');
   card.className = 'welcome-card';
-  card.innerHTML = '<div style="font-size:0.65rem;letter-spacing:2px;text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:6px">' + escapeHtml(comp.type || 'Competición') + '</div>'
+  card.innerHTML = '<div style="font-size:0.65rem;letter-spacing:2px;text-transform:uppercase;font-weight:700;margin-bottom:6px;display:flex;align-items:center;gap:6px;color:var(--text2)"><span style="width:8px;height:8px;border-radius:50%;background:' + compColor(comp.type) + '"></span>' + escapeHtml(comp.type || 'Competición') + '</div>'
     + '<div style="font-size:1.15rem;font-weight:700;line-height:1.25">' + escapeHtml(comp.name) + '</div>'
     + '<div style="font-size:0.8rem;color:var(--text2);margin-top:6px">' + escapeHtml(comp.location || '—') + ' &nbsp; ' + inscFmtDate(comp.start) + ' – ' + inscFmtDate(comp.end) + '</div>';
   card.appendChild(inscBanner(comp));
@@ -11676,7 +11685,7 @@ function buildAthleteInscripcions() {
         const r = document.createElement('div');
         r.className = 'card';
         r.style.cssText = 'padding:12px 16px;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-weight:600;font-size:0.9rem';
-        r.innerHTML = '<span>' + ev + '</span><span style="color:var(--green);font-weight:800">✓</span>';
+        r.innerHTML = '<span>' + escapeHtml(inscEvLabel(ev)) + '</span><span style="color:var(--green);font-weight:800">✓</span>';
         d.appendChild(r);
       });
     }
@@ -11695,7 +11704,7 @@ function buildAthleteInscripcions() {
   d.appendChild(head);
 
   inscStrokeGroups().forEach(function(g){
-    const lbl = document.createElement('div'); lbl.className = 'stroke-label'; lbl.textContent = g.stroke;
+    const lbl = document.createElement('div'); lbl.className = 'stroke-label'; lbl.textContent = strokeEs(g.stroke);
     d.appendChild(lbl);
     const chips = document.createElement('div'); chips.className = 'insc-chips';
     g.events.forEach(function(ev){
@@ -11718,8 +11727,15 @@ function buildAthleteInscripcions() {
   const btn = document.createElement('button');
   btn.className = 'btn btn-primary';
   btn.style.cssText = 'width:100%;margin-top:18px;padding:15px;font-size:1rem;font-weight:700;border-radius:12px';
-  btn.textContent = changed ? 'Enviar inscripción' : (mine.length > 0 ? '✓ Inscripción enviada' : 'Enviar inscripción');
-  if (!changed && mine.length > 0) { btn.style.background = 'var(--green)'; btn.style.color = '#fff'; }
+  btn.textContent = changed ? (mine.length > 0 ? 'Guardar cambios' : 'Enviar inscripción') : (mine.length > 0 ? '✓ Inscripción enviada' : 'Enviar inscripción');
+  if (!changed && mine.length > 0) btn.classList.add('insc-sent');
+  // resumen de lo que hay enviado (o de los cambios sin enviar)
+  if (mine.length > 0 || S.inscSel.length > 0) {
+    const sum = document.createElement('div'); sum.className = 'insc-sum' + (changed ? ' pend' : '');
+    sum.innerHTML = (changed ? '<b>Sin enviar</b> · ' : '<b>Enviadas</b> · ')
+      + (S.inscSel.length ? S.inscSel.map(function (c) { return escapeHtml(inscEvLabel(c)); }).join(', ') : 'ninguna prueba');
+    d.appendChild(sum);
+  }
   btn.onclick = function(){
     if (S.inscSel.length === 0 && mine.length === 0) { btn.textContent = 'Elige al menos una prueba'; setTimeout(function(){ btn.textContent = 'Enviar inscripción'; }, 1600); return; }
     btn.disabled = true; btn.textContent = 'Guardando…';
