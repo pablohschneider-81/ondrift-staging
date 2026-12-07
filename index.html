@@ -1134,6 +1134,28 @@
   .cmp-when { font-size:.7rem; font-weight:600; color:var(--text2); padding:3px 8px; border-radius:99px; background:rgba(255,255,255,.55); }
   .cmp-when.now { color:#fff; background:var(--cc); } .cmp-when.past { color:var(--text3); }
   .cmp-map { display:inline-flex; align-items:center; gap:4px; font-size:.72rem; font-weight:600; color:var(--accent,#0a84ff); text-decoration:none; padding:3px 9px; border-radius:99px; background:rgba(10,132,255,.1); }
+  .tm-head { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin:18px 0 8px; }
+  .tm-n { font-size:.8rem; font-weight:700; color:var(--text3); margin-left:4px; }
+  .tm-sum { display:flex; gap:6px; flex-wrap:wrap; }
+  .tm-f { font-size:.66rem; font-weight:700; padding:2px 8px; border-radius:99px; white-space:nowrap; }
+  .tm-f.warn { color:#b9770e; background:rgba(243,156,18,.14); } .tm-f.bad { color:#c0392b; background:rgba(231,76,60,.13); } .tm-f.ok { color:#1e8449; background:rgba(39,174,96,.12); }
+  .tm-q { width:100%; box-sizing:border-box; margin-bottom:8px; }
+  .tm-list { border-radius:var(--r-md); overflow:hidden; background:var(--lg-fill, rgba(255,255,255,.55)); box-shadow:var(--glass-shadow-sm); }
+  .tm-r + .tm-r { border-top:1px solid rgba(120,150,180,.16); }
+  .tm-row { all:unset; box-sizing:border-box; width:100%; display:flex; align-items:center; gap:8px; padding:12px 14px; cursor:pointer; }
+  .tm-nm { font-weight:600; font-size:.92rem; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .tm-tags { display:flex; align-items:center; gap:5px; flex-shrink:0; } .tm-age { font-size:.72rem; color:var(--text3); font-variant-numeric:tabular-nums; }
+  .tm-chev { color:var(--text3); font-size:.7rem; width:12px; text-align:center; }
+  .tm-r.open { background:rgba(10,132,255,.05); }
+  .tm-det { padding:2px 14px 14px; }
+  .tm-grid { display:grid; grid-template-columns:1fr 1.4fr; gap:8px; }
+  .tm-fl { display:flex; flex-direction:column; gap:3px; min-width:0; } .tm-fl span { font-size:.66rem; color:var(--text3); text-transform:uppercase; letter-spacing:.05em; }
+  .tm-fl input { width:100%; box-sizing:border-box; min-width:0; }
+  .tm-chk { display:flex; align-items:center; gap:8px; margin:10px 0; font-size:.8rem; color:var(--text2); }
+  .tm-save { border:0; border-radius:99px; padding:8px 16px; font-weight:600; font-size:.82rem; background:var(--accent,#0a84ff); color:#fff; }
+  .tm-acts { display:flex; gap:8px; margin-top:14px; padding-top:12px; border-top:1px dashed rgba(120,150,180,.3); }
+  .tm-act { flex:1; border:1px solid rgba(120,150,180,.35); background:rgba(255,255,255,.6); border-radius:99px; padding:8px 10px; font-weight:600; font-size:.8rem; color:var(--text); }
+  .tm-erase { all:unset; display:block; margin:12px auto 0; font-size:.74rem; color:#c0392b; text-decoration:underline; cursor:pointer; }
   .fz-top { display:flex; align-items:baseline; gap:8px; margin:0 2px 12px; } .fz-top b { font-size:1rem; } .fz-top span { font-size:.78rem; color:var(--text3); }
   .fz-c { margin-bottom:12px; padding:14px 14px 12px; } .fz-c.fz-done { box-shadow: inset 3px 0 0 rgba(39,174,96,.55), var(--glass-shadow); }
   .fz-h { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:10px; }
@@ -6049,6 +6071,7 @@ const CHANGELOG = [
     + '<li><b>Historial › Entrenos</b>: las sesiones programadas por adelantado van plegadas arriba; cada día muestra su <b>RPE real</b> y cuántos respondieron junto al objetivo, y la papelera pasa dentro del día abierto.</li>'
     + '<li><b>Asistencia</b>: cambia de día con ‹ › u «Hoy»; todos cuentan como presentes y marcas solo las faltas (✕ ausente, J justificada), que se resaltan. Arriba ves el recuento y el botón dice <b>Guardar asistencia</b> (antes «Cerrar sesión», que se confundía con salir).</li>'
     + '<li><b>Crear sesión</b>: al editar con el lápiz ves <b>qué sesión</b> estás cambiando y puedes cancelar; el botón dice «Guardar cambios». Cada bloque trae un ejemplo y «Vaciar el formulario» queda debajo, en pequeño.</li>'
+    + '<li><b>Equipo</b>: lista limpia con la edad y solo los avisos que importan (sin PIN, sin fecha, menor sin consentimiento), resumen arriba y buscador. Al tocar un nadador: sus datos, PIN y baja, ahora con confirmación (antes la ✕ daba de baja sin preguntar).</li>'
     + '<li><b>Inscripciones</b>: la tabla y el Excel nombran las pruebas en castellano (100 Libre, 200 Estilos…).</li></ul>' },
   { v: 40, date: '2026-12-04', role: 'athlete', text: '<div class="nt">Ondrift 5.0 · Tu Inicio y Mi RPE, nuevos</div><ul>'
     + '<li><b>Inicio</b>: el anillo es tu <b>sesión de hoy</b>, con un tramo por bloque en su color y la serie debajo. Si tienes fondo, sus metros salen aparte.</li>'
@@ -9019,116 +9042,142 @@ function buildCoachTeam() {
   addCard.appendChild(row);
   d.appendChild(addCard);
 
-  // List
-  const st2 = document.createElement('div'); st2.className = 'section-title'; st2.textContent = `Atletas (${getAthletes().length})`;
-  d.appendChild(st2);
-  getAthletes().forEach(name => {
-    const item = document.createElement('div'); item.className = 'athlete-item';
-    const athlete = DATA.athletes.find(a => a.name === name);
-    const n = document.createElement('span'); n.className = 'athlete-name'; n.textContent = name;
-    if (athlete && !athlete.has_pin) {
-      const warn = document.createElement('span');
-      warn.textContent = ' ⚠️ sin PIN';
-      warn.style.cssText = 'color:#f39c12;font-size:0.7rem;font-weight:600;margin-left:6px';
-      n.appendChild(warn);
-    }
+  // ── Lista: una fila por nadador; solo se marcan los problemas. Al tocarla se abre la ficha
+  // con datos, PIN y bajas (todas las acciones con confirmación: antes ✕ daba de baja sin preguntar).
+  const names = getAthletes();
+  const flagsOf = function (a) {
+    const f = [];
+    if (!a) return f;
+    const age = athleteAge(a.birth_date);
+    if (!a.has_pin) f.push(['warn', 'sin PIN']);
+    if (!a.birth_date) f.push(['warn', 'sin fecha de nacimiento']);
+    else if (age !== null && age < 18 && !a.consent_on_file) f.push(['bad', 'menor sin consentimiento']);
+    return f;
+  };
+  let nNoPin = 0, nNoDate = 0, nNoCons = 0;
+  names.forEach(function (nm) {
+    const a = DATA.athletes.find(function (x) { return x.name === nm; });
+    flagsOf(a).forEach(function (f) { if (f[1] === 'sin PIN') nNoPin++; else if (f[0] === 'bad') nNoCons++; else nNoDate++; });
+  });
+  const head2 = document.createElement('div'); head2.className = 'tm-head';
+  head2.innerHTML = '<div class="section-title" style="margin:0">Nadadores <span class="tm-n">' + names.length + '</span></div>'
+    + '<div class="tm-sum">'
+    + (nNoCons ? '<span class="tm-f bad">' + nNoCons + ' sin consentimiento</span>' : '')
+    + (nNoPin ? '<span class="tm-f warn">' + nNoPin + ' sin PIN</span>' : '')
+    + (nNoDate ? '<span class="tm-f warn">' + nNoDate + ' sin fecha</span>' : '')
+    + (!nNoCons && !nNoPin && !nNoDate && names.length ? '<span class="tm-f ok">Todo en orden</span>' : '')
+    + '</div>';
+  d.appendChild(head2);
+  if (names.length > 10) {
+    const q = document.createElement('input'); q.type = 'search'; q.className = 'tm-q'; q.placeholder = 'Buscar nadador';
+    q.value = S.teamQ || '';
+    q.oninput = function (e) {
+      S.teamQ = e.target.value;
+      const t = S.teamQ.trim().toLowerCase();
+      d.querySelectorAll('.tm-r').forEach(function (r) { r.style.display = !t || r.dataset.n.indexOf(t) !== -1 ? '' : 'none'; });
+    };
+    d.appendChild(q);
+  }
+  const list = document.createElement('div'); list.className = 'tm-list'; d.appendChild(list);
+  const tq = (S.teamQ || '').trim().toLowerCase();
+  names.forEach(function (name) {
+    const athlete = DATA.athletes.find(function (a) { return a.name === name; });
+    const open = athlete && S.editingAthleteMeta === athlete.id;
     const age = athlete ? athleteAge(athlete.birth_date) : null;
-    const isMinor = age !== null && age < 18;
-    if (athlete && !athlete.birth_date) {
-      const warn = document.createElement('span');
-      warn.textContent = ' ⚠️ sin fecha de nacimiento';
-      warn.style.cssText = 'color:#f39c12;font-size:0.7rem;font-weight:600;margin-left:6px';
-      n.appendChild(warn);
-    } else if (isMinor && !athlete.consent_on_file) {
-      const warn = document.createElement('span');
-      warn.textContent = ' ⚠️ menor sin consentimiento registrado';
-      warn.style.cssText = 'color:#e74c3c;font-size:0.7rem;font-weight:600;margin-left:6px';
-      n.appendChild(warn);
-    } else if (isMinor) {
-      const badge = document.createElement('span');
-      badge.textContent = ' menor · consentimiento OK';
-      badge.style.cssText = 'color:#27ae60;font-size:0.7rem;font-weight:600;margin-left:6px';
-      n.appendChild(badge);
-    }
-    const pinBtn = document.createElement('button'); pinBtn.className = 'btn-del'; pinBtn.textContent = 'PIN';
-    pinBtn.style.cssText = 'background:transparent;color:var(--text2);border:1px solid rgba(255,255,255,0.15);font-size:0.7rem;padding:4px 8px;margin-right:6px';
-    pinBtn.onclick = function() {
-      const athlete = DATA.athletes.find(a => a.name === name);
-      if (!athlete) return;
-      // Genera un PIN de 6 dígitos con crypto.getRandomValues (no Math.random) para
-      // que la aleatoriedad sea criptográficamente segura, igual que el hashing.
-      const bytes = new Uint32Array(1);
-      crypto.getRandomValues(bytes);
-      const pin = String(bytes[0] % 1000000).padStart(6, '0');
-      sbFunctionCall('set-athlete-pin', { athlete_id: athlete.id, pin: pin }, true).then(function(r) {
-        if (r.ok) {
-          showConfirm('PIN generado para ' + name, '<b style="font-size:1.4rem;letter-spacing:2px">' + pin + '</b><br><br>Anotalo o comunícaselo ahora — no se va a volver a mostrar en ningún lado.', function(){}, { okText: 'Entendido', cancelText: 'Cerrar' });
-        } else {
-          alert('Error: ' + (r.data && r.data.error || 'no se pudo actualizar el PIN'));
-        }
-      });
-    };
-    const metaBtn = document.createElement('button'); metaBtn.className = 'btn-del'; metaBtn.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
-    metaBtn.title = 'Fecha de nacimiento / consentimiento';
-    metaBtn.style.cssText = 'background:transparent;color:var(--text2);border:1px solid rgba(255,255,255,0.15);font-size:0.7rem;padding:4px 8px;margin-right:6px';
-    metaBtn.onclick = function() {
-      S.editingAthleteMeta = (S.editingAthleteMeta === (athlete && athlete.id)) ? null : (athlete && athlete.id);
-      render();
-    };
-    const del = document.createElement('button'); del.className = 'btn-del'; del.textContent = '✕';
-    del.title = 'Dar de baja (conserva historial)';
-    del.onclick = function() {
-      dbDeleteAthlete(name).then(function(ok) {
-        if (!ok) { showConfirm('No se pudo eliminar', 'Hubo un error de conexión con la base de datos. Revisá tu internet e intentá de nuevo.', function(){}); return; }
-        renderAsync();
-      });
-    };
-    const erase = document.createElement('button'); erase.className = 'btn-del'; erase.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 13h10l1-13"/><path d="M9 7V4h6v3"/></svg>';
-    erase.title = 'Eliminar definitivamente (RGPD)';
-    erase.style.cssText = 'background:transparent;color:#e74c3c;border:1px solid rgba(231,76,60,0.35);font-size:0.7rem;padding:4px 8px;margin-right:6px';
-    erase.onclick = function() {
-      if (!athlete) return;
-      showConfirm(
-        '⚠️ Eliminar ' + name + ' definitivamente',
-        'Esto borra el nombre y TODO su historial (RPE, bienestar, fuerza, asistencia, resultados, comentarios) de forma permanente e irreversible. Usar solo ante un pedido expreso de supresión de datos (RGPD). Para bajas normales de temporada usá "✕ Dar de baja" en su lugar.',
-        function() {
-          dbEraseAthlete(athlete.id).then(function(ok) {
-            if (!ok) { showConfirm('No se pudo eliminar', 'Hubo un error de conexión con la base de datos. Revisá tu internet e intentá de nuevo.', function(){}); return; }
-            renderAsync();
-          });
-        },
-        { okText: 'Eliminar todo', cancelText: 'Cancelar' }
-      );
-    };
-    item.append(n, pinBtn, metaBtn, del, erase);
-    d.appendChild(item);
+    const flags = flagsOf(athlete);
+    const r = document.createElement('div'); r.className = 'tm-r' + (open ? ' open' : '');
+    r.dataset.n = name.toLowerCase();
+    if (tq && r.dataset.n.indexOf(tq) === -1) r.style.display = 'none';
+    const row = document.createElement('button'); row.className = 'tm-row';
+    row.innerHTML = '<span class="tm-nm">' + escapeHtml(name) + '</span>'
+      + '<span class="tm-tags">' + flags.map(function (f) { return '<span class="tm-f ' + f[0] + '">' + f[1] + '</span>'; }).join('')
+      + (age !== null ? '<span class="tm-age">' + age + ' a</span>' : '') + '</span>'
+      + '<span class="tm-chev">' + (open ? '▴' : '▾') + '</span>';
+    row.onclick = function () { S.editingAthleteMeta = open ? null : (athlete && athlete.id); render(); };
+    r.appendChild(row);
 
-    if (athlete && S.editingAthleteMeta === athlete.id) {
-      const wrap = document.createElement('div'); wrap.className = 'card'; wrap.style.cssText = 'padding:12px 14px;margin:6px 0 10px';
-      const lbl1 = document.createElement('div'); lbl1.className = 'field-label'; lbl1.textContent = 'FECHA DE NACIMIENTO';
+    if (open) {
+      const det = document.createElement('div'); det.className = 'tm-det';
+      // datos: nacimiento + consentimiento
+      const g = document.createElement('div'); g.className = 'tm-grid';
+      const lbl1 = document.createElement('label'); lbl1.className = 'tm-fl'; lbl1.innerHTML = '<span>Nacimiento</span>';
       const inpDate = document.createElement('input'); inpDate.type = 'date'; inpDate.value = athlete.birth_date || '';
-      inpDate.style.cssText = 'width:100%;box-sizing:border-box;margin-top:4px';
-      const consentRow = document.createElement('label'); consentRow.style.cssText = 'display:flex;align-items:center;gap:8px;margin-top:12px;font-size:0.82rem;color:var(--text2);cursor:pointer';
+      lbl1.appendChild(inpDate);
+      const lbl2 = document.createElement('label'); lbl2.className = 'tm-fl'; lbl2.innerHTML = '<span>Nota del consentimiento</span>';
+      const inpNote = document.createElement('input'); inpNote.type = 'text'; inpNote.maxLength = 200; inpNote.value = athlete.consent_note || ''; inpNote.placeholder = 'Ej: Ficha federativa 2025-26';
+      lbl2.appendChild(inpNote);
+      g.append(lbl1, lbl2);
+      const consentRow = document.createElement('label'); consentRow.className = 'tm-chk';
       const inpConsent = document.createElement('input'); inpConsent.type = 'checkbox'; inpConsent.checked = !!athlete.consent_on_file;
-      consentRow.append(inpConsent, document.createTextNode('Consentimiento parental en papel (ficha club/federación)'));
-      const lbl2 = document.createElement('div'); lbl2.className = 'field-label'; lbl2.style.marginTop = '10px'; lbl2.textContent = 'NOTA (opcional, ej: "Ficha federativa 2025-26")';
-      const inpNote = document.createElement('input'); inpNote.type = 'text'; inpNote.maxLength = 200; inpNote.value = athlete.consent_note || ''; inpNote.placeholder = 'Referencia del documento en papel';
-      inpNote.style.cssText = 'width:100%;box-sizing:border-box;margin-top:4px';
-      const savBtn = document.createElement('button'); savBtn.className = 'btn btn-primary btn-sm'; savBtn.style.marginTop = '12px'; savBtn.textContent = 'Guardar';
-      savBtn.onclick = function() {
+      consentRow.append(inpConsent, document.createTextNode('Consentimiento parental en papel (ficha del club o la federación)'));
+      const savBtn = document.createElement('button'); savBtn.className = 'tm-save'; savBtn.textContent = 'Guardar datos';
+      savBtn.onclick = function () {
+        savBtn.disabled = true; savBtn.textContent = 'Guardando…';
         dbUpdateAthleteMeta(athlete.id, {
           birth_date: inpDate.value || null,
           consent_on_file: inpConsent.checked,
           consent_note: inpNote.value.trim() || null
-        }).then(function(ok) {
-          if (!ok) { showConfirm('No se pudo guardar', 'Hubo un error de conexión. Intentá de nuevo.', function(){}); return; }
-          S.editingAthleteMeta = null;
+        }).then(function (ok) {
+          if (!ok) { savBtn.disabled = false; savBtn.textContent = 'Guardar datos'; showConfirm('No se pudo guardar', 'Error de conexión. Inténtalo de nuevo.', function () {}, { okText: 'Vale', okSafe: true }); return; }
+          showToast('Datos de ' + name + ' guardados');
           renderAsync();
         });
       };
-      wrap.append(lbl1, inpDate, consentRow, lbl2, inpNote, savBtn);
-      d.appendChild(wrap);
+      det.append(g, consentRow, savBtn);
+
+      // acciones
+      const acts = document.createElement('div'); acts.className = 'tm-acts';
+      const pinBtn = document.createElement('button'); pinBtn.className = 'tm-act';
+      pinBtn.textContent = athlete.has_pin ? 'Nuevo PIN' : 'Crear PIN';
+      pinBtn.onclick = function () {
+        const go = function () {
+          // PIN de 6 dígitos con crypto.getRandomValues (no Math.random)
+          const bytes = new Uint32Array(1); crypto.getRandomValues(bytes);
+          const pin = String(bytes[0] % 1000000).padStart(6, '0');
+          sbFunctionCall('set-athlete-pin', { athlete_id: athlete.id, pin: pin }, true).then(function (res) {
+            if (res.ok) {
+              athlete.has_pin = true;
+              showConfirm('PIN de ' + escapeHtml(name), '<b style="font-size:1.6rem;letter-spacing:3px">' + pin + '</b><br><br>Apúntalo o pásaselo ahora: no se vuelve a mostrar.', function () { render(); }, { okText: 'Hecho', okSafe: true, cancelText: 'Cerrar' });
+            } else {
+              showConfirm('No se pudo cambiar el PIN', escapeHtml((res.data && res.data.error) || 'Inténtalo de nuevo.'), function () {}, { okText: 'Vale', okSafe: true });
+            }
+          });
+        };
+        if (!athlete.has_pin) return go();
+        showConfirm('¿Nuevo PIN para ' + escapeHtml(name) + '?', 'El PIN actual deja de funcionar al momento.', go, { okText: 'Generar PIN', okSafe: true });
+      };
+      const del = document.createElement('button'); del.className = 'tm-act';
+      del.textContent = 'Dar de baja';
+      del.onclick = function () {
+        showConfirm('¿Dar de baja a ' + escapeHtml(name) + '?', 'Deja de aparecer en el equipo. Su historial se conserva y vuelve si lo añades otra vez con el mismo nombre.', function () {
+          dbDeleteAthlete(name).then(function (ok) {
+            if (!ok) { showConfirm('No se pudo dar de baja', 'Error de conexión. Inténtalo de nuevo.', function () {}, { okText: 'Vale', okSafe: true }); return; }
+            S.editingAthleteMeta = null; renderAsync();
+          });
+        }, { okText: 'Dar de baja' });
+      };
+      acts.append(pinBtn, del);
+      det.appendChild(acts);
+
+      const erase = document.createElement('button'); erase.className = 'tm-erase';
+      erase.textContent = 'Eliminar todos sus datos (RGPD)';
+      erase.onclick = function () {
+        showConfirm(
+          '⚠️ Eliminar ' + escapeHtml(name) + ' definitivamente',
+          'Borra el nombre y TODO su historial (RPE, bienestar, fuerza, asistencia, resultados, comentarios). No se puede deshacer. Úsalo solo si piden la supresión de sus datos; para una baja normal, «Dar de baja».',
+          function () {
+            dbEraseAthlete(athlete.id).then(function (ok) {
+              if (!ok) { showConfirm('No se pudo eliminar', 'Error de conexión. Inténtalo de nuevo.', function () {}, { okText: 'Vale', okSafe: true }); return; }
+              S.editingAthleteMeta = null; renderAsync();
+            });
+          },
+          { okText: 'Eliminar todo', cancelText: 'Cancelar' }
+        );
+      };
+      det.appendChild(erase);
+      r.appendChild(det);
     }
+    list.appendChild(r);
   });
   return d;
 }
