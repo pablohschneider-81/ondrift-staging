@@ -1132,6 +1132,7 @@
   .cmp-d span { font-size:.66rem; text-transform:uppercase; letter-spacing:.06em; color:var(--text2); }
   .cmp-b { flex:1; min-width:0; } .cmp-b .comp-sub { margin-top:2px; }
   .cmp-tags { display:flex; align-items:center; flex-wrap:wrap; gap:6px; margin-top:8px; }
+  .comp-name .cmp-type { vertical-align: 2px; margin-left: 4px; white-space: nowrap; }
   .cmp-type { font-size:.64rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; padding:3px 8px; border-radius:99px; color:var(--text); background: color-mix(in srgb, var(--cc) 22%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cc) 45%, transparent); }
   .cmp-when { font-size:.7rem; font-weight:600; color:var(--text2); padding:3px 8px; border-radius:99px; background:rgba(255,255,255,.55); }
   .cmp-when.now { color:#fff; background:var(--cc); } .cmp-when.past { color:var(--text3); }
@@ -8794,10 +8795,10 @@ function buildCalendar() {
         + checkboxHtml
         + dateBox
         + '<div class="cmp-b">'
-        + '<div class="comp-name">' + escapeHtml(c.name) + '</div>'
+        + '<div class="comp-name">' + escapeHtml(c.name) + ' <span class="cmp-type">' + escapeHtml(c.type) + '</span></div>'
         + '<div class="comp-sub">' + (multi ? formatDateLabel(c.start) + ' → ' + formatDateLabel(c.end) : formatDateLabel(c.start)) + '</div>'
         + (c.location ? '<div class="comp-sub">' + escapeHtml(c.location) + '</div>' : '')
-        + '<div class="cmp-tags"><span class="cmp-type">' + escapeHtml(c.type) + '</span>' + when
+        + '<div class="cmp-tags">' + when
         + (S.compSelMode ? '' : mapSquare)
         + (isCoach && !S.compSelMode ? '<button class="btn-del comp-del" data-idx="' + getCompetitions().indexOf(c) + '" style="padding:4px 10px;margin-left:auto">✕</button>' : '')
         + '</div>'
