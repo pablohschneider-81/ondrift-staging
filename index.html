@@ -1119,6 +1119,20 @@
   .ap-sbest b small { font-size: 1rem; }
   .ap-sbest span { font-size: 0.82rem; color: #065F46; line-height: 1.3; }
   .ap-sbest em { display: block; font-style: normal; font-size: 0.68rem; color: #047857; opacity: .8; margin-top: 2px; }
+  .fz-top { display:flex; align-items:baseline; gap:8px; margin:0 2px 12px; } .fz-top b { font-size:1rem; } .fz-top span { font-size:.78rem; color:var(--text3); }
+  .fz-c { margin-bottom:12px; padding:14px 14px 12px; } .fz-c.fz-done { box-shadow: inset 3px 0 0 rgba(39,174,96,.55), var(--glass-shadow); }
+  .fz-h { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:10px; }
+  .fz-n { font-weight:700; font-size:1rem; line-height:1.25; } .fz-n small { display:block; font-weight:400; font-size:.72rem; color:var(--text3); margin-top:2px; }
+  .fz-ok { margin-left:6px; font-size:.68rem; font-weight:600; color:#1e8449; background:rgba(39,174,96,.12); border-radius:99px; padding:1px 7px; vertical-align:2px; }
+  .fz-rm { text-align:right; white-space:nowrap; } .fz-rm b { font-size:1.45rem; font-weight:800; letter-spacing:-.02em; font-variant-numeric:tabular-nums; } .fz-rm .u { font-size:.62rem; color:var(--text3); margin-left:3px; letter-spacing:.04em; }
+  .fz-sp { display:flex; justify-content:flex-end; margin-top:2px; opacity:.85; }
+  .fz-in { display:grid; grid-template-columns:1.2fr 1fr 1fr auto; gap:8px; align-items:end; }
+  .fz-f { display:flex; flex-direction:column; gap:3px; min-width:0; } .fz-f span { font-size:.66rem; color:var(--text3); text-transform:uppercase; letter-spacing:.05em; }
+  .fz-f input { width:100%; min-width:0; padding:9px 8px; text-align:center; font-size:1rem; font-weight:600; border-radius:10px; -moz-appearance:textfield; }
+  .fz-f input::-webkit-inner-spin-button, .fz-f input::-webkit-outer-spin-button { -webkit-appearance:none; margin:0; }
+  .fz-save { height:40px; padding:0 14px; border:0; border-radius:10px; background:var(--accent,#0a84ff); color:#fff; font-weight:600; font-size:.85rem; }
+  .fz-save.is-upd { background:rgba(10,132,255,.12); color:var(--accent,#0a84ff); } .fz-save:disabled { opacity:.6; }
+  .fz-why { font-size:.74rem; color:var(--text2); margin-top:8px; }
   .ap-sgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; }
   .ap-st { position: relative; display: flex; flex-direction: column; gap: 2px; padding: 9px 10px 0; border-radius: 12px; overflow: hidden;
     background: rgba(255,255,255,0.75); box-shadow: 0 6px 16px -10px rgba(3,105,161,0.4); }
@@ -4855,9 +4869,8 @@ function buildAthleteStrength() {
 
   S.strInput = S.strInput || {};
 
-  const intro = document.createElement('div'); intro.className = 'card'; intro.style.marginBottom = '16px';
-  intro.innerHTML = '<div class="card-title">' + escapeHtml(sessObj.title || 'Físico · hoy') + '</div>'
-    + '<div class="card-sub">Registra el peso, las reps y el RIR de tu serie principal. Tu 1RM va subiendo con el tiempo.</div>';
+  const intro = document.createElement('div'); intro.className = 'fz-top';
+  intro.innerHTML = '<b>' + escapeHtml(sessObj.title || 'Físico · hoy') + '</b><span>Tu serie principal de hoy</span>';
   d.appendChild(intro);
 
   (DATA.strengthEx || []).forEach(function (ex) {
@@ -4872,25 +4885,15 @@ function buildAthleteStrength() {
     const lastRm = trend.length ? trend[trend.length - 1] : null;
     const noteTxt = sessObj[STRENGTH_NOTE_FIELD[ex.id]];
 
-    const card = document.createElement('div'); card.className = 'card'; card.style.marginBottom = '12px';
+    const card = document.createElement('div'); card.className = 'card fz-c' + (saved ? ' fz-done' : '');
 
-    // cabecera: nombre + 1RM estimado
-    const head = document.createElement('div');
-    head.style.cssText = 'display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px';
-    head.innerHTML = '<div class="card-title" style="margin:0">' + ex.name + '</div>'
-      + '<div style="text-align:right">'
-      + '<div style="font-size:0.62rem;letter-spacing:1px;text-transform:uppercase;color:var(--text3)">1RM est.</div>'
-      + '<div style="font-family:monospace;font-weight:700;font-size:1.3rem;color:var(--text)">' + (lastRm != null ? lastRm : '—') + '<span style="font-size:0.7rem;color:var(--text3)"> kg</span></div>'
-      + '</div>';
+    // cabecera: nombre (+ "solo lastre" en dominadas) | 1RM + tendencia
+    const head = document.createElement('div'); head.className = 'fz-h';
+    head.innerHTML = '<div class="fz-n">' + escapeHtml(ex.name) + (saved ? '<span class="fz-ok">✓ hoy</span>' : '')
+      + (ex.uses_bodyweight ? '<small>Solo el lastre, sin tu peso · sin lastre 0</small>' : '') + '</div>'
+      + '<div class="fz-rm"><b>' + (lastRm != null ? lastRm : '—') + '</b><span class="u">RM kg</span>'
+      + (trend.length >= 2 ? '<div class="fz-sp">' + strengthSpark(trend, 72, 22) + '</div>' : '') + '</div>';
     card.appendChild(head);
-
-    // ejercicios con peso corporal (Pull-up): se registra SOLO el lastre
-    if (ex.uses_bodyweight) {
-      const bwHint = document.createElement('div');
-      bwHint.style.cssText = 'font-size:0.78rem;color:var(--text2);margin-bottom:12px';
-      bwHint.textContent = 'Pon solo el lastre que añades, sin tu peso corporal. Sin lastre: 0.';
-      card.appendChild(bwHint);
-    }
     // nota del coach para esta categoría (Pull/Push/Lower Body) — si escribió algo
     if (noteTxt) {
       const note = document.createElement('div');
@@ -4900,10 +4903,10 @@ function buildAthleteStrength() {
     }
 
     // inputs carga / reps / rir
-    const row = document.createElement('div'); row.style.cssText = 'display:flex;gap:10px;margin-bottom:10px';
+    const row = document.createElement('div'); row.className = 'fz-in';
     [['load', ex.uses_bodyweight ? 'Lastre' : 'Carga', 'kg'], ['reps', 'Reps', ''], ['rir', 'RIR', '']].forEach(function (f) {
-      const wrap = document.createElement('div'); wrap.style.flex = '1';
-      const lbl = document.createElement('div'); lbl.className = 'field-label'; lbl.textContent = f[1] + (f[2] ? ' (' + f[2] + ')' : '');
+      const wrap = document.createElement('label'); wrap.className = 'fz-f';
+      const lbl = document.createElement('span'); lbl.textContent = f[1] + (f[2] ? ' ' + f[2] : '');
       const inp = document.createElement('input'); inp.type = 'number';
       inp.inputMode = f[0] === 'load' ? 'decimal' : 'numeric';
       if (f[0] === 'reps') { inp.min = '1'; inp.max = '30'; inp.step = '1'; }
@@ -4912,7 +4915,6 @@ function buildAthleteStrength() {
       inp.oninput = function (e) { S.strInput[ex.id][f[0]] = e.target.value; };  // sin render: no pierde foco
       wrap.appendChild(lbl); wrap.appendChild(inp); row.appendChild(wrap);
     });
-    card.appendChild(row);
 
     // por qué una serie guardada puede no contar para el 1RM
     if (saved) {
@@ -4920,21 +4922,13 @@ function buildAthleteStrength() {
       if (saved.rir !== 0) why = 'Esta serie no cuenta para tu 1RM: solo cuentan las series con RIR 0.';
       else if (ex.uses_bodyweight && lastRm == null) why = 'Falta tu peso corporal para calcular el 1RM: pídeselo a tu entrenador.';
       if (why) {
-        const whyEl = document.createElement('div');
-        whyEl.style.cssText = 'font-size:0.78rem;color:var(--text2);margin-bottom:10px';
+        const whyEl = document.createElement('div'); whyEl.className = 'fz-why';
         whyEl.textContent = why;
         card.appendChild(whyEl);
       }
     }
-    // tendencia
-    if (trend.length >= 2) {
-      const sp = document.createElement('div'); sp.style.cssText = 'display:flex;justify-content:flex-end;margin-bottom:10px';
-      sp.innerHTML = strengthSpark(trend);
-      card.appendChild(sp);
-    }
-
-    // guardar
-    const btn = document.createElement('button'); btn.className = 'btn btn-primary';
+    // guardar (compacto, al final de la fila de inputs)
+    const btn = document.createElement('button'); btn.className = 'fz-save' + (saved ? ' is-upd' : '');
     btn.textContent = saved ? 'Actualizar' : 'Guardar';
     btn.onclick = function () {
       const v = S.strInput[ex.id];
@@ -4965,7 +4959,8 @@ function buildAthleteStrength() {
           render();
         });
     };
-    card.appendChild(btn);
+    row.appendChild(btn);
+    card.insertBefore(row, card.querySelector('.fz-why'));
     d.appendChild(card);
   });
 
@@ -6049,7 +6044,8 @@ const CHANGELOG = [
     + '<li>Las competiciones próximas, juntas en una sola tarjeta, con el botón para inscribirte.</li>'
     + '<li>Lo que te falta hoy (check-in y RPE de cada turno) está dentro de <b>Esta semana</b>: tócalo para ir directo.</li>'
     + '<li>Tu carga, en un solo sitio: el ACWR y tus <b>4 últimas semanas</b> juntos en Inicio (antes «Mi carga» estaba repetida en Tu progreso).</li>'
-    + '<li><b>Tu progreso</b>, renovado: tu racha con tus 10 últimos entrenos de un vistazo, bienestar con tu media y <b>Mi fuerza</b> con una ficha por ejercicio y tu mayor subida en %, comparando tus mejores marcas (no un día suelto).</li></ul>' },
+    + '<li><b>Tu progreso</b>, renovado: tu racha con tus 10 últimos entrenos de un vistazo, bienestar con tu media y <b>Mi fuerza</b> con una ficha por ejercicio y tu mayor subida en %, comparando tus mejores marcas (no un día suelto).</li>'
+    + '<li><b>Fuerza</b>, más limpia: tu 1RM y su tendencia arriba, y peso, reps, RIR y Guardar en una sola fila por ejercicio.</li></ul>' },
   { v: 39, date: '2026-12-02', text: '<div class="nt">Carga (ACWR) estable durante el d\u00eda</div><ul>' + '<li>El d\u00eda de hoy solo entra en la carga cuando ya hay RPE de hoy. Antes, por la ma\u00f1ana, un d\u00eda a\u00fan sin entrenar contaba como cero y la carga sal\u00eda m\u00e1s baja de lo real.</li></ul>' },
   { v: 38, date: '2026-11-30', role: 'athlete', text: '<div class="nt">Tu Inicio, m\u00e1s claro</div><ul>' + '<li>Quitamos la tarjeta de <b>Carga 7d</b> (en UA): ahora ves tus metros, tus sesiones y tus <b>\u00faltimos 5 RPE</b> m\u00e1s grandes y f\u00e1ciles de leer.</li></ul>' },
   { v: 37, date: '2026-11-30', role: 'coach', text: '<div class="nt">Crear sesi\u00f3n, renovada</div><ul>' + '<li><b>Crear sesi\u00f3n</b> tiene nuevo dise\u00f1o: los datos de la sesi\u00f3n en una tarjeta y cada bloque de la serie en la suya. <b>Main Set (Grupo)</b> se marca en azul y <b>Main Set (Fondo)</b> en \u00e1mbar.</li>' + '<li>Abajo ves el <b>volumen planificado</b> y la intensidad mientras escribes.</li>' + '<li>En <b>Historial</b> y en la sesi\u00f3n del nadador, cada bloque va en su tarjeta con sus metros; Grupo en azul y Fondo en \u00e1mbar.</li>' + '<li>Los botones principales pasan a un azul m\u00e1s sobrio.</li></ul>' },
