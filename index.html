@@ -3209,13 +3209,15 @@ async function ensureSessionsLoaded() {
 // Autonómico, Nacional o Internacional (no en meets de club) — el margen
 // de 5 días es para que el nadador conteste después de que baje la carga
 // emocional inmediata, no en caliente.
+// Tipos con encuesta: los campeonatos importantes. Regional y Otros, no.
+const SURVEY_COMP_TYPES = ['Autonómico', 'Nacional', 'Internacional'];
 async function dbGetPendingSurvey(name) {
   const athleteId = await dbAthleteId(name);
   if (!athleteId) return null;
   const today = new Date();
   const limit = new Date(today); limit.setDate(limit.getDate() - 5);
   const limitS = limit.getFullYear()+'-'+String(limit.getMonth()+1).padStart(2,'0')+'-'+String(limit.getDate()).padStart(2,'0');
-  const tiposFiltro = encodeURIComponent('Nacional,Autonómico,Internacional');
+  const tiposFiltro = encodeURIComponent(SURVEY_COMP_TYPES.join(','));
   const comps = await sbFetch('competitions?select=id,name,type,end_date&type=in.(' + tiposFiltro + ')&end_date=lte.' + limitS + '&order=end_date.desc');
   if (!comps || comps.length === 0) return null;
   for (const c of comps) {
@@ -6071,6 +6073,7 @@ const CHANGELOG = [
     + '<li><b>Historial › Entrenos</b>: las sesiones programadas por adelantado van plegadas arriba; cada día muestra su <b>RPE real</b> y cuántos respondieron junto al objetivo, y la papelera pasa dentro del día abierto.</li>'
     + '<li><b>Asistencia</b>: cambia de día con ‹ › u «Hoy»; todos cuentan como presentes y marcas solo las faltas (✕ ausente, J justificada), que se resaltan. Arriba ves el recuento y el botón dice <b>Guardar asistencia</b> (antes «Cerrar sesión», que se confundía con salir).</li>'
     + '<li><b>Crear sesión</b>: al editar con el lápiz ves <b>qué sesión</b> estás cambiando y puedes cancelar; el botón dice «Guardar cambios». Cada bloque trae un ejemplo y «Vaciar el formulario» queda debajo, en pequeño.</li>'
+    + '<li><b>Historial › Encuestas</b>: solo salen las competiciones con encuesta (Autonómico, Nacional, Internacional); Regional y Otros, no.</li>'
     + '<li><b>Equipo</b>: lista limpia con la edad y solo los avisos que importan (sin PIN, sin fecha, menor sin consentimiento), resumen arriba y buscador. Al tocar un nadador: sus datos, PIN y baja, ahora con confirmación (antes la ✕ daba de baja sin preguntar).</li>'
     + '<li><b>Inscripciones</b>: la tabla y el Excel nombran las pruebas en castellano (100 Libre, 200 Estilos…).</li></ul>' },
   { v: 40, date: '2026-12-04', role: 'athlete', text: '<div class="nt">Ondrift 5.0 · Tu Inicio y Mi RPE, nuevos</div><ul>'
@@ -9626,9 +9629,10 @@ function buildCoachHistorial() {
 
 function buildHistorialEncuestas() {
   const d = document.createElement('div');
-  const comps = getCompetitions().slice().sort(function(a,b){ return b.start.localeCompare(a.start); });
+  const comps = getCompetitions().filter(function(c){ return SURVEY_COMP_TYPES.indexOf(c.type) !== -1; })
+    .sort(function(a,b){ return b.start.localeCompare(a.start); });
   if (comps.length === 0) {
-    const e = document.createElement('div'); e.className = 'empty-state'; e.textContent = 'No hay competiciones creadas todavía.';
+    const e = document.createElement('div'); e.className = 'empty-state'; e.textContent = 'Todavía no hay competiciones con encuesta (Autonómico, Nacional o Internacional).';
     d.appendChild(e); return d;
   }
   comps.forEach(function(c) {
