@@ -1138,7 +1138,8 @@
   .cmp-sv { display:flex; align-items:center; gap:8px; width:100%; box-sizing:border-box; margin-top:12px; border:1.5px solid #e0a800; font-size:.88rem; font-weight:700; padding:11px 16px; border-radius:14px; background:#ffe17a; color:#6b4300; box-shadow:0 6px 16px -10px rgba(180,120,0,.7); cursor:pointer; text-align:left; }
   .cmp-sv span { margin-left:auto; font-size:1.2rem; line-height:1; }
   .cmp-sv:active { background:#ffd447; transform:scale(.97); }
-  .cmp-map { display:inline-flex; align-items:center; gap:4px; font-size:.72rem; font-weight:600; color:var(--accent,#0a84ff); text-decoration:none; padding:3px 9px; border-radius:99px; background:rgba(10,132,255,.1); }
+  .cmp-map { display:inline-flex; align-items:center; gap:5px; font-size:.76rem; font-weight:700; color:#fff !important; text-decoration:none; padding:6px 12px; border-radius:99px; background:var(--accent,#0a84ff); box-shadow:0 4px 12px -6px rgba(10,132,255,.8); }
+  .cmp-map:active { transform:scale(.96); filter:brightness(.92); }
   .tm-head { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin:18px 0 8px; }
   .tm-n { font-size:.8rem; font-weight:700; color:var(--text3); margin-left:4px; }
   .tm-sum { display:flex; gap:6px; flex-wrap:wrap; }
@@ -8771,7 +8772,7 @@ function buildCalendar() {
         : null;
       const mapSquare = c.location
         ? '<a class="cmp-map" href="' + mapsUrl + '" target="_blank" rel="noopener" aria-label="Abrir en Mapas">'
-          + '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>Mapa</a>'
+          + '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>Cómo llegar ›</a>'
         : '';
       // cuenta atrás respecto a hoy
       const tdS = todayStr();
